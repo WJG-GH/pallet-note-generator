@@ -5723,7 +5723,7 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <p id="recentBasketsStatus" role="status"></p>
 <button class="action" id="recentBasketsRefresh" type="button">Refresh</button>
 </div>
-<div class="settings-card"><h3>Version</h3><p><strong>3.32</strong></p></div>
+<div class="settings-card"><h3>Version</h3><p><strong>3.38</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5942,14 +5942,6 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <div id="pendingProductRequests"></div>
 </div>
 <div hidden="" id="productDbAdmin">
-<section aria-label="Manage categories" class="database-subpanel admin-category-panel">
-<section class="category-manager" id="categoryManager">
-<h3>MANAGE CATEGORIES</h3>
-<p class="hint">Only management can add, rename or delete categories. Categories are shared across devices.</p>
-<div class="category-add-row"><input aria-label="New category name" id="newCategoryName" maxlength="60" placeholder="NEW CATEGORY NAME"/><button class="action primary" id="addCategoryButton" type="button">Add category</button></div>
-<div id="categoryManagerList"></div><p class="hint" id="categoryManagerStatus" role="status"></p>
-</section>
-</section>
 <section aria-label="Add or edit product" class="database-subpanel admin-product-panel">
 <h3 class="database-admin-title">ADD / EDIT PRODUCT</h3>
 <div class="product-manager-fields">
@@ -5965,6 +5957,14 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <section aria-label="Product categories" class="database-subpanel database-list-panel">
 <h3>PRODUCT DATABASE</h3>
 <div id="productDbList"></div>
+</section>
+<section aria-label="Manage categories" class="database-subpanel admin-category-panel" id="categoryAdminPanel" hidden="">
+<section class="category-manager" id="categoryManager">
+<h3>MANAGE CATEGORIES</h3>
+<p class="hint">Only management can add, rename or delete categories. Categories are shared across devices.</p>
+<div class="category-add-row"><input aria-label="New category name" id="newCategoryName" maxlength="60" placeholder="NEW CATEGORY NAME"/><button class="action primary" id="addCategoryButton" type="button">Add category</button></div>
+<div id="categoryManagerList"></div><p class="hint" id="categoryManagerStatus" role="status"></p>
+</section>
 </section>
 <div class="database-subpanel database-admin-login-panel"><h3>Admin</h3>
 <div class="actions" id="productDbLogin" style="margin:12px 0;align-items:center"><input autocomplete="current-password" id="productDbPassword" placeholder="PASSWORD" style="min-width:190px;flex:1" type="password"/><button class="action primary" id="productDbLoginButton" type="button">LOGIN</button></div>
@@ -7572,7 +7572,7 @@ window.addEventListener('afterprint', () => {
    if(!response.ok)throw Error(data.error||'Server error ('+response.status+')');
    return data;
  }
- function setAdmin(value){byId('basketStorageCard').hidden=!value;byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
+ function setAdmin(value){byId('basketStorageCard').hidden=!value;byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
  function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';}
  function refresh(){
    const list=byId('savedProductDescriptions');list.replaceChildren();
@@ -8441,31 +8441,8 @@ const PALLET_FIXED_CATEGORY_COLOURS={"aggregates":"#43A1D2","cement":"#2860F4","
            catch(e){status(e.message)}finally{button.disabled=false}
          };buttons.append(button);
        }
-       const colourControl=document.createElement('label');
-       colourControl.className='category-colour-control';
-       const colourText=document.createElement('span');colourText.textContent='Colour';
-       const picker=document.createElement('input');picker.type='color';
-       picker.setAttribute('aria-label','Choose colour for '+name);
-       const colourKey=name.toLowerCase().trim();
-       const fallbackPalette=['#B45309','#7C3AED','#2563EB','#0F766E','#15803D','#BE123C','#C2410C','#475569','#A21CAF','#0369A1','#854D0E','#4338CA','#9F1239','#047857','#6D28D9','#1D4ED8'];
-       const preferred=['Aggregates','Bagged Plaster','Cement','Flooring','Garden Storage','Sheet Timber','Tiles','Other'];
-       const ix=preferred.findIndex(n=>n.toLowerCase()===colourKey);
-       picker.value=(window.sharedCategoryColours||{})[colourKey]||PALLET_FIXED_CATEGORY_COLOURS[colourKey]||fallbackPalette[ix>=0?ix:Math.abs([...colourKey].reduce((a,c)=>a+c.charCodeAt(0),0))%fallbackPalette.length];
-       picker.addEventListener('change',async()=>{
-         const selected=picker.value;
-         picker.disabled=true;
-         try{
-           await call('POST',{action:'set-colour',name,colour:selected});
-           await refresh();
-           status('Category colour saved to Supabase for all devices.');
-         }catch(e){
-           picker.value=(window.sharedCategoryColours||{})[colourKey]||PALLET_FIXED_CATEGORY_COLOURS[colourKey]||'#475569';
-           status('Could not save colour: '+e.message);
-         }finally{picker.disabled=false;}
-       });
-       colourControl.append(colourText,picker);
        const actions=document.createElement('div');actions.className='category-row-actions';
-       actions.append(buttons,colourControl);
+       actions.append(buttons);
        row.append(title,actions);list.append(row);
      }
      document.dispatchEvent(new Event('shared-product-categories-updated'));
@@ -9031,7 +9008,7 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
    const name=document.createElement('span');name.className='nav-tab-name';name.textContent=labels[item.id];
    label.append(check,name);
    const handle=document.createElement('button');handle.type='button';handle.className='nav-drag-handle';
-   handle.textContent='☰';handle.setAttribute('aria-label','Drag to reorder '+labels[item.id]);
+   handle.textContent='≡';handle.setAttribute('aria-label','Drag to reorder '+labels[item.id]);
    handle.title='Hold and drag to reorder';
    // Pointer events support dragging with a finger on iPhone/Android and a mouse on PC.
    handle.addEventListener('pointerdown',event=>{
@@ -10689,7 +10666,7 @@ body.handover-page>main,body.handover-page>#settingsPage,body.handover-page>#sto
   const label=document.createElement('label');const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=item.visible;checkbox.setAttribute('aria-label','Show '+labels[item.id]);
   checkbox.addEventListener('change',()=>{if(!checkbox.checked&&config.filter(x=>x.visible).length===1){checkbox.checked=true;return}item.visible=checkbox.checked;save();apply();render()});
   const name=document.createElement('span');name.className='nav-tab-name';name.textContent=labels[item.id];label.append(checkbox,name);
-  const handle=document.createElement('button');handle.type='button';handle.className='nav-drag-handle';handle.textContent='☰';handle.title='Hold and drag to reorder';handle.setAttribute('aria-label','Drag to reorder '+labels[item.id]);
+  const handle=document.createElement('button');handle.type='button';handle.className='nav-drag-handle';handle.textContent='≡';handle.title='Hold and drag to reorder';handle.setAttribute('aria-label','Drag to reorder '+labels[item.id]);
   handle.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();const pointerId=event.pointerId;handle.setPointerCapture(pointerId);row.classList.add('is-dragging');
    const move=e=>{if(e.pointerId!==pointerId)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.navigation-tab-editor-row');if(!target||target===row||target.parentElement!==editor)return;const targetIndex=Array.from(editor.children).indexOf(target);const oldIndex=config.indexOf(item);if(targetIndex<0||oldIndex===targetIndex)return;config.splice(oldIndex,1);config.splice(targetIndex,0,item);if(targetIndex<oldIndex)editor.insertBefore(row,target);else editor.insertBefore(row,target.nextSibling)};
    const finish=e=>{if(e.pointerId!==pointerId)return;handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);row.classList.remove('is-dragging');save();apply();render()};
@@ -13001,18 +12978,25 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
    return page+':'+tab;
   }
   function pop(target){
-    if(!target || target.closest('[hidden]'))return;
+    if(!target || !target.getClientRects().length)return;
     target.classList.remove('v314-page-pop');
     void target.offsetWidth;
     target.classList.add('v314-page-pop');
+    target.addEventListener('animationend',()=>target.classList.remove('v314-page-pop'),{once:true});
   }
   let lastKey=key();
   function commit(){
     const next=key();
     if(next===lastKey)return;
+    const page=currentPage();
+    const target=document.querySelector(pageSelectors[page]);
+    if(!target?.getClientRects().length)return;
     lastKey=next;
-    const target=document.querySelector(pageSelectors[currentPage()]);
-    pop(target);
+    if(page==='pallet')pop(target);
+    else {
+      const host=target?.querySelector('.integrated-module');
+      pop(host && host.getClientRects().length ? host : target);
+    }
     connectShadow();
   }
   let pending=false;
@@ -13021,6 +13005,7 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
     requestAnimationFrame(()=>requestAnimationFrame(()=>{pending=false;commit();}));
   }
   new MutationObserver(schedule).observe(body,{attributes:true,attributeFilter:['class']});
+  for(const id of pageIds){const el=document.getElementById(id);if(el)new MutationObserver(schedule).observe(el,{attributes:true,attributeFilter:['hidden','style']});}
   if(tabs)new MutationObserver(schedule).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class','hidden','style']});
   document.addEventListener('click',e=>{
     if(e.target.closest('#v3Menu,main > .tabs,#v3MenuButton,.header-menu-item'))schedule();
@@ -13033,7 +13018,7 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
     wired.add(root);
     root.addEventListener('click',event=>{
       const el=event.target.closest?.('.equipment-switch button,.mode-switch button,.quick-grid-tabs button');
-      if(el)requestAnimationFrame(()=>requestAnimationFrame(()=>pop(document.getElementById('stockCountPage'))));
+      if(el)requestAnimationFrame(()=>requestAnimationFrame(()=>pop(document.getElementById('stockCountFrame'))));
     });
   }
   connectShadow();
@@ -13183,5 +13168,46 @@ html body.v3-app #bayLabelsPage button:active{transform:scale(.975)!important;}
 :host .module-body .editor #tasks .hdb-options input[type=checkbox]::before,:host .module-body .editor #tasks .hdb-options input[type=checkbox]::after{display:none!important;content:none!important;}
 }`;function apply(){const host=document.getElementById('handoverFrame');const root=host?.shadowRoot;if(!root)return;let st=root.getElementById('v322Buttons');if(!st){st=document.createElement('style');st.id='v322Buttons';st.textContent=css;root.appendChild(st);}}function init(){apply();document.getElementById('handoverFrame')?.addEventListener('load',apply);new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();window.addEventListener('load',apply);})();
 </script>
+<style id="v333-pallet-preview-font-repair">
+@media screen {
+html body #singleSheet.sheet#singleSheet .mixed-title,
+html body #mixedSheet.sheet#mixedSheet .mixed-title,
+html body #singleSheet.sheet#singleSheet :is(.date-label,.qty-head,.scan-barcode-heading,.field-label),
+html body #mixedSheet.sheet#mixedSheet :is(.date-label,.qty-head,.scan-barcode-heading,.field-label) {
+ font-family:"PalletCalibriBold",Calibri,Carlito,sans-serif!important;
+ font-weight:700!important;font-style:normal!important;font-synthesis:none!important;
+ letter-spacing:normal!important;-webkit-text-stroke:0!important;text-shadow:none!important;
+}
+}
+</style>
+<script id="v334-checkbox-burst">
+(function(){
+ const installed=new WeakSet();
+ function bind(root){if(!root||installed.has(root))return;installed.add(root);
+ root.addEventListener('change',function(e){
+ const el=e.target;if(!el.matches?.('input[type="checkbox"]')||!el.checked||el.disabled||!e.isTrusted)return;
+ const doc=el.ownerDocument,w=doc.defaultView;if(w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const r=el.getBoundingClientRect(),cs=w.getComputedStyle(el),color=cs.getPropertyValue('--v3-accent').trim()||cs.getPropertyValue('--user-accent').trim()||cs.getPropertyValue('--accent').trim()||'#3478f6';
+ const layer=doc.createElement('span');layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;width:0;height:0;left:'+ (r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;color:'+color;
+ doc.body.appendChild(layer);
+ for(let i=0;i<8;i++){const p=doc.createElement('span'),a=i*Math.PI/4+.2,d=Math.max(r.width,r.height)/2+9+(i%2)*5;p.style.cssText='position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:currentColor;pointer-events:none';layer.appendChild(p);p.animate([{transform:'translate(0,0) scale(.5)',opacity:0},{transform:'translate('+Math.cos(a)*d*.65+'px,'+Math.sin(a)*d*.65+'px) scale(1)',opacity:.85,offset:.3},{transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) scale(.35)',opacity:0}],{duration:350,easing:'ease-out',fill:'forwards'});}
+ w.setTimeout(()=>layer.remove(),380);
+ });
+ }
+ function scan(){bind(document);for(const id of ['handoverFrame','stockCountFrame']){const host=document.getElementById(id);if(!host)continue;bind(host.shadowRoot);try{bind(host.contentDocument)}catch(e){} }}
+ function init(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});for(const id of ['handoverFrame','stockCountFrame'])document.getElementById(id)?.addEventListener('load',scan);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();window.addEventListener('load',scan);
+})();
+</script>
+<style id="v335-checkbox-settings-consistency">
+html body.v3-app #singleDatabaseInline #requestExpiryRequired:checked,html body.v3-app #productRequestForm #requestExpiryRequired:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-position:center!important;background-repeat:no-repeat!important;background-size:80% 80%!important;}
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row,html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row:has(input:checked){border:1px solid var(--v3-line,#48484b)!important;background:var(--v3-surface,#1c1c1e)!important;box-shadow:none!important;}
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row > button.nav-drag-handle{width:42px!important;height:42px!important;min-height:42px!important;flex:0 0 42px!important;padding:0!important;border:1px solid var(--v3-line,#48484b)!important;border-radius:12px!important;background:var(--v3-surface2,#252527)!important;color:var(--v3-text,#fff)!important;font-size:22px!important;font-weight:700!important;line-height:1!important;letter-spacing:0!important;box-shadow:none!important;cursor:grab!important;touch-action:none!important;}
+</style>
+<style id="v336-settings-drag-outline">
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row.is-dragging{opacity:1!important;outline:2px solid var(--v3-accent,#3478f6)!important;outline-offset:0!important;background:var(--v3-surface,#1c1c1e)!important;}
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row.is-dragging > *{opacity:.65;}
+</style>
+<style id="category-admin-v337">#categoryAdminPanel[hidden]{display:none!important} #categoryAdminPanel .category-row-actions{display:block!important;width:100%!important} #categoryAdminPanel .category-buttons{width:100%!important} #categoryAdminPanel .category-row-actions:has(.category-buttons:empty){display:none!important}</style>
 </body>
 </html>
