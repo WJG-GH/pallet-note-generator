@@ -5836,7 +5836,7 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.90</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.91</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -7868,8 +7868,8 @@ window.addEventListener('afterprint', () => {
      const expiryLabel=document.createElement('div');expiryLabel.textContent='Expiry: '+(p.expiry_required?'Yes':'No');
      meta.append(categoryLabel,expiryLabel);name.append(strong,details,qty,meta);item.append(name);
      if(password){
-       const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{editingId=p.id;byId('productDbDescription').value=p.description;byId('productDbBarcode').value=p.barcode;byId('productDbQty').value=p.quantity;byId('productDbExpiryRequired').checked=p.expiry_required===true;byId('productDbCategory').value=p.category||'Other';byId('productDbDescription').focus();};
-       const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=async()=>{if(!confirm('Remove '+p.description+'?'))return;try{await request('DELETE',{id:p.id});await load();status('Product removed.');}catch(e){status(e.message);}};
+       const edit=document.createElement('button');edit.type='button';edit.className='action';edit.textContent='Edit';edit.onclick=()=>{editingId=p.id;byId('productDbDescription').value=p.description;byId('productDbBarcode').value=p.barcode;byId('productDbQty').value=p.quantity;byId('productDbExpiryRequired').checked=p.expiry_required===true;byId('productDbCategory').value=p.category||'Other';byId('productDbDescription').focus();};
+       const remove=document.createElement('button');remove.type='button';remove.className='action';remove.textContent='Remove';remove.onclick=async()=>{if(!confirm('Remove '+p.description+'?'))return;try{await request('DELETE',{id:p.id});await load();status('Product removed.');}catch(e){status(e.message);}};
        item.append(edit,remove);
      }
      const bucket=sections.get(category);bucket.items.appendChild(item);bucket.total++;
@@ -8117,7 +8117,7 @@ document.addEventListener('input', function(event) {
             try{
               await api('PATCH',{id:request.id,action:'edit',description,barcode,quantity,category,expiry_required:expiry.checked},adminPassword);
               await refreshPending();
-            }catch(err){alert('Unable to save request. The Supabase Edge Function may need to support the edit action: '+err.message);save.disabled=false;}
+            }catch(err){alert('Unable to save request: '+err.message);save.disabled=false;}
           });
           card.append(form);editBtn.disabled=true;
         });
@@ -13917,5 +13917,29 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  window.addEventListener('pagehide',stop);window.addEventListener('beforeprint',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 })();
 </script>
+
+<style id="pp-admin-neutral-v391">
+/* Product administration: neutral surfaces and borders, with accent only on primary actions. */
+html body.v3-app.theme-dark #productDatabasePanel {
+  --pp-admin-muted:#b9b9bf;
+  --border:var(--v3-line);--panel-bg:var(--v3-surface);
+}
+html body.v3-app.theme-dark #productDatabasePanel :is(.database-subpanel,.product-request-item,.product-db-category,.product-db-category-items) {
+  background:var(--v3-surface)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;box-shadow:none!important;
+}
+html body.v3-app.theme-dark #productDatabasePanel #categoryManager {
+  background:transparent!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;
+}
+html body.v3-app.theme-dark #productDatabasePanel :is(.category-row,.product-db-item) {border-color:var(--v3-line)!important;color:var(--v3-text)!important;}
+html body.v3-app.theme-dark #productDatabasePanel :is(.hint,.product-db-meta,.product-db-meta>div) {color:var(--pp-admin-muted)!important;-webkit-text-fill-color:var(--pp-admin-muted)!important;}
+html body.v3-app.theme-dark #productDatabasePanel :is(.product-db-name,.product-db-name>strong,.product-db-name>div:not(.hint),.product-request-item>strong,.product-request-item>div:not(.actions),.category-row>strong,.pending-request-edit label) {color:var(--v3-text)!important;}
+html body.v3-app.theme-dark #productDatabasePanel :is(.product-db-category>summary,.product-db-category>summary:hover) {background:var(--v3-surface2)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;box-shadow:none!important;}
+html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryAdminPanel,#productRequestAdmin,#productDbList,.database-admin-login-panel) button:not(.primary) {
+  background:var(--v3-surface2)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;box-shadow:none!important;
+}
+html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryAdminPanel,#productRequestAdmin,.database-admin-login-panel) :is(input:not([type=checkbox]):not([type=hidden]),select,textarea) {
+  background:var(--v3-field)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;
+}
+</style>
 </body>
 </html>
