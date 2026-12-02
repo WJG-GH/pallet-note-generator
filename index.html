@@ -3808,28 +3808,42 @@ html body .basket-thumbnail .sheet h2, html body .basket-thumbnail .sheet .mixed
 <script id="accent-colour-script">
 (function(){
  const palette={blue:['#3478f6','#2563eb','#e4edff','#ffffff'],green:['#16a085','#11836d','#ddf5ee','#ffffff'],purple:['#8855dd','#6d3fc0','#f0e7ff','#ffffff'],orange:['#d98528','#b56817','#fff0dc','#ffffff'],red:['#d84b5e','#b42d44','#ffe5ea','#ffffff']};
+ const dynamic={"shift":["#3478f6","#8952df","#da485e","#e99029","#16a085"],"aurora":["#16a085","#22b8cf","#3478f6","#8952df"],"sunset":["#ed9b35","#ed6941","#d94b76","#8952df"],"ocean":["#1479df","#20b8da","#16a085"],"neon":["#8952df","#e04fbc","#3478f6","#25d9cc"],"forest":["#368f58","#16a085","#86b943"],"ember":["#d94747","#e97828","#e9b83e"],"midnight":["#5865cf","#3478f6","#8952df"]};
  const key='png-accent-colour';
  function init(){
   let current='blue',timer=null;
-  try{const saved=localStorage.getItem(key);if(saved==='shift'||Object.prototype.hasOwnProperty.call(palette,saved))current=saved;else if(saved==='white')localStorage.setItem(key,'blue');}catch(e){}
+  try{const saved=localStorage.getItem(key);if(saved==='shift'||Object.prototype.hasOwnProperty.call(dynamic,saved)||Object.prototype.hasOwnProperty.call(palette,saved))current=saved;else if(saved==='white')localStorage.setItem(key,'blue');}catch(e){}
   const choices=Array.from(document.querySelectorAll('.accent-colour-choice'));
   const root=document.documentElement.style;
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const hex=values=>'#'+values.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  function dynamicColours(values){
+   // Use the exact mock-up colours, without reducing their brightness.
+   return [hex(values),hex(mix(values,[0,0,0],.20)),hex(mix(values,[255,255,255],.87)),'#ffffff'];
+  }
   function setColours(values){root.setProperty('--user-accent',values[0]);root.setProperty('--user-accent-deep',values[1]);root.setProperty('--user-accent-tint',values[2]);root.setProperty('--user-accent-text',values[3]);const meta=document.getElementById('siteThemeColor');if(meta)meta.setAttribute('content',values[0]);document.documentElement.style.backgroundColor=values[0];}
   function apply(){
    if(timer!==null){clearInterval(timer);timer=null;}
    document.documentElement.dataset.selectedAccent=current;
    choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===current)));
-   if(current==='shift'){
-    const start=performance.now();
+   if(Object.prototype.hasOwnProperty.call(dynamic,current)){
+    const stops=dynamic[current].map(rgb),start=performance.now();
+    // Match the original animated mock: one new target every 1.8 seconds,
+    // with a one-second linear fade and 0.8-second hold between targets.
     function update(){
-     // A complete, seamless colour-wheel rotation takes 90 seconds.
-     const hue=((performance.now()-start)/90000*360+215)%360;
-     setColours([`hsl(${hue} 75% 48%)`,`hsl(${hue} 78% 37%)`,`hsl(${hue} 85% 92%)`,'#ffffff']);
+     const elapsed=motion.matches?0:Math.max(0,performance.now()-start);
+     const step=Math.floor(elapsed/1800);
+     const index=step===0?0:(step-1)%stops.length;
+     const fraction=step===0?0:Math.min(1,(elapsed%1800)/1000);
+     setColours(dynamicColours(mix(stops[index],stops[(index+1)%stops.length],fraction)));
     }
-    update();timer=setInterval(update,100);
+    update();if(!motion.matches)timer=setInterval(update,50);
    }else setColours(palette[current]||palette.blue);
   }
   choices.forEach(b=>b.addEventListener('click',()=>{current=b.dataset.accent;try{localStorage.setItem(key,current);}catch(e){}apply();}));
+  motion.addEventListener?.('change',apply);
   apply();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -5692,34 +5706,68 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <section hidden="" id="taskDatabasePage" style="display:none!important"><button hidden="" id="taskDatabaseBack"></button></section>
 <section aria-label="Settings" hidden="" id="settingsPage">
 <button aria-hidden="true" hidden="" id="settingsBack" style="display:none!important" tabindex="-1" type="button">← Back to generator</button>
-<div class="settings-card"><h3>Appearance</h3>
-<div class="settings-field-label" id="themeChoiceLabel">Colour theme</div>
-<select aria-label="Colour theme" hidden="" id="settingsTheme" tabindex="-1"><option value="system">System (Default)</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<div class="settings-card" id="settingsAppearanceCard"><h3>Appearance</h3>
+<div class="pp-theme-row"><label class="settings-field-label" id="themeChoiceLabel" for="settingsTheme">Colour theme</label>
+<div class="pp-theme-picker"><select aria-label="Colour theme" id="settingsTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
 <div class="settings-accent-preference">
-<label class="settings-field-label" id="accentColourLabel" style="margin-top:18px">Accent colour</label>
+<div class="pp-accent-label-row"><div class="settings-field-label" id="accentColourLabel">Accent colour</div><span id="ppSelectedAccent" aria-live="polite"></span></div>
 <div aria-labelledby="accentColourLabel" class="accent-colour-options" role="group">
 <button aria-label="Blue accent (Default)" class="accent-colour-choice" data-accent="blue" title="Blue (Default)" type="button"><span class="accent-dot" style="background:#3478f6"></span><span>Blue</span></button>
 <button aria-label="Green accent" class="accent-colour-choice" data-accent="green" title="Green" type="button"><span class="accent-dot" style="background:#16a085"></span><span>Green</span></button>
 <button aria-label="Purple accent" class="accent-colour-choice" data-accent="purple" title="Purple" type="button"><span class="accent-dot" style="background:#8855dd"></span><span>Purple</span></button>
 <button aria-label="Orange accent" class="accent-colour-choice" data-accent="orange" title="Orange" type="button"><span class="accent-dot" style="background:#d98528"></span><span>Orange</span></button>
 <button aria-label="Red accent" class="accent-colour-choice" data-accent="red" title="Red" type="button"><span class="accent-dot" style="background:#d84b5e"></span><span>Red</span></button>
-<button aria-label="Slowly shifting rainbow accent" class="accent-colour-choice" data-accent="shift" title="Shift colours slowly" type="button"><span class="accent-dot"><svg aria-hidden="true" class="shift-wheel" focusable="false" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 50 L50.000 1.000 A49 49 0 0 1 56.396 1.419 Z" fill="#f54564"></path><path d="M50 50 L56.396 1.419 A49 49 0 0 1 62.682 2.670 Z" fill="#f5454e"></path><path d="M50 50 L62.682 2.670 A49 49 0 0 1 68.751 4.730 Z" fill="#f55145"></path><path d="M50 50 L68.751 4.730 A49 49 0 0 1 74.500 7.565 Z" fill="#f56745"></path><path d="M50 50 L74.500 7.565 A49 49 0 0 1 79.829 11.126 Z" fill="#f57d45"></path><path d="M50 50 L79.829 11.126 A49 49 0 0 1 84.648 15.352 Z" fill="#f59345"></path><path d="M50 50 L84.648 15.352 A49 49 0 0 1 88.874 20.171 Z" fill="#f5a945"></path><path d="M50 50 L88.874 20.171 A49 49 0 0 1 92.435 25.500 Z" fill="#f5bf45"></path><path d="M50 50 L92.435 25.500 A49 49 0 0 1 95.270 31.249 Z" fill="#f5d545"></path><path d="M50 50 L95.270 31.249 A49 49 0 0 1 97.330 37.318 Z" fill="#f5eb45"></path><path d="M50 50 L97.330 37.318 A49 49 0 0 1 98.581 43.604 Z" fill="#e8f545"></path><path d="M50 50 L98.581 43.604 A49 49 0 0 1 99.000 50.000 Z" fill="#d2f545"></path><path d="M50 50 L99.000 50.000 A49 49 0 0 1 98.581 56.396 Z" fill="#bcf545"></path><path d="M50 50 L98.581 56.396 A49 49 0 0 1 97.330 62.682 Z" fill="#a6f545"></path><path d="M50 50 L97.330 62.682 A49 49 0 0 1 95.270 68.751 Z" fill="#90f545"></path><path d="M50 50 L95.270 68.751 A49 49 0 0 1 92.435 74.500 Z" fill="#7af545"></path><path d="M50 50 L92.435 74.500 A49 49 0 0 1 88.874 79.829 Z" fill="#64f545"></path><path d="M50 50 L88.874 79.829 A49 49 0 0 1 84.648 84.648 Z" fill="#4ef545"></path><path d="M50 50 L84.648 84.648 A49 49 0 0 1 79.829 88.874 Z" fill="#45f551"></path><path d="M50 50 L79.829 88.874 A49 49 0 0 1 74.500 92.435 Z" fill="#45f567"></path><path d="M50 50 L74.500 92.435 A49 49 0 0 1 68.751 95.270 Z" fill="#45f57d"></path><path d="M50 50 L68.751 95.270 A49 49 0 0 1 62.682 97.330 Z" fill="#45f593"></path><path d="M50 50 L62.682 97.330 A49 49 0 0 1 56.396 98.581 Z" fill="#45f5a9"></path><path d="M50 50 L56.396 98.581 A49 49 0 0 1 50.000 99.000 Z" fill="#45f5bf"></path><path d="M50 50 L50.000 99.000 A49 49 0 0 1 43.604 98.581 Z" fill="#45f5d5"></path><path d="M50 50 L43.604 98.581 A49 49 0 0 1 37.318 97.330 Z" fill="#45f5eb"></path><path d="M50 50 L37.318 97.330 A49 49 0 0 1 31.249 95.270 Z" fill="#45e8f5"></path><path d="M50 50 L31.249 95.270 A49 49 0 0 1 25.500 92.435 Z" fill="#45d2f5"></path><path d="M50 50 L25.500 92.435 A49 49 0 0 1 20.171 88.874 Z" fill="#45bcf5"></path><path d="M50 50 L20.171 88.874 A49 49 0 0 1 15.352 84.648 Z" fill="#45a6f5"></path><path d="M50 50 L15.352 84.648 A49 49 0 0 1 11.126 79.829 Z" fill="#4590f5"></path><path d="M50 50 L11.126 79.829 A49 49 0 0 1 7.565 74.500 Z" fill="#457af5"></path><path d="M50 50 L7.565 74.500 A49 49 0 0 1 4.730 68.751 Z" fill="#4564f5"></path><path d="M50 50 L4.730 68.751 A49 49 0 0 1 2.670 62.682 Z" fill="#454ef5"></path><path d="M50 50 L2.670 62.682 A49 49 0 0 1 1.419 56.396 Z" fill="#5145f5"></path><path d="M50 50 L1.419 56.396 A49 49 0 0 1 1.000 50.000 Z" fill="#6745f5"></path><path d="M50 50 L1.000 50.000 A49 49 0 0 1 1.419 43.604 Z" fill="#7d45f5"></path><path d="M50 50 L1.419 43.604 A49 49 0 0 1 2.670 37.318 Z" fill="#9345f5"></path><path d="M50 50 L2.670 37.318 A49 49 0 0 1 4.730 31.249 Z" fill="#a945f5"></path><path d="M50 50 L4.730 31.249 A49 49 0 0 1 7.565 25.500 Z" fill="#bf45f5"></path><path d="M50 50 L7.565 25.500 A49 49 0 0 1 11.126 20.171 Z" fill="#d545f5"></path><path d="M50 50 L11.126 20.171 A49 49 0 0 1 15.352 15.352 Z" fill="#eb45f5"></path><path d="M50 50 L15.352 15.352 A49 49 0 0 1 20.171 11.126 Z" fill="#f545e8"></path><path d="M50 50 L20.171 11.126 A49 49 0 0 1 25.500 7.565 Z" fill="#f545d2"></path><path d="M50 50 L25.500 7.565 A49 49 0 0 1 31.249 4.730 Z" fill="#f545bc"></path><path d="M50 50 L31.249 4.730 A49 49 0 0 1 37.318 2.670 Z" fill="#f545a6"></path><path d="M50 50 L37.318 2.670 A49 49 0 0 1 43.604 1.419 Z" fill="#f54590"></path><path d="M50 50 L43.604 1.419 A49 49 0 0 1 50.000 1.000 Z" fill="#f5457a"></path></svg></span><span>Shift</span></button>
 </div>
+<details class="pp-settings-disclosure" id="ppDynamicAccent"><summary>Dynamic colours</summary><div class="pp-settings-disclosure-body"><div class="pp-dynamic-accent-options" role="group" aria-label="Dynamic accent colours"><button aria-label="Shifting rainbow accent" class="accent-colour-choice" data-accent="shift" title="Shift colours" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-shift" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#3478f6"/><stop offset="25.00%" stop-color="#8952df"/><stop offset="50.00%" stop-color="#da485e"/><stop offset="75.00%" stop-color="#e99029"/><stop offset="100.00%" stop-color="#16a085"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-shift)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#3478f6" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Shift</span></button>
+<button aria-label="Aurora dynamic accent" class="accent-colour-choice" data-accent="aurora" title="Aurora" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-aurora" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#16a085"/><stop offset="33.33%" stop-color="#22b8cf"/><stop offset="66.67%" stop-color="#3478f6"/><stop offset="100.00%" stop-color="#8952df"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-aurora)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#16a085" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Aurora</span></button>
+<button aria-label="Sunset dynamic accent" class="accent-colour-choice" data-accent="sunset" title="Sunset" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-sunset" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#ed9b35"/><stop offset="33.33%" stop-color="#ed6941"/><stop offset="66.67%" stop-color="#d94b76"/><stop offset="100.00%" stop-color="#8952df"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-sunset)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#ed9b35" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Sunset</span></button>
+<button aria-label="Ocean dynamic accent" class="accent-colour-choice" data-accent="ocean" title="Ocean" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-ocean" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#1479df"/><stop offset="50.00%" stop-color="#20b8da"/><stop offset="100.00%" stop-color="#16a085"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-ocean)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#1479df" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Ocean</span></button>
+<button aria-label="Neon dynamic accent" class="accent-colour-choice" data-accent="neon" title="Neon" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-neon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#8952df"/><stop offset="33.33%" stop-color="#e04fbc"/><stop offset="66.67%" stop-color="#3478f6"/><stop offset="100.00%" stop-color="#25d9cc"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-neon)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#8952df" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Neon</span></button>
+<button aria-label="Forest dynamic accent" class="accent-colour-choice" data-accent="forest" title="Forest" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-forest" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#368f58"/><stop offset="50.00%" stop-color="#16a085"/><stop offset="100.00%" stop-color="#86b943"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-forest)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#368f58" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Forest</span></button>
+<button aria-label="Ember dynamic accent" class="accent-colour-choice" data-accent="ember" title="Ember" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-ember" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#d94747"/><stop offset="50.00%" stop-color="#e97828"/><stop offset="100.00%" stop-color="#e9b83e"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-ember)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#d94747" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Ember</span></button>
+<button aria-label="Midnight dynamic accent" class="accent-colour-choice" data-accent="midnight" title="Midnight" type="button"><span class="pp-dynamic-swatch" aria-hidden="true"><svg viewBox="0 0 44 44" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pp-swatch-midnight" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0.00%" stop-color="#5865cf"/><stop offset="50.00%" stop-color="#3478f6"/><stop offset="100.00%" stop-color="#8952df"/></linearGradient></defs><circle cx="22" cy="22" r="16" fill="url(#pp-swatch-midnight)"/><circle class="pp-swatch-ring" cx="22" cy="22" r="20" fill="none" stroke="#5865cf" stroke-width="2.5"/><path class="pp-swatch-tick" d="M14 22 L20 28 L30 16" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Midnight</span></button></div><p class="pp-dynamic-accent-help">Colours fade between each shade in the selected palette.</p></div></details>
 </div>
 <select aria-label="Navigation" hidden="" id="settingsNavigationPosition" tabindex="-1"><option value="top">Top (Default)</option><option value="bottom">Bottom</option></select>
+</div>
+<div class="settings-card" id="settingsNavigationCard"><h3>Navigation</h3>
 <div class="settings-navigation-customisation">
-<h3 style="margin:22px 0 6px">Pallet note navigation</h3>
+<details class="pp-settings-disclosure"><summary>Pallet Note navigation</summary><div class="pp-settings-disclosure-body">
 <p class="navigation-editor-help">Drag the handle to reorder. Untick to hide a tab.</p>
 <div aria-label="Customise navigation tabs" id="navigationTabEditor"></div>
 <button class="action" id="resetNavigationTabs" style="width:100%;margin-top:12px" type="button">RESTORE DEFAULT TABS</button>
-<div class="equipment-navigation-settings" style="margin-top:24px">
-<h3 style="margin:0 0 6px">Equipment count navigation</h3>
+</div></details>
+<details class="pp-settings-disclosure equipment-navigation-settings"><summary>Equipment Count navigation</summary><div class="pp-settings-disclosure-body">
 <p class="navigation-editor-help">Drag the handle to reorder. Untick to hide a tab.</p>
 <div aria-label="Customise equipment count navigation tabs" id="equipmentNavigationTabEditor"></div>
 <button class="action" id="resetEquipmentNavigationTabs" style="width:100%;margin-top:12px" type="button">RESTORE DEFAULT EQUIPMENT TABS</button>
+</div></details>
 </div>
 </div>
+<div class="settings-card" id="interactionSettingsCard">
+<h3>Interaction</h3>
+<div class="pp-interaction-item" id="hapticSettingsCard">
+<div class="pp-feedback-row"><div><label for="ppHaptics" class="settings-field-label">Haptic feedback</label><p class="pp-feedback-help">Subtle vibration when using buttons and checkboxes, on supported devices.</p></div><label class="pp-haptic-switch"><input id="ppHaptics" type="checkbox" role="switch" aria-label="Haptic feedback"><span aria-hidden="true"></span></label></div>
+<p id="ppHapticSupport" class="pp-feedback-help" hidden>Vibration is not supported by this browser.</p>
 </div>
+<div class="pp-interaction-item" id="actionSoundsSettingsCard">
+<div class="pp-feedback-row"><div><label for="ppActionSounds" class="settings-field-label">Action sounds</label><p class="pp-feedback-help">Subtle click sounds when using buttons and checkboxes.</p></div><label class="pp-haptic-switch"><input id="ppActionSounds" type="checkbox" role="switch" aria-label="Action sounds"><span aria-hidden="true"></span></label></div>
+<p id="ppActionSoundsSupport" class="pp-feedback-help" hidden>Action sounds are not supported by this browser.</p>
+</div>
+</div>
+<h2 class="pp-settings-group-title">Support</h2>
+<div class="settings-card" id="feedbackSettingsCard">
+<h3>Feedback</h3>
+<button type="button" class="action" id="ppReportToggle" aria-expanded="false" aria-controls="ppIssueForm">Report an issue</button>
+<form id="ppIssueForm" hidden>
+<label class="settings-field-label" for="ppIssueArea">Affected page</label>
+<select id="ppIssueArea" required><option value="" selected disabled>Select a page</option><option>Pallet Note</option><option>Handover</option><option>Equipment Count</option><option>Location Sticker</option><option>Settings</option><option>Other</option></select>
+<label class="settings-field-label" for="ppIssueDescription">Describe the issue</label>
+<textarea id="ppIssueDescription" rows="4" minlength="5" maxlength="2000" required placeholder="What happened?" aria-describedby="ppIssueHelp"></textarea>
+<p id="ppIssueHelp" class="pp-feedback-help">Please do not include passwords, customer details or other sensitive information. The app version is included automatically.</p>
+<div class="pp-issue-actions"><button type="button" class="action" id="ppIssueCancel">Cancel</button><button type="submit" class="action primary" id="ppIssueSubmit">Submit report</button></div>
+</form><p id="ppIssueStatus" role="status" aria-live="polite" class="pp-feedback-help"></p>
+</div>
+<h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" hidden="" id="basketStorageCard">
 <h3>Storage</h3>
 <div class="basket-storage-stats">
@@ -5734,31 +5782,8 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <button class="action" id="basketStorageRefresh" type="button">Refresh</button>
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
-<div class="settings-card" id="recentBasketsCard">
-<h3>Recent Saved Baskets</h3>
-<div aria-live="polite" id="recentBasketsList">Loading recent baskets…</div>
-<p id="recentBasketsStatus" role="status"></p>
-<button class="action" id="recentBasketsRefresh" type="button">Refresh</button>
-</div>
-<div class="settings-card" id="hapticSettingsCard">
-<h3>Haptic Feedback</h3>
-<div class="pp-feedback-row"><div><label for="ppHaptics" class="settings-field-label">Haptic feedback</label><p class="pp-feedback-help">Subtle vibration when using buttons and checkboxes, on supported devices.</p></div><label class="pp-haptic-switch"><input id="ppHaptics" type="checkbox" role="switch" aria-label="Haptic feedback"><span aria-hidden="true"></span></label></div>
-<p id="ppHapticSupport" class="pp-feedback-help" hidden>Vibration is not supported by this browser.</p>
-</div>
-<div class="settings-card" id="feedbackSettingsCard">
-<h3>Feedback</h3>
-<button type="button" class="action" id="ppReportToggle" aria-expanded="false" aria-controls="ppIssueForm">Report an issue</button>
-<form id="ppIssueForm" hidden>
-<label class="settings-field-label" for="ppIssueArea">Affected page</label>
-<select id="ppIssueArea" required><option value="" selected disabled>Select a page</option><option>Pallet Note</option><option>Handover</option><option>Equipment Count</option><option>Location Sticker</option><option>Settings</option><option>Other</option></select>
-<label class="settings-field-label" for="ppIssueDescription">Describe the issue</label>
-<textarea id="ppIssueDescription" rows="4" minlength="5" maxlength="2000" required placeholder="What happened?" aria-describedby="ppIssueHelp"></textarea>
-<p id="ppIssueHelp" class="pp-feedback-help">Please do not include passwords, customer details or other sensitive information. The app version is included automatically.</p>
-<div class="pp-issue-actions"><button type="button" class="action" id="ppIssueCancel">Cancel</button><button type="submit" class="action primary" id="ppIssueSubmit">Submit report</button></div>
-</form><p id="ppIssueStatus" role="status" aria-live="polite" class="pp-feedback-help"></p>
-</div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>Version</h3><p><strong>3.69</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.77</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5949,6 +5974,15 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <p class="hint" style="margin:6px 0 0">Use this code on your desktop to resume. Anyone with the code can access and edit this basket.</p>
 </div>
 <p class="hint" id="cloudBasketStatus" role="status" style="margin:8px 0"></p>
+<details id="recentBasketsCard" class="pp-settings-disclosure">
+<summary>Saved Baskets</summary>
+<div class="pp-settings-disclosure-body">
+<p class="hint">Load or copy one of the five most recently saved baskets.</p>
+<div aria-live="polite" id="recentBasketsList">Loading recent baskets…</div>
+<p id="recentBasketsStatus" role="status"></p>
+<button class="action" id="recentBasketsRefresh" type="button">Refresh</button>
+</div>
+</details>
 <div id="basketItems"><p class="hint">Your basket is empty.</p></div>
 </section>
 <section class="panel" hidden="" id="productDatabasePanel">
@@ -7251,6 +7285,7 @@ async function saveCloudBasket(){
     const code=await palletRpc('save_pallet_basket',{p_data:payload,p_code:cloudBasketCode||null});
     showCloudCode(code);
     cloudStatus('Basket saved online. Keep this code to resume on another device.');
+    document.dispatchEvent(new Event('pp-basket-saved'));
   }catch(e){cloudStatus('Could not save: '+e.message+'. Check that the Supabase SQL setup has been run.');}
   finally{btn.disabled=false;}
 }
@@ -7272,6 +7307,7 @@ async function resumeCloudBasket(selectedCode){
     }
     setEditingState(-1);renderBasket();showCloudCode(code);
     cloudStatus('Basket resumed: '+docketBasket.length+' dockets. Save again to update this code.');
+    return true;
   }catch(e){cloudStatus('Could not resume: '+e.message);}
 }
 
@@ -8491,16 +8527,22 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
    refresh.disabled=false;
  }
  refresh.addEventListener('click',updateBasketStorage);
- document.getElementById('menuSettings').addEventListener('click',updateBasketStorage);
+ document.getElementById('menuSettings').addEventListener('click',()=>{if(!document.getElementById('basketStorageCard').hidden)updateBasketStorage();});
+ document.addEventListener('product-db-admin-login',updateBasketStorage);
  const recentList=document.getElementById('recentBasketsList');
  const recentStatus=document.getElementById('recentBasketsStatus');
  const recentRefresh=document.getElementById('recentBasketsRefresh');
+ const recentCard=document.getElementById('recentBasketsCard');
+ let recentGeneration=0;
  async function updateRecentBaskets(){
+   if(!recentCard.open)return;
+   const generation=++recentGeneration;
    recentRefresh.disabled=true;
    recentList.textContent='Loading recent baskets…';
    recentStatus.textContent='';
    try{
      const result=await palletRpc('pallet_recent_baskets',{});
+     if(generation!==recentGeneration)return;
      if(!Array.isArray(result))throw Error('Invalid response');
      recentList.replaceChildren();
      if(!result.length){recentList.textContent='No saved baskets found.';return;}
@@ -8527,17 +8569,19 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
        });
        const load=document.createElement('button');load.type='button';load.className='action primary';load.textContent='Load';
        load.addEventListener('click',async()=>{
-         document.getElementById('settingsBack').click();
-         await resumeCloudBasket(code);
-         document.getElementById('basketPanel').scrollIntoView({behavior:'smooth',block:'start'});
+         if(await resumeCloudBasket(code)){
+           recentCard.open=false;
+           document.getElementById('basketPanel').scrollIntoView({behavior:'smooth',block:'start'});
+         }
        });
        actions.append(copy,load);if(!name.isConnected)row.append(name);row.append(actions);recentList.append(row);
      }
-   }catch(e){recentList.textContent='Recent baskets unavailable.';recentStatus.textContent='Configure the Supabase recent baskets function.';}
-   finally{recentRefresh.disabled=false;}
+   }catch(e){if(generation===recentGeneration){recentList.textContent='Recent baskets unavailable.';recentStatus.textContent='Unable to load saved baskets. Try refreshing.';}}
+   finally{if(generation===recentGeneration)recentRefresh.disabled=false;}
  }
  recentRefresh.addEventListener('click',updateRecentBaskets);
- document.getElementById('menuSettings').addEventListener('click',updateRecentBaskets);
+ recentCard.addEventListener('toggle',()=>{if(recentCard.open)updateRecentBaskets();});
+ document.addEventListener('pp-basket-saved',updateRecentBaskets);
 
 })();
 </script>
@@ -9865,7 +9909,7 @@ init();
 <script id="unified-settings-controls-script">
 (function(){
 function setup(id,entries,cols){const select=document.getElementById(id);if(!select||select.dataset.unified)return;select.dataset.unified='1';select.classList.add('unified-native-select');select.tabIndex=-1;select.hidden=true;const group=document.createElement('div');group.className='unified-choice-group'+(cols===2?' two':'');group.setAttribute('role','group');group.setAttribute('aria-label',select.getAttribute('aria-label')||'Choose option');const buttons=entries.map(([value,label])=>{const b=document.createElement('button');b.type='button';b.className='unified-choice';b.textContent=label;b.addEventListener('click',()=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));sync()});group.appendChild(b);return [value,b]});select.insertAdjacentElement('afterend',group);function sync(){buttons.forEach(([value,b])=>b.setAttribute('aria-pressed',String(select.value===value)))}select.addEventListener('change',sync);sync();}
-function init(){setup('settingsTheme',[['system','System'],['light','Light'],['dark','Dark']],3)}
+function init(){/* Theme now uses the compact native selector. */}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -13451,18 +13495,18 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 </style>
 <style id="pp-feedback-style-v363">
 @media screen{
-#hapticSettingsCard [hidden],#feedbackSettingsCard [hidden],#ppIssueAdmin[hidden],#ppIssueAdmin [hidden]{display:none!important}
-#hapticSettingsCard .pp-feedback-row{display:flex;align-items:center;gap:14px;justify-content:space-between}
-#hapticSettingsCard .pp-feedback-row>div{flex:1;min-width:0}
-#hapticSettingsCard .pp-feedback-help,#feedbackSettingsCard .pp-feedback-help,#ppIssueAdmin .pp-feedback-help{font-size:13px;line-height:1.45;color:var(--v3-muted,var(--muted));margin:5px 0 10px;overflow-wrap:anywhere}
-#hapticSettingsCard .pp-feedback-help:empty,#feedbackSettingsCard .pp-feedback-help:empty,#ppIssueAdmin .pp-feedback-help:empty{display:none}
-#hapticSettingsCard .pp-haptic-switch{position:relative;display:block!important;width:48px;height:28px;flex:0 0 48px;margin:0!important;cursor:pointer}
-#hapticSettingsCard .pp-haptic-switch input{position:absolute!important;inset:0!important;width:48px!important;height:28px!important;margin:0!important;opacity:0!important;z-index:1;cursor:pointer}
-#hapticSettingsCard .pp-haptic-switch span{position:absolute;inset:0;background:var(--v3-surface2,#252527);border:1px solid var(--v3-line,#48484b);border-radius:99px;transition:background .18s ease;pointer-events:none}
-#hapticSettingsCard .pp-haptic-switch span:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
-#hapticSettingsCard .pp-haptic-switch input:checked+span{background:var(--v3-accent,var(--user-accent,#3478f6));border-color:transparent}
-#hapticSettingsCard .pp-haptic-switch input:checked+span:after{transform:translateX(20px)}
-#hapticSettingsCard .pp-haptic-switch input:focus-visible+span{outline:2px solid var(--v3-accent,#3478f6);outline-offset:3px}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) [hidden],#feedbackSettingsCard [hidden],#ppIssueAdmin[hidden],#ppIssueAdmin [hidden]{display:none!important}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-row{display:flex;align-items:center;gap:14px;justify-content:space-between}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-row>div{flex:1;min-width:0}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-help,#feedbackSettingsCard .pp-feedback-help,#ppIssueAdmin .pp-feedback-help{font-size:13px;line-height:1.45;color:var(--v3-muted,var(--muted));margin:5px 0 10px;overflow-wrap:anywhere}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-help:empty,#feedbackSettingsCard .pp-feedback-help:empty,#ppIssueAdmin .pp-feedback-help:empty{display:none}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch{position:relative;display:block!important;width:48px;height:28px;flex:0 0 48px;margin:0!important;cursor:pointer}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input{position:absolute!important;inset:0!important;width:48px!important;height:28px!important;margin:0!important;opacity:0!important;z-index:1;cursor:pointer}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span{position:absolute;inset:0;background:var(--v3-surface2,#252527);border:1px solid var(--v3-line,#48484b);border-radius:99px;transition:background .18s ease;pointer-events:none}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input:checked+span{background:var(--v3-accent,var(--user-accent,#3478f6));border-color:transparent}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input:checked+span:after{transform:translateX(20px)}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input:focus-visible+span{outline:2px solid var(--v3-accent,#3478f6);outline-offset:3px}
 #feedbackSettingsCard #ppReportToggle,#ppIssueAdmin #ppIssueRefresh{width:100%;margin-top:10px}
 #feedbackSettingsCard #ppIssueForm{margin-top:16px;display:grid;gap:8px}
 #feedbackSettingsCard #ppIssueForm :is(select,textarea){width:100%;box-sizing:border-box;font-size:16px;min-height:44px;background:var(--v3-field);color:var(--v3-text);border:1px solid var(--v3-line);border-radius:12px;padding:12px}
@@ -13473,7 +13517,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 #ppIssueAdmin .pp-issue-item{padding:12px;border:1px solid var(--v3-line);border-radius:12px;background:var(--v3-surface2);overflow-wrap:anywhere}
 #ppIssueAdmin .pp-issue-description{white-space:pre-wrap;margin:8px 0 12px;line-height:1.4}
 #ppIssueAdmin .pp-issue-item button{width:100%}
-@media(prefers-reduced-motion:reduce){#hapticSettingsCard .pp-haptic-switch span,#hapticSettingsCard .pp-haptic-switch span:after{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span,:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span:after{transition:none}}
 }
 </style>
 <script id="pp-feedback-v363">
@@ -13487,7 +13531,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='3.64';
+ const version='3.73';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -13504,5 +13548,176 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  by('menuSettings').addEventListener('click',()=>{if(adminPassword){offset=0;load()}});
 })();
 </script>
+<script id="pp-action-sounds-v370">
+(function(){
+ 'use strict';
+ const toggle=document.getElementById('ppActionSounds');
+ if(!toggle)return;
+ const key='pp-action-sounds-v1', Audio=window.AudioContext||window.webkitAudioContext;
+ let enabled=false, context=null, clickBuffer=null, lastPlayed=-Infinity;
+ try{enabled=localStorage.getItem(key)==='1'}catch{}
+ toggle.checked=enabled;
+ if(!Audio){toggle.disabled=true;document.getElementById('ppActionSoundsSupport').hidden=false;return;}
+ function playClick(){
+  if(!enabled)return;
+  // Create/resume audio only from a real user interaction, including iOS web apps.
+  try{
+   if(!context||context.state==='closed'){context=new Audio();clickBuffer=null;}
+   const ctx=context;
+   const resumed=ctx.state==='running'?null:ctx.resume();
+   if(resumed)resumed.catch(()=>{});
+   // Throttle rapid taps and avoid queuing audio while the device is suspended.
+   const now=performance.now();if(now-lastPlayed<45)return;lastPlayed=now;
+   if(!clickBuffer){
+    const length=Math.max(1,Math.round(ctx.sampleRate*.032));
+    clickBuffer=ctx.createBuffer(1,length,ctx.sampleRate);
+    const data=clickBuffer.getChannelData(0);
+    // A short, soft mechanical tick, with a decay envelope and no external assets.
+    for(let i=0;i<length;i++){
+     const t=i/ctx.sampleRate, attack=Math.min(1,t/.0015), decay=Math.exp(-t/.0055);
+     data[i]=attack*decay*(.66*Math.sin(2*Math.PI*1250*t)+.23*Math.sin(2*Math.PI*2140*t)+.11*Math.sin(2*Math.PI*3160*t));
+    }
+   }
+   const start=()=>{
+    if(!enabled||context!==ctx||ctx.state!=='running'||performance.now()-now>150)return;
+    try{const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=clickBuffer;gain.gain.value=.26;source.connect(gain);gain.connect(ctx.destination);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();}catch{}
+   };
+   if(ctx.state==='running')start();else if(resumed)resumed.then(start).catch(()=>{});
+  }catch{}
+ }
+ toggle.addEventListener('change',()=>{
+  enabled=toggle.checked;try{localStorage.setItem(key,enabled?'1':'0')}catch{}
+  if(enabled)playClick();else if(context&&context.state==='running')context.suspend().catch(()=>{});
+ });
+ // Trusted composed clicks also reach the document from embedded generator shadow roots.
+ // Ignore label clicks: the browser forwards them to their associated input.
+ document.addEventListener('click',e=>{
+  if(!e.isTrusted||!enabled)return;
+  const path=e.composedPath();
+  const control=path.find(el=>el&&typeof el.matches==='function'&&el.matches('button,input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],[role="button"],[role="tab"],[role="switch"],[role="checkbox"]'));
+  if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true'||control.closest('[inert]'))return;
+  playClick();
+ },true);
+ window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue==='1';toggle.checked=enabled;}});
+})();
+</script>
+
+<style id="pp-settings-organisation-v372">
+@media screen {
+ html body.v3-app #settingsPage > .pp-settings-group-title {
+   font:750 13px/1.35 var(--v3-font)!important;text-transform:uppercase!important;letter-spacing:.055em!important;
+   color:var(--v3-muted)!important;margin:22px 3px 10px!important;padding:0!important;border:0!important;background:transparent!important;
+ }
+ html body.v3-app #settingsPage > .pp-admin-group-title{display:none!important}
+ html body.v3-app #settingsPage:has(#basketStorageCard:not([hidden])) > .pp-admin-group-title,
+ html body.v3-app #settingsPage:has(#ppIssueAdmin:not([hidden])) > .pp-admin-group-title{display:block!important}
+ html body.v3-app #settingsNavigationCard .settings-navigation-customisation{margin:0!important;display:grid;gap:10px}
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel) .pp-settings-disclosure{
+   box-sizing:border-box!important;min-width:0!important;width:100%!important;border:1px solid var(--v3-line)!important;
+   border-radius:13px!important;background:var(--v3-surface2)!important;color:var(--v3-text)!important;
+   padding:0!important;margin:0!important;overflow:hidden;
+ }
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel) .pp-settings-disclosure > summary{
+   box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;
+   padding:12px 14px;list-style:none;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+   font:750 13px/1.35 var(--v3-font);letter-spacing:.025em;text-transform:uppercase;color:var(--v3-text);
+ }
+ html body.v3-app .pp-settings-disclosure > summary::-webkit-details-marker{display:none}
+ html body.v3-app .pp-settings-disclosure > summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin:0 3px 4px 0}
+ html body.v3-app .pp-settings-disclosure[open] > summary::after{transform:rotate(225deg);margin:4px 3px 0 0}
+ html body.v3-app .pp-settings-disclosure > summary:focus-visible{outline:2px solid var(--v3-accent);outline-offset:-3px;border-radius:12px}
+ html body.v3-app .pp-settings-disclosure > .pp-settings-disclosure-body{padding:14px;border-top:1px solid var(--v3-line);min-width:0;background:var(--v3-surface);}
+ html body.v3-app #settingsNavigationCard .pp-settings-disclosure .navigation-editor-help{color:var(--v3-muted)!important;margin:0 0 12px!important}
+ html body.v3-app #settingsNavigationCard :is(#resetNavigationTabs,#resetEquipmentNavigationTabs){margin:12px 0 0!important;width:100%!important}
+ html body.v3-app #basketPanel #recentBasketsCard{margin:12px 0 16px!important;}
+ html body.v3-app #recentBasketsCard .hint{margin:0 0 10px!important;color:var(--v3-muted)!important}
+ html body.v3-app #recentBasketsCard .recent-basket-row{border-color:var(--v3-line)!important}
+ html body.v3-app #recentBasketsCard #recentBasketsStatus:empty{display:none}
+ html body.v3-app #recentBasketsCard #recentBasketsRefresh{margin:12px 0 0!important}
+}
+@media print{#recentBasketsCard{display:none!important}}
+</style>
+
+<style id="pp-compact-appearance-v373">
+@media screen {
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-theme-row {
+   display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-width:0;
+   padding:2px 0 12px;border-bottom:1px solid var(--v3-line);
+ }
+ html body.v3-app #settingsPage #settingsAppearanceCard .settings-field-label {
+   margin:0!important;padding:0!important;font:650 15px/1.35 var(--v3-font)!important;
+   text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;
+ }
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-theme-picker {position:relative;flex:0 1 132px;min-width:94px;}
+ html body.v3-app #settingsPage #settingsAppearanceCard #settingsTheme {
+   display:block!important;visibility:visible!important;pointer-events:auto!important;appearance:none!important;-webkit-appearance:none!important;
+   width:100%!important;min-width:0!important;min-height:44px!important;height:44px!important;margin:0!important;
+   padding:9px 30px 9px 12px!important;box-sizing:border-box!important;
+   background:var(--v3-surface2)!important;border:1px solid var(--v3-line)!important;border-radius:10px!important;
+   color:var(--v3-text)!important;font:600 16px/1.25 var(--v3-font)!important;text-transform:none!important;text-align:left!important;box-shadow:none!important;
+ }
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-theme-picker::after {content:'';position:absolute;right:13px;top:50%;width:8px;height:8px;border:solid var(--v3-text);border-width:0 2px 2px 0;transform:translateY(-65%) rotate(45deg);pointer-events:none;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .settings-accent-preference {margin:14px 0 0!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-accent-label-row {display:flex;justify-content:space-between;align-items:center;gap:8px;}
+ html body.v3-app #settingsPage #settingsAppearanceCard #ppSelectedAccent {font:500 13px/1.3 var(--v3-font);color:var(--v3-muted);}
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-options {
+   display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;width:100%!important;
+   margin:10px 0 0!important;justify-items:center!important;align-items:center!important;
+ }
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-choice {
+   display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;
+   width:100%!important;max-width:56px!important;min-width:0!important;height:44px!important;min-height:44px!important;
+   margin:0!important;padding:3px!important;gap:0!important;border:0!important;border-radius:10px!important;
+   background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--v3-text)!important;
+ }
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-choice > span:last-child {position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-choice .accent-dot {width:clamp(24px,7vw,34px)!important;height:clamp(24px,7vw,34px)!important;max-width:100%!important;box-sizing:border-box!important;border:0!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-choice[aria-pressed="true"] .accent-dot {box-shadow:0 0 0 2px var(--v3-surface),0 0 0 4px var(--user-accent)!important;border:2px solid var(--v3-surface)!important;color:#fff!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-choice[aria-pressed="true"] .accent-dot::after {font-size:15px!important;}
+}
+</style>
+<script id="pp-selected-accent-label-v373">
+(function(){
+ const group=document.querySelector('#settingsAppearanceCard .settings-accent-preference'),out=document.getElementById('ppSelectedAccent');
+ if(!group||!out)return;
+ const sync=()=>{const button=group.querySelector('[aria-pressed="true"]');out.textContent=button?.lastElementChild?.textContent.trim()||'';};
+ new MutationObserver(sync).observe(group,{attributes:true,attributeFilter:['aria-pressed'],subtree:true});sync();
+})();
+</script>
+<style id="pp-interaction-group-v374">
+@media screen {
+ html body.v3-app #interactionSettingsCard .pp-interaction-item{min-width:0;padding:4px 0 0;margin:0;}
+ html body.v3-app #interactionSettingsCard .pp-interaction-item + .pp-interaction-item{border-top:1px solid var(--v3-line);margin-top:12px;padding-top:14px;}
+ html body.v3-app #interactionSettingsCard .settings-field-label{margin:0!important;padding:0!important;font:650 15px/1.35 var(--v3-font)!important;text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;}
+ html body.v3-app #interactionSettingsCard .pp-feedback-help{margin:5px 0 0!important;}
+ html body.v3-app #interactionSettingsCard .pp-feedback-row{align-items:center;}
+}
+</style>
+<style id="pp-dynamic-accent-v375">
+@media screen {
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-options {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+ html body.v3-app #settingsAppearanceCard #ppDynamicAccent {box-sizing:border-box;min-width:0;width:100%;margin:14px 0 0;padding:0;border:1px solid var(--v3-line);border-radius:13px;background:var(--v3-surface2);color:var(--v3-text);overflow:hidden;}
+ html body.v3-app #settingsAppearanceCard #ppDynamicAccent > summary {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:12px 14px;list-style:none;cursor:pointer;user-select:none;font:750 13px/1.35 var(--v3-font);letter-spacing:.025em;text-transform:uppercase;color:var(--v3-text);}
+ html body.v3-app #settingsAppearanceCard #ppDynamicAccent > .pp-settings-disclosure-body {padding:12px 8px;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 2px;justify-items:center;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options .accent-colour-choice {max-width:100%!important;height:auto!important;min-height:64px!important;padding:6px 0!important;gap:6px!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options .accent-colour-choice > span:last-child {position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;white-space:normal!important;font:600 11px/1.2 var(--v3-font)!important;text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;}
+ html body.v3-app #settingsAppearanceCard .pp-dynamic-accent-help {margin:12px 4px 0;font:400 12px/1.45 var(--v3-font);color:var(--v3-muted);}
+}
+</style>
+<style id="pp-dynamic-swatch-polish-v376">
+@media screen {
+ html body.v3-app #settingsPage #settingsAppearanceCard #ppDynamicAccent > .pp-settings-disclosure-body {padding:12px 10px 14px!important;background:var(--v3-surface)!important;border-top:1px solid var(--v3-line)!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 3px!important;align-items:start!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options .accent-colour-choice {flex-direction:column!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:66px!important;padding:3px 0!important;gap:5px!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-swatch {display:block!important;position:relative!important;width:44px!important;height:44px!important;max-width:100%!important;flex:0 0 auto!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-swatch svg {display:block!important;width:100%!important;height:100%!important;overflow:visible!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-swatch :is(.pp-swatch-ring,.pp-swatch-tick) {visibility:hidden;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .accent-colour-choice[aria-pressed="true"] .pp-dynamic-swatch :is(.pp-swatch-ring,.pp-swatch-tick) {visibility:visible;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options .accent-colour-choice > span:last-child {font:600 12px/1.2 var(--v3-font)!important;white-space:nowrap!important;}
+ html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-help {margin:12px 3px 0!important;}
+ @media(max-width:340px){html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options .accent-colour-choice > span:last-child {font-size:10px!important;}}
+}
+</style>
 </body>
 </html>
