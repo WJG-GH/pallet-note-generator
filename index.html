@@ -5836,7 +5836,7 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.88</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.90</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -13848,9 +13848,13 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 </script>
 <style id="pp-action-morph-v386">
 @media screen {
-  html body.v3-app button.pp-action-morph-source{opacity:0!important;}
-  .pp-action-morph-overlay{position:fixed;z-index:10000;pointer-events:none;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:visible;}
+  /* Animate within the original button box, not a viewport-tracking overlay.
+     The original text stays in normal flow to reserve the exact button size. */
+  html body.v3-app button.pp-action-morph-source{position:relative!important;background:transparent!important;border-color:transparent!important;color:transparent!important;box-shadow:none!important;text-shadow:none!important;overflow:visible!important;transform:none!important;animation:none!important;transition:none!important;}
+  html body.v3-app button.pp-action-morph-source::before,html body.v3-app button.pp-action-morph-source::after{visibility:hidden!important;}
+  .pp-action-morph-overlay{position:absolute;inset:var(--pp-morph-insets,0);z-index:2;pointer-events:none;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:visible;overflow-anchor:none;box-sizing:border-box;}
   .pp-action-morph-pill{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:100%;background:var(--pp-morph-bg);color:var(--pp-morph-fg);border:var(--pp-morph-border);font:var(--pp-morph-weight) var(--pp-morph-font)/1 var(--pp-morph-family);letter-spacing:var(--pp-morph-spacing);animation:ppMorphPill 1850ms cubic-bezier(.45,0,.2,1) both;}
+  .pp-action-morph-pill,.pp-action-morph-pill *{-webkit-text-fill-color:currentColor!important;}
   .pp-action-morph-pill svg{display:block;width:20px;height:20px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
   .pp-action-morph-word,.pp-action-morph-restored{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:pre;}
   .pp-action-morph-word{display:flex;animation:ppMorphWord 1850ms ease both;}
@@ -13887,8 +13891,8 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
   active.get(button)?.();
   let r=button.getBoundingClientRect();if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight)return;
   const cs=getComputedStyle(button),accent=cs.getPropertyValue('--user-accent').trim()||cs.getPropertyValue('--v3-accent').trim()||'#3478f6';
-  const layer=document.createElement('div');layer.className='pp-action-morph-overlay';layer.setAttribute('aria-hidden','true');
-  const pill=document.createElement('div');pill.className='pp-action-morph-pill';pill.style.setProperty('--pp-morph-accent',accent);pill.style.setProperty('--pp-morph-size',Math.min(r.width,r.height)+'px');pill.style.setProperty('--pp-morph-font',cs.fontSize);
+  const layer=document.createElement('span');layer.className='pp-action-morph-overlay';layer.setAttribute('aria-hidden','true');layer.style.setProperty('--pp-morph-insets',[cs.borderTopWidth,cs.borderRightWidth,cs.borderBottomWidth,cs.borderLeftWidth].map(v=>-(parseFloat(v)||0)+'px').join(' '));
+  const pill=document.createElement('span');pill.className='pp-action-morph-pill';pill.style.setProperty('--pp-morph-accent',accent);pill.style.setProperty('--pp-morph-size',Math.min(r.width,r.height)+'px');pill.style.setProperty('--pp-morph-font',cs.fontSize);
   for(const [key,value] of Object.entries({bg:cs.backgroundColor,fg:cs.color,border:cs.border,radius:cs.borderRadius,weight:cs.fontWeight,family:cs.fontFamily,spacing:cs.letterSpacing}))pill.style.setProperty('--pp-morph-'+key,value);
   pill.style.backgroundImage=cs.backgroundImage;
   const word=document.createElement('span');word.className='pp-action-morph-word';
@@ -13897,10 +13901,15 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
   [...label].forEach((c,i)=>{const span=document.createElement('span');span.textContent=c;span.style.setProperty('--pp-i',Math.min(i,12));span.style.setProperty('--pp-dx',String((label.length/2-i)*4));word.appendChild(span);});
   const restored=document.createElement('span');restored.className='pp-action-morph-restored';restored.textContent=label;
   pill.append(svg(icons[kind],'pp-action-morph-icon'),word,svg('<circle cx="12" cy="12" r="10.5" pathLength="100"/>','pp-action-morph-ring'),svg('<path d="m5 12 4 4L19 6"/>','pp-action-morph-tick'),restored);layer.appendChild(pill);
-  let frame=0,timer=0,done=false;
-  function cleanup(){if(done)return;done=true;cancelAnimationFrame(frame);clearTimeout(timer);layer.remove();button.classList.remove('pp-action-morph-source');active.delete(button);}
-  function place(){r=button.getBoundingClientRect();if(!button.isConnected||!r.width||!r.height||document.hidden||r.bottom<=0||r.top>=innerHeight){cleanup();return;}Object.assign(layer.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});frame=requestAnimationFrame(place);}
-  active.set(button,cleanup);document.body.appendChild(layer);button.classList.add('pp-action-morph-source');place();timer=setTimeout(cleanup,1900);
+  // The application has ID-specific !important button theme rules. Temporarily
+  // suppress the original paint at inline-important priority without changing size.
+  const paint={'background-color':'transparent','background-image':'none','border-color':'transparent','color':'transparent','-webkit-text-fill-color':'transparent','box-shadow':'none','text-shadow':'none','transition':'none','animation':'none','transform':'none','position':'relative','overflow':'visible'};
+  const saved=Object.keys(paint).map(k=>[k,button.style.getPropertyValue(k),button.style.getPropertyPriority(k)]);
+  let timer=0,done=false;
+  function cleanup(){if(done)return;done=true;clearTimeout(timer);layer.remove();button.classList.remove('pp-action-morph-source');for(const [k,v,priority] of saved){if(v)button.style.setProperty(k,v,priority);else button.style.removeProperty(k);}active.delete(button);}
+  // No viewport measurement loop, fixed-position element or scroll calls.
+  // The button itself remains in flow and the animation travels with it.
+  active.set(button,cleanup);for(const [k,v] of Object.entries(paint))button.style.setProperty(k,v,'important');button.appendChild(layer);button.classList.add('pp-action-morph-source');timer=setTimeout(cleanup,1900);
  }
  window.ppActionMotion=function(button,kind){try{play(button,kind)}catch(_){active.get(typeof button==='string'?document.getElementById(button):button)?.();}};
  function stop(){for(const cleanup of [...active.values()])cleanup();}
