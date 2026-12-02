@@ -3569,7 +3569,7 @@ body > header .header-menu-icon { display:block; width:24px; height:24px; margin
   #recentBasketsList { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   #recentBasketsList .recent-basket-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; min-width: 0; padding: 12px 0; border-bottom: 1px solid rgba(150,170,200,.18); box-sizing: border-box; }
   #recentBasketsList .recent-basket-row > strong { display: block; overflow-wrap: anywhere; }
-  #recentBasketsList .recent-basket-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; width: 100%; min-width: 0; }
+  #recentBasketsList .recent-basket-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; width: 100%; min-width: 0; }
   #recentBasketsList .recent-basket-actions > button { width: 100%; min-width: 0; margin: 0; display: block; box-sizing: border-box; text-align: center; }
   #recentBasketsRefresh { display: block; width: 100%; box-sizing: border-box; }
 }
@@ -3578,7 +3578,7 @@ body > header .header-menu-icon { display:block; width:24px; height:24px; margin
   #recentBasketsCard, #recentBasketsList { width:100%; min-width:0; box-sizing:border-box; }
   #recentBasketsList .recent-basket-row { display:block !important; width:100% !important; max-width:none !important; box-sizing:border-box; padding:12px 0 !important; }
   #recentBasketsList .recent-basket-row > strong { display:block !important; margin-bottom:10px; }
-  #recentBasketsList .recent-basket-actions { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; gap:12px !important; width:100% !important; max-width:none !important; margin:0 !important; }
+  #recentBasketsList .recent-basket-actions { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:12px !important; width:100% !important; max-width:none !important; margin:0 !important; }
   #recentBasketsList .recent-basket-actions > button { display:block !important; width:100% !important; min-width:0 !important; max-width:none !important; margin:0 !important; box-sizing:border-box !important; justify-self:stretch !important; }
   #recentBasketsRefresh { display:block !important; width:100% !important; max-width:none !important; box-sizing:border-box !important; }
 }
@@ -5742,7 +5742,33 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
  }
 }
 </style>
-</head>
+<style id="pp-expiry-pill-v396">
+@media screen{
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-info{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;margin:5px 0 10px;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-info :is(.pp-recent-label-meta,.recent-basket-timestamp){margin:0!important;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill{display:inline-flex;align-items:center;gap:8px;min-height:26px;padding:4px 10px;border-radius:999px;background:var(--sh-live-bg,#203b28)!important;color:var(--sh-live-text,#65d47b)!important;border:0!important;font:700 13px/1.35 var(--v3-font,system-ui);letter-spacing:.01em;white-space:nowrap;box-sizing:border-box;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="soon"]{background:#47391e!important;color:#f1c46b!important;}
+html body.v3-app.theme-light :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="soon"]{background:#fff0ce!important;color:#815000!important;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="expired"]{background:#462727!important;color:#ff9191!important;}
+html body.v3-app.theme-light :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="expired"]{background:#fce5e5!important;color:#982e2e!important;}
+html body.v3-app #recentLabelsCard .pp-recent-label-actions>button:only-child{grid-column:1/-1;}
+}
+</style>
+<style id="pp-compact-history-v398">
+@media screen{
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-title{display:flex;align-items:center;gap:8px;min-width:0;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:2px 7px;box-sizing:border-box;border-radius:999px;background:var(--v3-surface);color:var(--v3-muted);border:1px solid var(--v3-line);font:700 12px/1.35 var(--v3-font,system-ui);}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-search{display:flex;align-items:center;gap:8px;border:1px solid var(--v3-line);border-radius:10px;background:var(--v3-input,var(--v3-surface2));padding:0 12px;margin:0 0 8px;color:var(--v3-muted);min-width:0;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-search:focus-within{border-color:var(--v3-accent);}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-search svg{flex:none;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-search input{flex:1;min-width:0;width:100%;height:42px;min-height:42px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;font:400 16px/1.3 var(--v3-font,system-ui)!important;color:var(--v3-text)!important;text-transform:none!important;}
+html body.v3-app :is(#recentLabelsList,#recentBasketsList){max-height:360px;max-height:min(360px,52vh);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;min-width:0;box-sizing:border-box;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) :is(.pp-history-order,.pp-history-empty,.pp-history-scroll){font:400 12px/1.4 var(--v3-font,system-ui);color:var(--v3-muted);margin:8px 0!important;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-scroll{text-align:center;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none!important;}
+}
+</style></head>
 <body>
 <header><div class="site-header-row"><h1>PALLET NOTE GENERATOR</h1><div class="header-menu"><button aria-controls="headerMenuPopover" aria-expanded="false" aria-label="Open menu" class="header-menu-button" id="headerMenuButton" type="button"><svg aria-hidden="true" class="header-menu-icon" focusable="false" height="24" viewbox="0 0 24 24" width="24"><path d="M4 6H20M4 12H20M4 18H20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path></svg></button><nav aria-label="Main menu" class="header-menu-popover" hidden="" id="headerMenuPopover"><div class="header-menu-caption">TOOLS</div><button class="header-menu-item" hidden="" id="menuProductDatabase" type="button"><span>Database</span><span aria-hidden="true" class="header-menu-chevron">›</span></button><button hidden="" id="menuGenerateHandover" style="display:none!important" type="button"></button><button hidden="" id="menuTaskDatabase" style="display:none!important" type="button"></button><button class="header-menu-item" id="menuSettings" type="button"><span>Settings</span></button></nav></div></div></header>
 <section hidden="" id="taskDatabasePage" style="display:none!important"><button hidden="" id="taskDatabaseBack"></button></section>
@@ -5836,7 +5862,7 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.91</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.99</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5940,6 +5966,15 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 </label>
 <label>Copies<input aria-label="Number of label copies to print" id="otherCopies" inputmode="numeric" max="99" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,2)" step="1" type="number" value="1"/></label>
 <p class="hint" style="grid-column:1/-1">Select a sign and add it to the basket. Each sign prints on its own A4 landscape page.</p>
+<details id="recentLabelsCard" class="pp-settings-disclosure">
+<summary><span class="pp-history-title">Recent Labels <span id="recentLabelsCount" class="pp-history-count" title="Count loading">—</span></span></summary>
+<div class="pp-settings-disclosure-body">
+<p class="hint">Custom labels are shared across devices and kept for 30 days. Only enter text suitable for everyone using the app. Load a label to use it again.</p>
+<div class="pp-history-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="recentLabelsSearch" placeholder="Search label text" aria-label="Search label text" autocomplete="off"/></div><p class="pp-history-order">Most recently saved first</p><div id="recentLabelsList">Open Recent Labels to load shared history.</div><p class="pp-history-empty" id="recentLabelsEmpty" hidden>No matching labels.</p><p class="pp-history-scroll" id="recentLabelsScroll" hidden>Scroll to view more labels</p>
+<button type="button" class="action" id="ppImportLocalLabels" hidden>Import previous custom labels</button>
+<p id="recentLabelsStatus" role="status" aria-live="polite"></p>
+</div>
+</details>
 </div>
 <div class="fields" hidden="" id="locationForm">
 <label>Description<input id="locationDescription" oninput="updatePreview()" placeholder="Description"/></label>
@@ -6028,10 +6063,10 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 </div>
 <p class="hint" id="cloudBasketStatus" role="status" style="margin:8px 0"></p>
 <details id="recentBasketsCard" class="pp-settings-disclosure">
-<summary>Saved Baskets</summary>
+<summary><span class="pp-history-title">Saved Baskets <span id="recentBasketsCount" class="pp-history-count" title="Count loading">—</span></span></summary>
 <div class="pp-settings-disclosure-body">
-<p class="hint">Load or copy one of the five most recently saved baskets.</p>
-<div aria-live="polite" id="recentBasketsList">Loading recent baskets…</div>
+<p class="hint">Load any saved basket from the last seven days.</p>
+<div class="pp-history-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="recentBasketsSearch" placeholder="Search basket code" aria-label="Search basket code" autocomplete="off"/></div><p class="pp-history-order">Most recently saved first</p><div aria-live="polite" id="recentBasketsList">Loading recent baskets…</div><p class="pp-history-empty" id="recentBasketsEmpty" hidden>No matching baskets.</p><p class="pp-history-scroll" id="recentBasketsScroll" hidden>Scroll to view more baskets</p>
 <p id="recentBasketsStatus" role="status"></p>
 <button class="action" id="recentBasketsRefresh" type="button">Refresh</button>
 </div>
@@ -6097,6 +6132,206 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 </main>
 <script>
 let type = 'single';
+const ppRecentLabelsKey = 'pp-recent-labels-v1';
+const ppRecentLabelsLifetime = 30 * 24 * 60 * 60 * 1000;
+function ppRecentLabelStatus(message){
+  const el=document.getElementById('recentLabelsStatus');if(el)el.textContent=message;
+}
+function ppNormalizeRecentLabel(values){
+  if(values?.otherSign!=='custom')return null;
+  const text=String(values?.customSignText||'').trim().slice(0,250);
+  if(!text)return null;
+  return {sign:'custom',text};
+}
+function ppRecentLabelIdentity(item){return JSON.stringify([item.sign,item.text]);}
+const ppRecentLabelQueueKey = 'pp-shared-label-queue-v1';
+let ppSharedLabels=[], ppLabelPending=[], ppLabelSync=null, ppLabelRemoval=false;
+let ppLabelLoaded=false;
+let ppRecentLabelAdminPassword='';
+function ppSetRecentLabelAdmin(password){
+  ppRecentLabelAdminPassword=typeof password==='string'?password:'';
+  ppRenderRecentLabels();
+}
+const ppBasketLifetime=7*24*60*60*1000;
+function ppExpiryPill(expiresAt){
+  const pill=document.createElement('span');pill.className='pp-expiry-pill';
+  pill.dataset.expiresAt=String(expiresAt);
+  const dot=document.createElement('span');dot.className='pp-expiry-dot';dot.setAttribute('aria-hidden','true');
+  const text=document.createElement('span');text.className='pp-expiry-text';pill.append(dot,text);
+  ppUpdateExpiryPill(pill);return pill;
+}
+function ppUpdateExpiryPill(pill){
+  const expiresAt=Number(pill.dataset.expiresAt);if(!Number.isFinite(expiresAt))return;
+  const remaining=expiresAt-Date.now();
+  const mins=Math.max(0,Math.ceil(remaining/60000));
+  const d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
+  const countdown=d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':Math.max(1,m)+'m';
+  const label=remaining<=0?'Expired':'Expires in '+countdown;
+  pill.dataset.state=remaining<=0?'expired':remaining<86400000?'soon':'active';
+  pill.querySelector('.pp-expiry-text').textContent=label;
+  const exact=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(expiresAt));
+  pill.title='Expiry: '+exact;pill.setAttribute('aria-label',label+' · '+exact);
+}
+function ppUpdateExpiryPills(){document.querySelectorAll('.pp-expiry-pill').forEach(ppUpdateExpiryPill);}
+setInterval(()=>{if(!document.hidden)ppUpdateExpiryPills();},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ppUpdateExpiryPills();});
+function ppCleanLabels(entries){
+  if(!Array.isArray(entries))return [];
+  const now=Date.now();
+  const valid=entries.flatMap(item=>{
+    if(!item||typeof item.savedAt!=='number'||!Number.isFinite(item.savedAt)||now-item.savedAt>=ppRecentLabelsLifetime)return [];
+    const label=ppNormalizeRecentLabel({otherSign:item.sign,customSignText:item.text});
+    return label?[{...label,savedAt:item.savedAt}]:[];
+  }).sort((a,b)=>b.savedAt-a.savedAt);
+  return [...new Map(valid.slice().reverse().map(item=>[ppRecentLabelIdentity(item),item])).values()].sort((a,b)=>b.savedAt-a.savedAt);
+}
+function ppReadLocalLabelKey(key){
+  try{return ppCleanLabels(JSON.parse(localStorage.getItem(key)||'[]'));}catch(e){return [];}
+}
+ppLabelPending=ppReadLocalLabelKey(ppRecentLabelQueueKey);
+function ppSaveLabelQueue(){
+  try{localStorage.setItem(ppRecentLabelQueueKey,JSON.stringify(ppLabelPending));return true;}
+  catch(e){return false;}
+}
+function ppReadRecentLabels(){return ppCleanLabels(ppSharedLabels);}
+function ppLabelEndpoint(params){return PALLET_SUPABASE_URL+'/rest/v1/recent_labels?'+params.toString();}
+async function ppLabelFetch(params,options={}){
+  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch(ppLabelEndpoint(params),{...options,signal:controller.signal,cache:'no-store',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json',...(options.headers||{})}});
+    if(!response.ok)throw new Error('Shared label request failed ('+response.status+')');
+    const body=await response.text();return body?JSON.parse(body):null;
+  }finally{clearTimeout(timeout);}
+}
+async function ppUploadRecentLabel(item){
+  const params=new URLSearchParams({on_conflict:'sign,label_text'});
+  await ppLabelFetch(params,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({sign:item.sign,label_text:item.text})});
+}
+function ppRememberRecentLabel(values){
+  const label=ppNormalizeRecentLabel(values);if(!label)return;
+  const item={...label,savedAt:Date.now()};
+  ppLabelPending=[item,...ppLabelPending.filter(entry=>ppRecentLabelIdentity(entry)!==ppRecentLabelIdentity(item))];
+  if(!ppSaveLabelQueue())ppRecentLabelStatus('Unable to save an offline backup. Keep this page open until synced.');
+  else ppRecentLabelStatus('Syncing shared labels…');
+  void ppSyncRecentLabels();
+}
+function ppSyncRecentLabels(){
+  if(ppLabelSync)return ppLabelSync;
+  if(ppLabelRemoval)return Promise.resolve();
+  ppLabelSync=(async()=>{
+    try{
+      ppLabelPending=ppCleanLabels(ppLabelPending);
+      while(ppLabelPending.length){
+        const item=ppLabelPending[ppLabelPending.length-1];
+        await ppUploadRecentLabel(item);
+        ppLabelPending=ppLabelPending.filter(entry=>entry!==item);
+        ppSaveLabelQueue();
+      }
+      const rows=[];
+      const cutoff=new Date(Date.now()-ppRecentLabelsLifetime).toISOString();
+      for(let offset=0;;offset+=200){
+        const page=await ppLabelFetch(new URLSearchParams({select:'sign,label_text,saved_at',sign:'eq.custom',saved_at:'gt.'+cutoff,order:'saved_at.desc,sign.asc,label_text.asc',limit:'200',offset:String(offset)}));
+        if(!Array.isArray(page))throw Error('Invalid shared label response');
+        rows.push(...page);if(page.length<200)break;
+      }
+      ppSharedLabels=ppCleanLabels(rows.map(row=>({sign:row.sign,text:row.label_text,savedAt:Date.parse(row.saved_at)})));
+      ppLabelLoaded=true;ppRecentLabelStatus('');ppRenderRecentLabels();
+    }catch(error){
+      ppRenderRecentLabels();ppRecentLabelStatus(ppLabelPending.length?'Offline or sync unavailable. New labels will retry when connected.':'Unable to refresh shared labels. Showing last loaded history.');
+    }finally{ppLabelSync=null;}
+  })();
+  return ppLabelSync;
+}
+function ppUpdateRecentLabelImport(){
+  const button=document.getElementById('ppImportLocalLabels');if(button)button.hidden=!ppReadLocalLabelKey(ppRecentLabelsKey).length;
+}
+async function ppImportLocalLabels(){
+  const legacy=ppReadLocalLabelKey(ppRecentLabelsKey);if(!legacy.length)return;
+  if(!confirm('Share these previous device-only labels with everyone using the app? Imported labels will be kept for another 30 days.'))return;
+  const existing=new Set([...ppLabelPending,...ppSharedLabels].map(ppRecentLabelIdentity));
+  ppLabelPending.push(...legacy.filter(item=>!existing.has(ppRecentLabelIdentity(item))).map(item=>({...item,savedAt:Date.now()})));
+  if(ppSaveLabelQueue()){
+    try{localStorage.removeItem(ppRecentLabelsKey);}catch(e){}
+    ppUpdateRecentLabelImport();
+  }
+  await ppSyncRecentLabels();
+}
+async function ppRemoveSharedLabel(item,button){
+  if(ppLabelRemoval||!ppRecentLabelAdminPassword)return;
+  if(!confirm('Remove this label from Recent Labels on all devices?'))return;
+  button.disabled=true;
+  ppLabelRemoval=true;
+  try{
+    if(ppLabelSync)await ppLabelSync;
+    if(!ppRecentLabelAdminPassword)throw Error('Administrator login required');
+    const response=await fetch(PALLET_SUPABASE_URL+'/functions/v1/product-database',{
+      method:'POST',cache:'no-store',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json','x-admin-password':ppRecentLabelAdminPassword},
+      body:JSON.stringify({action:'remove-recent-label',label_text:item.text})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.success!==true)throw Error(result.error||'Removal not confirmed');
+    ppSharedLabels=ppSharedLabels.filter(entry=>ppRecentLabelIdentity(entry)!==ppRecentLabelIdentity(item));
+    ppLabelPending=ppLabelPending.filter(entry=>ppRecentLabelIdentity(entry)!==ppRecentLabelIdentity(item));ppSaveLabelQueue();
+    ppRenderRecentLabels();ppRecentLabelStatus('');
+  }catch(error){ppRecentLabelStatus('Unable to remove shared label: '+error.message);}
+  finally{ppLabelRemoval=false;button.disabled=false;}
+}
+function ppFilterHistory(kind, resetScroll=false){
+  const list=document.getElementById('recent'+kind+'List');
+  const search=document.getElementById('recent'+kind+'Search');
+  const count=document.getElementById('recent'+kind+'Count');
+  const empty=document.getElementById('recent'+kind+'Empty');
+  const hint=document.getElementById('recent'+kind+'Scroll');
+  if(!list||!search||!count||!empty||!hint)return;
+  const rows=Array.from(list.querySelectorAll('[data-history-key]'));
+  const q=search.value.trim().toLowerCase();let matches=0;
+  for(const row of rows){row.hidden=!row.dataset.historyKey.toLowerCase().includes(q);if(!row.hidden)matches++;}
+  const loaded=list.dataset.historyLoaded==='true';
+  count.textContent=loaded?String(rows.length):'—';count.hidden=false;
+  count.title=loaded?rows.length+' saved '+(kind==='Labels'?'labels':'baskets'):'Count unavailable until history is loaded';
+  empty.hidden=!rows.length||matches>0;
+  if(resetScroll)list.scrollTop=0;
+  hint.hidden=true;
+  requestAnimationFrame(()=>{hint.hidden=matches===0||list.scrollHeight<=list.clientHeight+2;});
+}
+for(const kind of ['Baskets','Labels']){
+  document.getElementById('recent'+kind+'Search')?.addEventListener('input',()=>ppFilterHistory(kind,true));
+  document.getElementById('recent'+kind+'Card')?.addEventListener('toggle',()=>ppFilterHistory(kind));
+}
+function ppRenderRecentLabels(){
+  const list=document.getElementById('recentLabelsList');if(!list)return;
+  const entries=ppReadRecentLabels();const scroll=list.scrollTop;list.replaceChildren();list.dataset.historyLoaded=String(ppLabelLoaded);
+  ppUpdateRecentLabelImport();
+  if(!entries.length){list.textContent=ppLabelLoaded?'No recent labels yet.':'Loading shared label history…';ppFilterHistory('Labels');return;}
+  for(const item of entries){
+    const row=document.createElement('div');row.className='pp-recent-label-row';row.dataset.historyKey=item.text;
+    const title=document.createElement('strong');title.textContent=item.text;
+    const meta=document.createElement('p');meta.className='pp-recent-label-meta';
+    meta.textContent=new Date(item.savedAt).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const actions=document.createElement('div');actions.className='pp-recent-label-actions';
+    const load=document.createElement('button');load.className='action primary';load.type='button';load.textContent='Load';
+    load.onclick=()=>{
+      const latest=ppReadRecentLabels();const found=latest?.find(entry=>ppRecentLabelIdentity(entry)===ppRecentLabelIdentity(item));
+      if(!found){ppRenderRecentLabels();return;}
+      if(editingBasketIndex>=0&&!confirm('Cancel editing the basket docket and load this label instead?'))return;
+      if(editingBasketIndex>=0)setEditingState(-1);
+      document.getElementById('otherSign').value=found.sign;
+      document.getElementById('customSignText').value=found.text;
+      document.getElementById('otherCopies').value='1';
+      updateOtherPreview();
+      document.getElementById('recentLabelsCard').open=false;
+    };
+    actions.append(load);
+    if(ppRecentLabelAdminPassword){
+      const remove=document.createElement('button');remove.className='action';remove.type='button';remove.textContent='Remove';
+      remove.onclick=()=>void ppRemoveSharedLabel(item,remove);actions.append(remove);
+    }
+    const expiry=ppExpiryPill(item.savedAt+ppRecentLabelsLifetime);
+    const info=document.createElement('div');info.className='pp-expiry-info';info.append(meta,expiry);
+    row.append(title,info,actions);list.append(row);
+  }
+  ppFilterHistory('Labels');list.scrollTop=scroll;
+}
 function cells(container, count, values='') {
   container.innerHTML = '';
   for(let i=0;i<count;i++){
@@ -6512,7 +6747,7 @@ function setType(next){
     if(kind!==type){el.style.zoom='1';el.style.transform='none';}
   }
   document.getElementById('formTitle').textContent=type==='single'?'SINGLE PALLET NOTE':type==='mixed'?'MULTI PALLET NOTE':type==='location'?'LOCATION PALLET NOTE':type==='sold'?'SOLD PALLET NOTE':type==='pending'?'PENDING PALLET NOTE':'LABEL';
-  if(type==='other') updateOtherPreview(); else if(type==='sold') updateSoldPreview(); else if(type==='pending') updatePendingPreview(); else updatePreview();
+  if(type==='other'){updateOtherPreview();ppRenderRecentLabels();void ppSyncRecentLabels();} else if(type==='sold') updateSoldPreview(); else if(type==='pending') updatePendingPreview(); else updatePreview();
 }
 let multiBarcodeCount=4;
 function changeMultiBarcodeCount(delta){
@@ -6966,6 +7201,7 @@ function addToBasket(){
   } else {
     docketBasket.push(item);
   }
+  if(item.type==='other')ppRememberRecentLabel(item.values);
   setEditingState(-1);
   document.getElementById('singleCopies').value='1';
   document.getElementById('otherCopies').value='1';
@@ -7549,6 +7785,7 @@ function prepareIsolatedPrintArea(){
   return area;
 }
 async function printCurrentDocket(){
+  const recentLabelValues=type==='other'?snapshotFields():null;
   const errors=validateCurrentDocket();
   if(errors.length&&!await confirmPrintErrors([{label:'Current docket',errors}]))return;
   fitTextToBoxes();
@@ -7588,6 +7825,7 @@ async function printCurrentDocket(){
   printArea.querySelectorAll('.basket-other-sheet .other-sign-content.custom-sign-text').forEach(fitCustomSignText);
   enforcePrintedHeadingSizes();
   await Promise.all(Array.from(printArea.querySelectorAll('img.linear-ean13-image, img.location-linear-image')).map(img => img.decode().catch(()=>{})));
+  if(recentLabelValues)ppRememberRecentLabel(recentLabelValues);
   window.print();
 }
 // A scan sheet lists each distinct product barcode in the basket once.
@@ -7745,6 +7983,13 @@ function setDateFieldsToday(){
 }
 setDateFieldsToday();
 buildMixedInputs(); updatePreview(); renderBasket();
+ppRenderRecentLabels();
+document.getElementById('recentLabelsCard').addEventListener('toggle',event=>{if(event.currentTarget.open){ppRenderRecentLabels();void ppSyncRecentLabels();}});
+document.getElementById('ppImportLocalLabels').addEventListener('click',()=>void ppImportLocalLabels());
+window.addEventListener('online',()=>void ppSyncRecentLabels());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void ppSyncRecentLabels();});
+setInterval(()=>{if(!document.hidden&&(ppLabelPending.length||type==='other'))void ppSyncRecentLabels();},15000);
+void ppSyncRecentLabels();
 document.addEventListener('click', function(event) {
   const button = event.target.closest('button');
   if (!button) return;
@@ -7809,7 +8054,7 @@ window.addEventListener('afterprint', () => {
    if(!response.ok)throw Error(data.error||'Server error ('+response.status+')');
    return data;
  }
- function setAdmin(value){byId('basketStorageCard').hidden=!value;byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
+ function setAdmin(value){ppSetRecentLabelAdmin(value?password:'');byId('basketStorageCard').hidden=!value;byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
  function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';}
  function refresh(){
    const list=byId('savedProductDescriptions');list.replaceChildren();
@@ -8588,22 +8833,30 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
  const recentCard=document.getElementById('recentBasketsCard');
  let recentGeneration=0;
  async function updateRecentBaskets(){
-   if(!recentCard.open)return;
    const generation=++recentGeneration;
    recentRefresh.disabled=true;
-   recentList.textContent='Loading recent baskets…';
+   const scroll=recentList.scrollTop;
+   if(recentList.dataset.historyLoaded!=='true'){recentList.textContent='Loading recent baskets…';ppFilterHistory('Baskets');}
    recentStatus.textContent='';
    try{
-     const result=await palletRpc('pallet_recent_baskets',{});
-     if(generation!==recentGeneration)return;
-     if(!Array.isArray(result))throw Error('Invalid response');
-     recentList.replaceChildren();
-     if(!result.length){recentList.textContent='No saved baskets found.';return;}
-     for(const item of result.slice(0,5)){
+     const result=[];
+     const seen=new Set();
+     for(let offset=0;;offset+=200){
+       const params=new URLSearchParams({order:'updated_at.desc,code.desc',limit:'200',offset:String(offset)});
+       const page=await palletRpc('pallet_recent_baskets?'+params.toString(),{});
+       if(generation!==recentGeneration)return;
+       if(!Array.isArray(page))throw Error('Invalid response');
+       for(const item of page){if(!seen.has(item.code)){seen.add(item.code);result.push(item);}}
+       if(page.length<200)break;
+     }
+     recentList.replaceChildren();recentList.dataset.historyLoaded='true';
+     if(!result.length){recentList.textContent='No saved baskets found.';ppFilterHistory('Baskets');return;}
+     for(const item of result){
        const code=String(item.code||'').trim().toUpperCase();
        if(!/^(BQ-[0-9]{5}|PLT-[A-F0-9]{12})$/.test(code))continue;
-       const row=document.createElement('div');row.className='recent-basket-row';
+       const row=document.createElement('div');row.className='recent-basket-row';row.dataset.historyKey=code;
        const name=document.createElement('strong');name.textContent=code;
+       row.append(name);
        const savedAt=item.updated_at||item.saved_at;
        if(savedAt){
          const date=new Date(savedAt);
@@ -8611,15 +8864,10 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
            const timestamp=document.createElement('div');
            timestamp.className='recent-basket-timestamp';
            timestamp.textContent='Last saved: '+new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(date);
-           row.append(name,timestamp);
+           const info=document.createElement('div');info.className='pp-expiry-info';info.append(timestamp,ppExpiryPill(date.getTime()+ppBasketLifetime));row.append(info);
          }
        }
        const actions=document.createElement('div');actions.className='recent-basket-actions';
-       const copy=document.createElement('button');copy.type='button';copy.className='action';copy.textContent='Copy';
-       copy.addEventListener('click',async()=>{
-         try{await navigator.clipboard.writeText(code);recentStatus.textContent='Copied '+code;}
-         catch(e){recentStatus.textContent='Could not copy automatically. Code: '+code;}
-       });
        const load=document.createElement('button');load.type='button';load.className='action primary';load.textContent='Load';
        load.addEventListener('click',async()=>{
          if(await resumeCloudBasket(code)){
@@ -8627,14 +8875,19 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
            document.getElementById('basketPanel').scrollIntoView({behavior:'smooth',block:'start'});
          }
        });
-       actions.append(copy,load);if(!name.isConnected)row.append(name);row.append(actions);recentList.append(row);
+       actions.append(load);row.append(actions);recentList.append(row);
      }
-   }catch(e){if(generation===recentGeneration){recentList.textContent='Recent baskets unavailable.';recentStatus.textContent='Unable to load saved baskets. Try refreshing.';}}
+     ppFilterHistory('Baskets');recentList.scrollTop=scroll;
+   }catch(e){if(generation===recentGeneration){if(recentList.dataset.historyLoaded!=='true'){recentList.textContent='Recent baskets unavailable.';ppFilterHistory('Baskets');}recentStatus.textContent='Unable to refresh saved baskets. Try refreshing.';}}
    finally{if(generation===recentGeneration)recentRefresh.disabled=false;}
  }
  recentRefresh.addEventListener('click',updateRecentBaskets);
  recentCard.addEventListener('toggle',()=>{if(recentCard.open)updateRecentBaskets();});
  document.addEventListener('pp-basket-saved',updateRecentBaskets);
+ window.addEventListener('online',updateRecentBaskets);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void updateRecentBaskets();});
+ setInterval(()=>{if(!document.hidden&&!recentRefresh.disabled)void updateRecentBaskets();},30000);
+ void updateRecentBaskets();
 
 })();
 </script>
@@ -13711,12 +13964,12 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  html body.v3-app #settingsPage:has(#basketStorageCard:not([hidden])) > .pp-admin-group-title,
  html body.v3-app #settingsPage:has(#ppIssueAdmin:not([hidden])) > .pp-admin-group-title{display:block!important}
  html body.v3-app #settingsNavigationCard .settings-navigation-customisation{margin:0!important;display:grid;gap:10px}
- html body.v3-app :is(#settingsNavigationCard,#basketPanel) .pp-settings-disclosure{
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm) .pp-settings-disclosure{
    box-sizing:border-box!important;min-width:0!important;width:100%!important;border:1px solid var(--v3-line)!important;
    border-radius:13px!important;background:var(--v3-surface2)!important;color:var(--v3-text)!important;
    padding:0!important;margin:0!important;overflow:hidden;
  }
- html body.v3-app :is(#settingsNavigationCard,#basketPanel) .pp-settings-disclosure > summary{
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm) .pp-settings-disclosure > summary{
    box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;
    padding:12px 14px;list-style:none;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
    font:750 13px/1.35 var(--v3-font);letter-spacing:.025em;text-transform:uppercase;color:var(--v3-text);
@@ -13940,6 +14193,25 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryAdminPanel,#productRequestAdmin,.database-admin-login-panel) :is(input:not([type=checkbox]):not([type=hidden]),select,textarea) {
   background:var(--v3-field)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;
 }
+</style>
+<style id="pp-recent-labels-v392">
+@media screen {
+ html body.v3-app #otherForm #recentLabelsCard{grid-column:1/-1;width:100%;min-width:0;margin:0!important;box-sizing:border-box;}
+ html body.v3-app #recentLabelsCard .hint{margin:0 0 10px!important;color:var(--v3-muted)!important;}
+ html body.v3-app #recentLabelsList{color:var(--v3-muted);font:400 14px/1.45 var(--v3-font,system-ui);}
+ html body.v3-app #recentLabelsCard .pp-recent-label-row{padding:12px 0;border-bottom:1px solid var(--v3-line);min-width:0;}
+ html body.v3-app #recentLabelsCard .pp-recent-label-row:first-child{padding-top:0;}
+ html body.v3-app #recentLabelsCard .pp-recent-label-row:last-child{border-bottom:0;padding-bottom:0;}
+ html body.v3-app #recentLabelsCard .pp-recent-label-row strong{display:block;color:var(--v3-text);font:700 15px/1.4 var(--v3-font,system-ui);white-space:pre-wrap;overflow-wrap:anywhere;}
+ html body.v3-app #recentLabelsCard .pp-recent-label-meta{color:var(--v3-muted);font:400 13px/1.4 var(--v3-font,system-ui);margin:4px 0 10px;}
+ html body.v3-app #recentLabelsCard .pp-recent-label-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ html body.v3-app #recentLabelsCard .pp-recent-label-actions button.action{width:100%!important;min-width:0!important;margin:0!important;}
+ html body.v3-app #recentLabelsStatus{color:var(--v3-muted);font:400 13px/1.4 var(--v3-font,system-ui);margin:10px 0 0;}
+ html body.v3-app #recentLabelsStatus:empty{display:none;}
+ html body.v3-app #ppImportLocalLabels{width:100%;margin-top:10px;}
+ html body.v3-app #ppImportLocalLabels[hidden]{display:none!important;}
+}
+@media print{#recentLabelsCard{display:none!important;}}
 </style>
 </body>
 </html>
