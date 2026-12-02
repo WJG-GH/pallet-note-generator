@@ -5669,6 +5669,23 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
   body.stock-count-page #stockCountPage {margin-top:18px!important;}
 }
 </style>
+<style id="v369-preview-typography">
+/* Screen-only: the saved docket and physical print layouts are not changed. */
+@media screen {
+ html body #previewWrap .sheet:is(#singleSheet,#mixedSheet,#locationSheet,#soldSheet,#pendingSheet) > h2.mixed-title,
+ html body #basketItems .basket-thumbnail-inner .sheet:is(.basket-single-sheet,.basket-mixed-sheet,.basket-location-sheet) > h2.mixed-title {
+   font-family:"PalletCalibriBold",Calibri,Carlito,sans-serif!important;
+   font-weight:700!important;font-style:normal!important;font-synthesis:none!important;
+   letter-spacing:normal!important;-webkit-text-stroke:0!important;text-shadow:none!important;
+   white-space:nowrap!important;line-height:1!important;text-align:center!important;
+   box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+ }
+ html body #previewWrap #locationSheet.sheet > h2.mixed-title,
+ html body #basketItems .basket-thumbnail-inner .sheet.basket-location-sheet > h2.mixed-title {
+   font-size:55pt!important;padding-inline:3mm!important;
+ }
+}
+</style>
 </head>
 <body>
 <header><div class="site-header-row"><h1>PALLET NOTE GENERATOR</h1><div class="header-menu"><button aria-controls="headerMenuPopover" aria-expanded="false" aria-label="Open menu" class="header-menu-button" id="headerMenuButton" type="button"><svg aria-hidden="true" class="header-menu-icon" focusable="false" height="24" viewbox="0 0 24 24" width="24"><path d="M4 6H20M4 12H20M4 18H20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path></svg></button><nav aria-label="Main menu" class="header-menu-popover" hidden="" id="headerMenuPopover"><div class="header-menu-caption">TOOLS</div><button class="header-menu-item" hidden="" id="menuProductDatabase" type="button"><span>Database</span><span aria-hidden="true" class="header-menu-chevron">›</span></button><button hidden="" id="menuGenerateHandover" style="display:none!important" type="button"></button><button hidden="" id="menuTaskDatabase" style="display:none!important" type="button"></button><button class="header-menu-item" id="menuSettings" type="button"><span>Settings</span></button></nav></div></div></header>
@@ -5741,7 +5758,7 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 </form><p id="ppIssueStatus" role="status" aria-live="polite" class="pp-feedback-help"></p>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>Version</h3><p><strong>3.66</strong></p></div>
+<div class="settings-card"><h3>Version</h3><p><strong>3.69</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
