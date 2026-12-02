@@ -5754,6 +5754,13 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <p id="ppActionSoundsSupport" class="pp-feedback-help" hidden>Action sounds are not supported by this browser.</p>
 </div>
 </div>
+<div class="settings-card" id="ppSecretSettings" hidden>
+<h3>Secret settings</h3>
+<p class="pp-secret-heading">Screen effects</p>
+<div class="pp-interaction-item"><div class="pp-feedback-row"><div><label for="ppSnowfall" class="settings-field-label">Snowfall</label><p class="pp-feedback-help">Gentle falling snow across the screen.</p></div><label class="pp-haptic-switch"><input id="ppSnowfall" type="checkbox" role="switch" aria-label="Snowfall"><span aria-hidden="true"></span></label></div></div>
+<div class="pp-interaction-item"><div class="pp-feedback-row"><div><label for="ppFireworks" class="settings-field-label">Fireworks</label><p class="pp-feedback-help">Colourful fireworks across the screen.</p></div><label class="pp-haptic-switch"><input id="ppFireworks" type="checkbox" role="switch" aria-label="Fireworks"><span aria-hidden="true"></span></label></div></div>
+<p class="pp-feedback-help pp-secret-note">Effects can be enabled at any time. Fireworks default to on for New Year's Day unless changed manually. Reduced-motion settings are respected.</p>
+</div>
 <h2 class="pp-settings-group-title">Support</h2>
 <div class="settings-card" id="feedbackSettingsCard">
 <h3>Feedback</h3>
@@ -5783,7 +5790,7 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.77</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.79</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -9419,14 +9426,27 @@ html body .basket-thumbnail .sheet .mixed-title {
 <script id="seasonal-effects-script">
 (function(){
 'use strict';
-// Fireworks run automatically on New Year's Day (1 January) only.
+// Screen effects: local preferences, with the original New Year's Day default.
 const canvas=document.createElement('canvas');canvas.id='seasonalEffectsCanvas';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);
 const ctx=canvas.getContext('2d');
-let raf=0,last=0,w=0,h=0,bursts=[],rockets=[],nextBurst=0;
+let raf=0,last=0,w=0,h=0,bursts=[],rockets=[],flakes=[],nextBurst=0,printing=false,runningMode='';
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const snow=document.getElementById('ppSnowfall'),fire=document.getElementById('ppFireworks');
+const keys={snow:'png-screen-effect-snow-v1',fire:'png-screen-effect-fireworks-v1'};
+function read(key){try{return localStorage.getItem(key)}catch(_){return null}}
+function save(key,value){try{localStorage.setItem(key,value?'on':'off')}catch(_){}}
 function isNewYearsDay(){const now=new Date();return now.getMonth()===0&&now.getDate()===1}
-function resize(){const d=Math.min(window.devicePixelRatio||1,2);w=document.documentElement.clientWidth||window.innerWidth;h=Math.round(window.screen.height||window.innerHeight);canvas.style.height=h+'px';canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
-function init(){cancelAnimationFrame(raf);raf=0;last=0;bursts=[];rockets=[];nextBurst=0;const active=isNewYearsDay()&&!reduced.matches;canvas.style.display=active?'block':'none';if(!active)return;resize();raf=requestAnimationFrame(draw)}
+let snowEnabled=read(keys.snow)==='on',fireOverride=read(keys.fire);
+if(fireOverride!=='on'&&fireOverride!=='off')fireOverride=null;
+function fireworksEnabled(){return fireOverride===null?isNewYearsDay():fireOverride==='on'}
+function refreshSwitches(){if(snow)snow.checked=snowEnabled;if(fire)fire.checked=fireworksEnabled()}
+function mode(){return !ctx||printing||document.hidden||reduced.matches?'':(snowEnabled?'snow':'')+(fireworksEnabled()?'fire':'')}
+function resize(){const d=Math.min(window.devicePixelRatio||1,2);w=document.documentElement.clientWidth||window.innerWidth;h=window.innerHeight||document.documentElement.clientHeight;canvas.style.height=h+'px';canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
+function makeFlake(initial){return{x:Math.random()*w,y:initial?Math.random()*h:-8,r:.8+Math.random()*2.0,vy:.35+Math.random()*.85,drift:(Math.random()-.5)*.5,phase:Math.random()*Math.PI*2,alpha:.35+Math.random()*.5}}
+function drawSnow(dt){ctx.globalCompositeOperation='source-over';for(let i=0;i<flakes.length;i++){let p=flakes[i];p.phase+=.018*dt;p.x+=(p.drift+Math.sin(p.phase)*.32)*dt;p.y+=p.vy*dt;if(p.y>h+8){flakes[i]=makeFlake(false);continue}if(p.x<-8)p.x=w+8;else if(p.x>w+8)p.x=-8;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${p.alpha})`;ctx.fill();ctx.lineWidth=.55;ctx.strokeStyle=`rgba(115,137,157,${p.alpha*.48})`;ctx.stroke();}}
+function init(){cancelAnimationFrame(raf);raf=0;last=0;bursts=[];rockets=[];flakes=[];nextBurst=0;refreshSwitches();runningMode=mode();canvas.style.display=runningMode?'block':'none';if(!runningMode)return;resize();if(snowEnabled)flakes=Array.from({length:Math.max(35,Math.min(105,Math.round(w*h/11000)))},()=>makeFlake(true));raf=requestAnimationFrame(draw)}
+snow?.addEventListener('change',()=>{snowEnabled=snow.checked;save(keys.snow,snowEnabled);init()});
+fire?.addEventListener('change',()=>{fireOverride=fire.checked?'on':'off';save(keys.fire,fire.checked);init()});
 function launchFirework(){
  const x=w*(.16+Math.random()*.68);
  const targetY=h*(.14+Math.random()*.38);
@@ -9486,16 +9506,15 @@ function drawFireworks(now,dt){
  }
  ctx.globalCompositeOperation='source-over';
 }
-function draw(now){if(!isNewYearsDay()||reduced.matches){init();return}const dt=Math.min(34,now-(last||now))/16.67;last=now;ctx.clearRect(0,0,w,h);drawFireworks(now,dt);raf=requestAnimationFrame(draw)}
-// Refresh at midnight if the page stays open; no user-facing toggle.
-setInterval(()=>{const active=isNewYearsDay()&&!reduced.matches;if(active!==!!raf)init()},60000);
-let stableWidth=document.documentElement.clientWidth||window.innerWidth;
-window.addEventListener('resize',()=>{const nextWidth=document.documentElement.clientWidth||window.innerWidth;if(Math.abs(nextWidth-stableWidth)>2){stableWidth=nextWidth;init()}},{passive:true});
-window.addEventListener('orientationchange',()=>{stableWidth=0;setTimeout(()=>{stableWidth=document.documentElement.clientWidth||window.innerWidth;init()},250)},{passive:true});
-if(reduced.addEventListener)reduced.addEventListener('change',init);
-window.addEventListener('beforeprint',()=>{canvas.style.display='none';cancelAnimationFrame(raf);raf=0});
-window.addEventListener('afterprint',init);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else init()});
+function draw(now){if(mode()!==runningMode){init();return}const dt=Math.min(34,now-(last||now))/16.67;last=now;ctx.clearRect(0,0,w,h);if(snowEnabled)drawSnow(dt);if(fireworksEnabled())drawFireworks(now,dt);raf=requestAnimationFrame(draw)}
+// Refresh at midnight and stop drawing whenever the page is not visible.
+setInterval(()=>{refreshSwitches();if(mode()!==runningMode)init()},60000);
+window.addEventListener('resize',()=>{if(runningMode&&(Math.abs((document.documentElement.clientWidth||window.innerWidth)-w)>2||Math.abs(window.innerHeight-h)>2))init()},{passive:true});
+window.addEventListener('orientationchange',()=>{setTimeout(init,250)},{passive:true});
+if(reduced.addEventListener)reduced.addEventListener('change',init);else if(reduced.addListener)reduced.addListener(init);
+window.addEventListener('beforeprint',()=>{printing=true;init()});
+window.addEventListener('afterprint',()=>{printing=false;init()});
+document.addEventListener('visibilitychange',init);
 init();
 })();
 </script>
@@ -13495,18 +13514,18 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 </style>
 <style id="pp-feedback-style-v363">
 @media screen{
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) [hidden],#feedbackSettingsCard [hidden],#ppIssueAdmin[hidden],#ppIssueAdmin [hidden]{display:none!important}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-row{display:flex;align-items:center;gap:14px;justify-content:space-between}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-row>div{flex:1;min-width:0}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-help,#feedbackSettingsCard .pp-feedback-help,#ppIssueAdmin .pp-feedback-help{font-size:13px;line-height:1.45;color:var(--v3-muted,var(--muted));margin:5px 0 10px;overflow-wrap:anywhere}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-feedback-help:empty,#feedbackSettingsCard .pp-feedback-help:empty,#ppIssueAdmin .pp-feedback-help:empty{display:none}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch{position:relative;display:block!important;width:48px;height:28px;flex:0 0 48px;margin:0!important;cursor:pointer}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input{position:absolute!important;inset:0!important;width:48px!important;height:28px!important;margin:0!important;opacity:0!important;z-index:1;cursor:pointer}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span{position:absolute;inset:0;background:var(--v3-surface2,#252527);border:1px solid var(--v3-line,#48484b);border-radius:99px;transition:background .18s ease;pointer-events:none}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input:checked+span{background:var(--v3-accent,var(--user-accent,#3478f6));border-color:transparent}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input:checked+span:after{transform:translateX(20px)}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch input:focus-visible+span{outline:2px solid var(--v3-accent,#3478f6);outline-offset:3px}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) [hidden],#feedbackSettingsCard [hidden],#ppIssueAdmin[hidden],#ppIssueAdmin [hidden]{display:none!important}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-feedback-row{display:flex;align-items:center;gap:14px;justify-content:space-between}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-feedback-row>div{flex:1;min-width:0}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-feedback-help,#feedbackSettingsCard .pp-feedback-help,#ppIssueAdmin .pp-feedback-help{font-size:13px;line-height:1.45;color:var(--v3-muted,var(--muted));margin:5px 0 10px;overflow-wrap:anywhere}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-feedback-help:empty,#feedbackSettingsCard .pp-feedback-help:empty,#ppIssueAdmin .pp-feedback-help:empty{display:none}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch{position:relative;display:block!important;width:48px;height:28px;flex:0 0 48px;margin:0!important;cursor:pointer}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch input{position:absolute!important;inset:0!important;width:48px!important;height:28px!important;margin:0!important;opacity:0!important;z-index:1;cursor:pointer}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch span{position:absolute;inset:0;background:var(--v3-surface2,#252527);border:1px solid var(--v3-line,#48484b);border-radius:99px;transition:background .18s ease;pointer-events:none}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch span:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch input:checked+span{background:var(--v3-accent,var(--user-accent,#3478f6));border-color:transparent}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch input:checked+span:after{transform:translateX(20px)}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch input:focus-visible+span{outline:2px solid var(--v3-accent,#3478f6);outline-offset:3px}
 #feedbackSettingsCard #ppReportToggle,#ppIssueAdmin #ppIssueRefresh{width:100%;margin-top:10px}
 #feedbackSettingsCard #ppIssueForm{margin-top:16px;display:grid;gap:8px}
 #feedbackSettingsCard #ppIssueForm :is(select,textarea){width:100%;box-sizing:border-box;font-size:16px;min-height:44px;background:var(--v3-field);color:var(--v3-text);border:1px solid var(--v3-line);border-radius:12px;padding:12px}
@@ -13517,7 +13536,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 #ppIssueAdmin .pp-issue-item{padding:12px;border:1px solid var(--v3-line);border-radius:12px;background:var(--v3-surface2);overflow-wrap:anywhere}
 #ppIssueAdmin .pp-issue-description{white-space:pre-wrap;margin:8px 0 12px;line-height:1.4}
 #ppIssueAdmin .pp-issue-item button{width:100%}
-@media(prefers-reduced-motion:reduce){:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span,:is(#hapticSettingsCard,#actionSoundsSettingsCard) .pp-haptic-switch span:after{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch span,:is(#hapticSettingsCard,#actionSoundsSettingsCard,#ppSecretSettings) .pp-haptic-switch span:after{transition:none}}
 }
 </style>
 <script id="pp-feedback-v363">
@@ -13686,11 +13705,11 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 </script>
 <style id="pp-interaction-group-v374">
 @media screen {
- html body.v3-app #interactionSettingsCard .pp-interaction-item{min-width:0;padding:4px 0 0;margin:0;}
- html body.v3-app #interactionSettingsCard .pp-interaction-item + .pp-interaction-item{border-top:1px solid var(--v3-line);margin-top:12px;padding-top:14px;}
- html body.v3-app #interactionSettingsCard .settings-field-label{margin:0!important;padding:0!important;font:650 15px/1.35 var(--v3-font)!important;text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;}
- html body.v3-app #interactionSettingsCard .pp-feedback-help{margin:5px 0 0!important;}
- html body.v3-app #interactionSettingsCard .pp-feedback-row{align-items:center;}
+ html body.v3-app :is(#interactionSettingsCard,#ppSecretSettings) .pp-interaction-item{min-width:0;padding:4px 0 0;margin:0;}
+ html body.v3-app :is(#interactionSettingsCard,#ppSecretSettings) .pp-interaction-item + .pp-interaction-item{border-top:1px solid var(--v3-line);margin-top:12px;padding-top:14px;}
+ html body.v3-app :is(#interactionSettingsCard,#ppSecretSettings) .settings-field-label{margin:0!important;padding:0!important;font:650 15px/1.35 var(--v3-font)!important;text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;}
+ html body.v3-app :is(#interactionSettingsCard,#ppSecretSettings) .pp-feedback-help{margin:5px 0 0!important;}
+ html body.v3-app :is(#interactionSettingsCard,#ppSecretSettings) .pp-feedback-row{align-items:center;}
 }
 </style>
 <style id="pp-dynamic-accent-v375">
@@ -13719,5 +13738,33 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  @media(max-width:340px){html body.v3-app #settingsPage #settingsAppearanceCard .pp-dynamic-accent-options .accent-colour-choice > span:last-child {font-size:10px!important;}}
 }
 </style>
+
+<style id="pp-secret-settings-style-v378">
+@media screen {
+ html body.v3-app #ppSecretSettings[hidden]{display:none!important;}
+ html body.v3-app #ppSecretSettings .pp-secret-heading{font:700 13px/1.4 var(--v3-font);text-transform:uppercase;letter-spacing:.04em;color:var(--v3-muted);margin:0 0 12px;}
+ html body.v3-app #ppSecretSettings .pp-secret-note{margin-top:14px!important;}
+ html body.v3-app.settings-page #v3PagePill{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+ html body.v3-app.settings-page #v3PagePill:focus-visible{outline:2px solid var(--user-accent,#3478f6);outline-offset:3px;}
+ html body.v3-app #ppSecretBanner{position:fixed;z-index:10010;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 18px;border:1px solid var(--v3-line,#48484b);border-radius:14px;background:var(--v3-surface,#1c1c1e);color:var(--v3-text,#f5f5f7);box-shadow:0 4px 18px #0004;font:700 14px/1.4 var(--v3-font,system-ui);text-align:center;pointer-events:none;}
+ html body.v3-app #ppSecretBanner:empty{display:none!important;}
+}
+@media print{#ppSecretBanner,#ppSecretSettings{display:none!important;}}
+</style>
+<script id="pp-secret-settings-v378">
+(function(){
+ 'use strict';
+ const pill=document.getElementById('v3PagePill'),card=document.getElementById('ppSecretSettings');if(!pill||!card)return;
+ let enabled=false,count=0,lastTap=0,timer=0;
+ try{localStorage.removeItem('png-secret-settings-visible-v1')}catch(_){}
+ const banner=document.createElement('div');banner.id='ppSecretBanner';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');banner.setAttribute('aria-atomic','true');document.body.appendChild(banner);
+ function onSettings(){return document.body.classList.contains('settings-page')}
+ function lock(){enabled=false;count=0;lastTap=0;card.hidden=true;clearTimeout(timer);banner.textContent='';}
+ function sync(){if(onSettings()){card.hidden=!enabled;pill.setAttribute('role','button');pill.tabIndex=0;}else{lock();pill.removeAttribute('role');pill.removeAttribute('tabindex');}}
+ function tap(){if(!onSettings())return;const now=Date.now();if(now-lastTap>2000)count=0;lastTap=now;if(++count<5)return;count=0;lastTap=0;enabled=!enabled;sync();banner.textContent=enabled?'Secret settings enabled':'Secret settings hidden';clearTimeout(timer);timer=setTimeout(()=>{banner.textContent=''},3200);}
+ pill.addEventListener('click',tap);pill.addEventListener('keydown',e=>{if(onSettings()&&(e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();tap()}});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('pagehide',lock);sync();
+})();
+</script>
 </body>
 </html>
