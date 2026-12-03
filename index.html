@@ -5862,7 +5862,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.10</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.11</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5872,18 +5872,6 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div class="bay-queue-head"><strong>Labels on this sheet <span id="bayCount">0 / 20</span></strong><button type="button" id="bayClear">Clear all</button></div>
 <div id="bayQueue" class="bay-queue" aria-label="Labels added to this sheet"></div>
 <p id="bayMessage" role="status" aria-live="polite"></p>
-<details id="bayCalibration" class="bay-calibration">
- <summary>Print calibration <span>Temporary</span></summary>
- <p>Baseline estimated from the SEL software ruler and test prints (68.0 × 34.0 mm, starting 11.5 mm from the left and 18.3 mm from the top). Adjust the grid in 0.1 mm steps. Changing dimensions or gaps keeps the top-left corner fixed. Borders follow the actual cell boundaries.</p>
- <h3>Label dimensions and spacing</h3><div id="bayCalDimensions" class="bay-cal-grid"></div>
- <h3>Sheet position</h3><div id="bayCalPosition" class="bay-cal-grid"></div>
- <div class="bay-cal-actions"><button type="button" id="bayCalReset">Reset to baseline</button></div>
- <label class="bay-cal-toggle" for="bayCalGuides"><input id="bayCalGuides" type="checkbox" checked> Show temporary label borders on preview and print</label>
- <p class="bay-cal-note">Positive offsets move right or down. Width and height adjustments apply to each label; gaps are additional spacing. Print A4 landscape at 100% / actual size with no extra browser margins. Compare the red lines with the physical cut lines.</p>
- <p id="bayCalWarning" role="status" aria-live="polite"></p>
- <label for="bayCalValues">Current calibration (share these values once aligned)</label>
- <input id="bayCalValues" type="text" readonly aria-label="Current calibration values">
-</details>
 <div class="bay-preview-wrap"><div id="bayPrintSheet" aria-label="A4 label preview"></div></div></div></section>
 <main>
 <div class="tabs" role="tablist">
@@ -14258,84 +14246,13 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 }
 </style>
 
-<!-- v4.10: retain 68 x 34 mm SEL tracks, move grid down 0.9 mm and maximise QR with its four-module quiet zone. -->
-<style id="bay-calibration-v410">
-#bayPrintSheet .bay-print-grid{left:var(--bay-grid-left,11.5mm)!important;top:var(--bay-grid-top,19.2mm)!important;transform:none!important;width:var(--bay-grid-width,272mm)!important;height:var(--bay-grid-height,170mm)!important;grid-template-columns:var(--bay-grid-cols,repeat(4,68mm))!important;grid-template-rows:var(--bay-grid-rows,repeat(5,34mm))!important;column-gap:var(--bay-grid-gap-x,0mm)!important;row-gap:var(--bay-grid-gap-y,0mm)!important;}
+<!-- v4.11: final fixed SEL geometry from v4.10; temporary calibration and guide borders removed. -->
+<style id="bay-label-final-v411">
+#bayPrintSheet .bay-print-grid{left:11.5mm!important;top:19.2mm!important;transform:none!important;width:272mm!important;height:170mm!important;grid-template-columns:repeat(4,68mm)!important;grid-template-rows:repeat(5,34mm)!important;column-gap:0!important;row-gap:0!important;}
 #bayPrintSheet .bay-label{min-width:0;min-height:0;background:transparent!important;transform:none!important;}
-/* Maximise QR within the cell while keeping its full four-module quiet zone and clearing the guide borders. */
 #bayPrintSheet .bay-label .bay-title{left:1mm!important;top:1mm!important;width:calc(100% - 35.3mm)!important;}
 #bayPrintSheet .bay-label .bay-number{left:1mm!important;top:6mm!important;width:calc(100% - 35.3mm)!important;height:calc(100% - 7mm)!important;}
 #bayPrintSheet .bay-label .bay-qr{left:auto!important;right:.3mm!important;top:50%!important;transform:translateY(-50%)!important;width:33.4mm!important;height:33.4mm!important;}
-/* Inset guide lines do not alter track sizes. Shared edges are drawn once when gaps are zero. */
-#bayPrintSheet.bay-show-guides .bay-label::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:.25mm solid #e00000;pointer-events:none;z-index:50;}
-#bayPrintSheet.bay-show-guides.bay-no-gap-x .bay-label:not(:nth-child(4n))::after{border-right:0;}
-#bayPrintSheet.bay-show-guides.bay-no-gap-y .bay-label:nth-child(-n+16)::after{border-bottom:0;}
-@media screen {
- #bayCalibration{margin:14px 0;border:1px solid var(--v3-line,#777);border-radius:12px;padding:12px;min-width:0;}
- #bayCalibration summary{cursor:pointer;font-weight:750;line-height:1.45;}
- #bayCalibration summary span{font-size:11px;font-weight:500;color:var(--v3-muted,#777);margin-left:6px;}
- #bayCalibration p{font-size:13px;color:var(--v3-muted,inherit);margin:10px 0;}
- #bayCalibration h3{font-size:14px;margin:14px 0 6px;}
- #bayCalibration .bay-cal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
- #bayCalibration .bay-cal-control{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:4px;align-items:center;min-width:0;}
- #bayCalibration .bay-cal-control label{grid-column:1/-1;font-size:12px;line-height:1.3;}
- html body.v3-app #bayCalibration .bay-cal-control button{padding:0!important;min-width:0!important;width:32px!important;height:36px!important;min-height:36px!important;border-radius:8px!important;background:var(--v3-surface2,#eee)!important;color:var(--v3-text,#222)!important;border:1px solid var(--v3-line,#777)!important;font-size:17px!important;}
- html body.v3-app #bayCalibration .bay-cal-control input{padding:5px 2px!important;min-width:0!important;height:36px!important;min-height:36px!important;text-align:center;font-size:14px!important;appearance:textfield;}
- #bayCalibration input::-webkit-inner-spin-button,#bayCalibration input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
- #bayCalibration .bay-cal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
- html body.v3-app #bayCalibration .bay-cal-actions button{flex:1 1 140px;font-size:12px!important;background:var(--v3-surface2,#eee)!important;color:var(--v3-text,#222)!important;border:1px solid var(--v3-line,#777)!important;}
- #bayCalibration .bay-cal-toggle{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:14px;line-height:1.35;}
- #bayCalibration .bay-cal-toggle input{margin:0;inline-size:18px;block-size:18px;accent-color:var(--v3-accent,#ff6a00);}
- #bayCalibration #bayCalValues{font-size:12px!important;margin-top:6px;}
- #bayCalibration > label{font-size:12px;}
- #bayCalibration #bayCalWarning:empty{display:none;}
- #bayCalibration #bayCalWarning{color:#b45309;font-weight:700;}
-}
-@media screen and (max-width:350px){#bayCalibration .bay-cal-grid{grid-template-columns:1fr;}}
-@media print{#bayCalibration{display:none!important;}}
-
 </style>
-<script id="bay-calibration-script-v410">
-(function(){
- 'use strict';
- const panel=document.getElementById('bayCalibration'),sheet=document.getElementById('bayPrintSheet');
- if(!panel||!sheet)return;
- // Baseline estimated from the visible physical cut lines in the test photos.
- const base={cols:[68,68,68,68],rows:[34,34,34,34,34],left:11.5,top:19.2};
- const key='pallet-note-bay-print-calibration-fixed-origin-v6'; // New baseline: do not apply prior offset twice.
- const fields=[['width','Width adjustment',-4,8],['height','Height adjustment',-1,3],['gapX','Column gap',0,3],['gapY','Row gap',0,3],['x','Horizontal offset',-10,10],['y','Vertical offset',-10,10]];
- const defaults={width:0,height:0,gapX:0,gapY:0,x:0,y:0,guides:true};
- const clean=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n))*10)/10;
- let values={...defaults};
- try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){for(const [k,label,min,max] of fields)if(typeof saved[k]==='number'&&Number.isFinite(saved[k]))values[k]=clean(saved[k],min,max);if(typeof saved.guides==='boolean')values.guides=saved.guides;}}catch(e){}
- const controls={};
- const report=document.getElementById('bayCalValues'),guides=document.getElementById('bayCalGuides'),warning=document.getElementById('bayCalWarning');
- const total=a=>a.reduce((sum,n)=>sum+n,0), mm=n=>n.toFixed(6)+'mm';
- function apply(save){
-  const cols=base.cols.map(n=>n+values.width), rows=base.rows.map(n=>n+values.height);
-  const w=total(cols)+3*values.gapX,h=total(rows)+4*values.gapY;
-  const left=base.left+values.x;
-  const top=base.top+values.y;
-  const props={'left':mm(left),'top':mm(top),'width':mm(w),'height':mm(h),'cols':cols.map(mm).join(' '),'rows':rows.map(mm).join(' '),'gap-x':mm(values.gapX),'gap-y':mm(values.gapY)};
-  for(const [k,v] of Object.entries(props))sheet.style.setProperty('--bay-grid-'+k,v);
-  sheet.classList.toggle('bay-show-guides',values.guides);sheet.classList.toggle('bay-no-gap-x',values.gapX===0);sheet.classList.toggle('bay-no-gap-y',values.gapY===0);guides.checked=values.guides;
-  warning.textContent=left<0||top<0||left+w>297||top+h>210?'The grid extends outside A4. Reduce its size, gaps or offsets before printing.':cols[0]<66||rows[0]<34?'Small cells may clip the artwork. Check the preview before printing.':'';
-  report.value='Label: '+cols[0].toFixed(1)+' × '+rows[0].toFixed(1)+' mm | Origin: '+left.toFixed(1)+', '+top.toFixed(1)+' mm | '+fields.map(([k,label])=>label+': '+values[k].toFixed(1)).join(' | ')+' mm | Borders: '+(values.guides?'On':'Off');
-  if(save)try{localStorage.setItem(key,JSON.stringify(values));}catch(e){}
- }
- function refresh(){for(const [k] of fields)controls[k].value=values[k].toFixed(1);guides.checked=values.guides;}
- function set(k,n,min,max){if(Number.isFinite(n)){values[k]=clean(n,min,max);apply(true);}}
- fields.forEach(([k,name,min,max],i)=>{
-  const container=document.getElementById(i<4?'bayCalDimensions':'bayCalPosition');
-  const field=document.createElement('div');field.className='bay-cal-control';
-  const label=document.createElement('label'),input=document.createElement('input');input.id='bayCal-'+k;input.type='number';input.min=min;input.max=max;input.step='0.1';input.inputMode='decimal';input.value=values[k].toFixed(1);label.htmlFor=input.id;label.textContent=name+' (mm)';
-  const step=(amount,symbol)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=symbol;btn.setAttribute('aria-label',name+(amount<0?' decrease':' increase')+' by 0.1 mm');btn.addEventListener('click',()=>{set(k,values[k]+amount,min,max);input.value=values[k].toFixed(1);});return btn;};
-  input.addEventListener('input',()=>{if(input.value.trim()!=='')set(k,input.valueAsNumber,min,max);});input.addEventListener('change',()=>{input.value=values[k].toFixed(1);});
-  field.append(label,step(-0.1,'−'),input,step(0.1,'+'));container.append(field);controls[k]=input;
- });
- document.getElementById('bayCalReset').addEventListener('click',()=>{values={...defaults};refresh();apply(true);});
- guides.addEventListener('change',()=>{values.guides=guides.checked;apply(true);});report.addEventListener('focus',()=>report.select());apply(false);
-})();
-</script>
 </body>
 </html>
