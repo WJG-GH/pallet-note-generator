@@ -5862,7 +5862,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.09</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.10</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -14258,14 +14258,14 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 }
 </style>
 
-<!-- v4.09: 68 mm SEL label width; retain v4.08 origin and height. -->
-<style id="bay-calibration-v409">
-#bayPrintSheet .bay-print-grid{left:var(--bay-grid-left,11.5mm)!important;top:var(--bay-grid-top,18.3mm)!important;transform:none!important;width:var(--bay-grid-width,272mm)!important;height:var(--bay-grid-height,170mm)!important;grid-template-columns:var(--bay-grid-cols,repeat(4,68mm))!important;grid-template-rows:var(--bay-grid-rows,repeat(5,34mm))!important;column-gap:var(--bay-grid-gap-x,0mm)!important;row-gap:var(--bay-grid-gap-y,0mm)!important;}
+<!-- v4.10: retain 68 x 34 mm SEL tracks, move grid down 0.9 mm and maximise QR with its four-module quiet zone. -->
+<style id="bay-calibration-v410">
+#bayPrintSheet .bay-print-grid{left:var(--bay-grid-left,11.5mm)!important;top:var(--bay-grid-top,19.2mm)!important;transform:none!important;width:var(--bay-grid-width,272mm)!important;height:var(--bay-grid-height,170mm)!important;grid-template-columns:var(--bay-grid-cols,repeat(4,68mm))!important;grid-template-rows:var(--bay-grid-rows,repeat(5,34mm))!important;column-gap:var(--bay-grid-gap-x,0mm)!important;row-gap:var(--bay-grid-gap-y,0mm)!important;}
 #bayPrintSheet .bay-label{min-width:0;min-height:0;background:transparent!important;transform:none!important;}
-/* Retain QR size and original text styling, fit artwork within each actual cell. */
-#bayPrintSheet .bay-label .bay-title{left:1mm!important;top:1mm!important;width:calc(100% - 34mm)!important;}
-#bayPrintSheet .bay-label .bay-number{left:1mm!important;top:6mm!important;width:calc(100% - 34mm)!important;height:calc(100% - 7mm)!important;}
-#bayPrintSheet .bay-label .bay-qr{left:auto!important;right:1mm!important;top:calc((100% - 32mm) / 2 - .5mm)!important;transform:none!important;width:32mm!important;height:32mm!important;}
+/* Maximise QR within the cell while keeping its full four-module quiet zone and clearing the guide borders. */
+#bayPrintSheet .bay-label .bay-title{left:1mm!important;top:1mm!important;width:calc(100% - 35.3mm)!important;}
+#bayPrintSheet .bay-label .bay-number{left:1mm!important;top:6mm!important;width:calc(100% - 35.3mm)!important;height:calc(100% - 7mm)!important;}
+#bayPrintSheet .bay-label .bay-qr{left:auto!important;right:.3mm!important;top:50%!important;transform:translateY(-50%)!important;width:33.4mm!important;height:33.4mm!important;}
 /* Inset guide lines do not alter track sizes. Shared edges are drawn once when gaps are zero. */
 #bayPrintSheet.bay-show-guides .bay-label::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:.25mm solid #e00000;pointer-events:none;z-index:50;}
 #bayPrintSheet.bay-show-guides.bay-no-gap-x .bay-label:not(:nth-child(4n))::after{border-right:0;}
@@ -14295,14 +14295,14 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 @media print{#bayCalibration{display:none!important;}}
 
 </style>
-<script id="bay-calibration-script-v409">
+<script id="bay-calibration-script-v410">
 (function(){
  'use strict';
  const panel=document.getElementById('bayCalibration'),sheet=document.getElementById('bayPrintSheet');
  if(!panel||!sheet)return;
  // Baseline estimated from the visible physical cut lines in the test photos.
- const base={cols:[68,68,68,68],rows:[34,34,34,34,34],left:11.5,top:18.3};
- const key='pallet-note-bay-print-calibration-fixed-origin-v5'; // New baseline: avoid applying the previous width correction twice.
+ const base={cols:[68,68,68,68],rows:[34,34,34,34,34],left:11.5,top:19.2};
+ const key='pallet-note-bay-print-calibration-fixed-origin-v6'; // New baseline: do not apply prior offset twice.
  const fields=[['width','Width adjustment',-4,8],['height','Height adjustment',-1,3],['gapX','Column gap',0,3],['gapY','Row gap',0,3],['x','Horizontal offset',-10,10],['y','Vertical offset',-10,10]];
  const defaults={width:0,height:0,gapX:0,gapY:0,x:0,y:0,guides:true};
  const clean=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n))*10)/10;
