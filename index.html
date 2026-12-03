@@ -2608,7 +2608,7 @@ body.settings-page #settingsNavigationPosition{background:var(--settings-button,
    position:static!important; inset:auto!important; display:block!important;
    height:44px!important; min-height:44px!important; max-height:44px!important;
    width:100%!important; margin:0!important; box-sizing:border-box!important;
-   border:1px solid #c7cdd4!important; border-radius:6px!important;
+   border:1px solid var(--v3-line,#c7cdd4)!important; border-radius:12px!important;
    padding:0 10px!important; line-height:normal!important;
  }
  #singleForm .single-details-row input[type=date],
@@ -5846,28 +5846,37 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div class="pp-issue-actions"><button type="button" class="action" id="ppIssueCancel">Cancel</button><button type="submit" class="action primary" id="ppIssueSubmit">Submit report</button></div>
 </form><p id="ppIssueStatus" role="status" aria-live="polite" class="pp-feedback-help"></p>
 </div>
-<h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
-<div class="settings-card" hidden="" id="basketStorageCard">
+<h2 class="pp-settings-group-title">Storage &amp; Data</h2>
+<div class="settings-card" id="basketStorageCard">
 <h3>Storage</h3>
-<div class="basket-storage-stats">
-<div><span>Saved baskets</span><strong id="basketStorageCount">—</strong></div>
-<div><span>Basket data used</span><strong id="basketStorageBytes">—</strong></div>
-<div><span>Products saved</span><strong id="productStorageCount">—</strong></div>
-<div><span>Product database used</span><strong id="productStorageBytes">—</strong></div>
-<div class="combined-storage-total"><span>Combined data used / reference limit</span><strong id="combinedStorageBytes">—</strong></div>
+<div class="pp-stat-grid" aria-label="Database usage"><div class="combined-storage-total"><strong id="combinedStorageBytes">—</strong><span>Total database storage / 500 MB reference</span><div aria-label="Database usage relative to 500 MB reference" aria-valuemax="100" aria-valuemin="0" class="basket-storage-meter" id="basketStorageMeter" role="progressbar"><div id="basketStorageMeterFill"></div></div><small id="ppStoragePercent">Not measured</small></div></div>
+<p class="hint" id="ppStorageExplanation">Includes tables, indexes and internal PostgreSQL data. The reference is not a verified account quota. Table allocations may not shrink immediately after deleting records.</p>
+<div class="pp-stat-grid" id="ppStorageTables" aria-label="Stored data by category"></div>
+<p class="hint" id="ppStorageTableNote">Table sizes include indexes and allocated space. Shared handover storage includes presence tracking; session counts are estimates. Expired records may be included until cleanup.</p>
+<p aria-live="polite" id="basketStorageStatus" role="status">Open Settings or refresh to load storage.</p>
+<div class="pp-storage-actions">
+<button class="action" id="basketStorageRefresh" type="button">Refresh storage</button>
+<details class="pp-settings-disclosure pp-storage-disclosure"><summary>Device storage</summary><div class="pp-settings-disclosure-body">
+<p class="hint">Storage on this browser only, separate from the online database.</p><div class="pp-stat-grid" id="ppDeviceStorageTiles"></div><div id="ppDeviceStorageBreakdown" class="pp-storage-list"></div><p class="hint" id="ppDeviceStorageStatus" role="status">Not measured</p>
+</div></details>
+<details class="pp-settings-disclosure pp-storage-disclosure"><summary>Data retention</summary><div class="pp-settings-disclosure-body">
+<div class="pp-storage-list"><div><span>Saved baskets</span><strong>7 days since update</strong></div><div><span>Recent custom labels</span><strong>30 days</strong></div><div><span>Shared handover access</span><strong>5 days</strong></div><div><span>Local basket recovery</span><strong>Up to 7 days</strong></div><div><span>Product database</span><strong>Until removed</strong></div><div><span>Device preferences</span><strong>Until reset</strong></div></div>
+<p class="hint">Scheduled basket and label deletion rules are configured. Handover expiry is an access limit; physical cleanup is separate. Other retention rules are not verified.</p>
+</div></details>
+<details class="pp-settings-disclosure pp-storage-disclosure" id="ppStorageManagement" hidden><summary>Manage stored data</summary><div class="pp-settings-disclosure-body">
+<p class="hint">Use existing management controls for products, categories, labels, tasks, vendors and reported issues. Refresh storage after changes.</p>
+<div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
+</div></details>
+</div><!-- /pp-storage-actions -->
 </div>
-<div aria-label="Estimated combined basket and product data as a proportion of reference database limit" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="basket-storage-meter" id="basketStorageMeter" role="progressbar"><div id="basketStorageMeterFill"></div></div>
-<p aria-live="polite" id="basketStorageStatus" role="status">Loading storage information…</p>
-<button class="action" id="basketStorageRefresh" type="button">Refresh</button>
-<div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
-</div>
+<h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.12</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.15.2</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
 <div class="bay-ui"><h2>Bay Location Labels</h2>
-<div class="bay-fields"><label>Aisle number<input id="bayAisle" inputmode="numeric" maxlength="3" value="20"></label><label>First bay<input id="bayFirst" inputmode="numeric" maxlength="3" value="2"></label><label>Last bay<input id="bayLast" inputmode="numeric" maxlength="3" value="10"></label><label>Area<select id="bayArea"><option>Selling</option><option>Internal W/House</option><option>External W/House</option><option>Tradepoint</option><option>Stockroom</option><option>Hub</option></select></label></div>
+<div class="bay-fields"><label>Aisle number<input id="bayAisle" inputmode="numeric" maxlength="3" value="20"></label><label>First bay<input id="bayFirst" inputmode="numeric" maxlength="3" value="2"></label><label>Last bay<input id="bayLast" inputmode="numeric" maxlength="3" value="10"></label><label>Area<select id="bayArea"><option>Selling</option><option>Internal WH</option><option>External WH</option><option>Tradepoint</option><option>Stockroom</option><option>Hub</option></select></label></div>
 <div class="bay-actions"><button type="button" id="baySingle">Add single bay</button><button type="button" id="bayGenerate">Add bay range</button><button type="button" id="bayPrint">Print labels</button></div>
 <details id="bayQueueCard" class="pp-settings-disclosure">
 <summary><span class="pp-history-title">Labels <span id="bayCount" class="pp-history-count">0 labels</span><span id="bayPageCount" class="pp-history-count">0 pages</span></span></summary>
@@ -6051,18 +6060,26 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div>
 <div id="pendingSecondPreview" hidden aria-label="Missing items second A4 preview"><div id="pendingSecondPreviewSheet"></div></div>
 <section class="panel" id="basketPanel" style="margin-top:24px">
-<h2>BASKET <span id="basketCount">(0 dockets)</span></h2>
-<p class="hint">Add each completed docket to the basket, then print them all together. Each docket prints on its own page.</p>
+<h2>BASKET <span id="basketCount" hidden>(0 dockets)</span></h2>
+<div class="pp-basket-stats pp-stat-grid" aria-label="Basket summary">
+  <div><strong id="ppBasketDockets">0</strong><span>Notes</span></div>
+  <div><strong id="ppBasketPages">0</strong><span>Pages</span></div>
+  <div><strong id="ppBasketErrors">0</strong><span>Errors</span></div>
+</div>
+<div class="pp-basket-save-state" role="status"><span id="ppBasketSaveIcon" aria-hidden="true">●</span><span id="ppBasketSaveState">Basket empty</span><small id="ppBasketSaveTime"></small></div>
+<p class="hint pp-basket-note">Page count excludes the optional barcode sheet. Baskets are recovered on this device for up to 7 days.</p>
 <div class="basket-top-actions">
-<button class="action primary" id="saveCloudBasketButton" type="button">Save basket</button>
+<button class="action primary" disabled id="printBasketButton" type="button">Print all dockets</button>
+<button class="action" id="saveCloudBasketButton" type="button">Save basket</button>
 <button class="action" id="resumeCloudBasketButton" type="button">Resume basket</button>
-<button class="action primary" disabled="" id="printBasketButton" type="button">Print all dockets</button>
 <button class="action" id="clearBasketButton" type="button">Empty basket</button>
 </div>
+<div id="ppBasketUndoBar" hidden role="status"><span id="ppBasketUndoText"></span><button class="action" id="ppBasketUndo" type="button">Undo</button></div>
 <div id="cloudBasketCodeBox" style="display:none;margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc">
 <div style="font-weight:700">Your basket code</div>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><strong id="cloudBasketCode" style="font-size:20px;letter-spacing:1px;overflow-wrap:anywhere"></strong><button class="action" id="copyCloudBasketCodeButton" type="button">Copy code</button></div>
-<p class="hint" style="margin:6px 0 0">Use this code on your desktop to resume. Anyone with the code can access and edit this basket.</p>
+<button class="action" type="button" id="ppBasketQrToggle" aria-expanded="false">Show QR code</button><div id="ppBasketQr" hidden></div>
+<p class="hint" style="margin:6px 0 0">Scan or enter this code on another device to resume. Anyone with the code can access and edit this basket.</p>
 </div>
 <p class="hint" id="cloudBasketStatus" role="status" style="margin:8px 0"></p>
 <details id="recentBasketsCard" class="pp-settings-disclosure">
@@ -6395,6 +6412,7 @@ function docketBarcodeIds(kind,count=4){
 }
 function docketValidationErrors(kind,values={}){
   const errors=[];
+  if(kind==='single'&&!String(values.singleCode||'').trim())errors.push('Missing barcode');
   for(const id of docketBarcodeIds(kind,values.multiBarcodeCount)){
     if(productBarcodeError(values[id]))errors.push('Invalid barcode'+(kind==='mixed'||kind==='pending'?' (row '+id.match(/\d+$/)[0]+')':''));
   }
@@ -7111,7 +7129,84 @@ function clearForm(){
   if(type==='other')updateOtherPreview();else if(type==='sold')updateSoldPreview();else if(type==='pending')updatePendingPreview();else updatePreview();
   fitPreview();
 }
+// BASKET CORE (v4.14.3): one source of truth for counts, recovery and undo.
 const docketBasket = [];
+const BasketState = (()=>{
+  const key='pp-basket-recovery-v1', types=new Set(['single','mixed','location','sold','pending','other']);
+  let undo=null, savedSignature='', localSignature='', savedAt=0, localOK=true, busy=false, printing=false;
+  const byId=id=>document.getElementById(id);
+  const copies=item=>Math.max(1,Math.min(99,Math.trunc(Number(item.copies)||1)));
+  const pageCount=items=>items.reduce((n,item)=>n+copies(item)*(item.type==='pending'?2:1),0);
+  const payload=items=>items.map(item=>({type:item.type,values:item.values||{},label:item.label||'',markup:item.markup,copies:copies(item),...(item.productRequestSubmitted?{productRequestSubmitted:true}:{})}));
+  const signature=items=>JSON.stringify(payload(items));
+  const validCode=code=>/^(?:BQ-[0-9]{5}|PLT-[A-F0-9]{12})$/.test(code);
+  // Saved markup is untrusted: parse in an inert template and allow only print elements/attributes.
+  function cleanMarkup(markup,kind){
+    if(typeof markup!=='string'||markup.length>500000)throw Error('Invalid docket markup');
+    const template=document.createElement('template');template.innerHTML=markup;
+    const tags=new Set(['section','div','span','h1','h2','h3','p','img','svg','g','rect','path','text','line','polygon','polyline','circle','ellipse','br','strong','b','small','i','em','tspan']);
+    const attrs=new Set(['class','id','style','hidden','src','alt','role','width','height','xmlns','viewbox','preserveaspectratio','x','y','x1','x2','y1','y2','cx','cy','r','rx','ry','d','points','fill','stroke','stroke-width','transform','text-anchor','dominant-baseline','font-size','font-family','font-weight','shape-rendering','opacity','fill-rule']);
+    for(const el of [...template.content.querySelectorAll('*')]){
+      if(!tags.has(el.localName.toLowerCase())){el.remove();continue;}
+      for(const a of [...el.attributes]){
+        const name=a.name.toLowerCase(),value=a.value;
+        if(!attrs.has(name)&&!/^aria-[a-z-]+$/.test(name)&&!/^data-(?:row-count|rows|count)$/.test(name)){el.removeAttribute(a.name);continue;}
+        if(name==='src'&&(el.localName!=='img'||!/^data:image\/(?:svg\+xml(?:;charset=utf-8)?,|(?:png|jpeg|gif|webp);base64,)/i.test(value)))el.removeAttribute(a.name);
+        if(name==='style'&&/url\s*\(|expression\s*\(|@import|\\/i.test(value))el.removeAttribute(a.name);
+        if((name==='fill'||name==='stroke')&&/url\s*\(/i.test(value))el.removeAttribute(a.name);
+      }
+    }
+    const roots=[...template.content.children];
+    if(roots.length!==(kind==='pending'?2:1)||roots.some(el=>el.localName!=='section'||!el.classList.contains('sheet')))throw Error('Incomplete or unsupported docket layout');
+    return roots.map(el=>el.outerHTML).join('');
+  }
+  function normalize(items){
+    if(!Array.isArray(items)||items.length>200)throw Error('Invalid basket or more than 200 dockets');
+    return items.map(item=>{
+      if(!item||!types.has(item.type))throw Error('Unsupported docket type');
+      const values={};for(const id of [...basketFieldIds,'multiBarcodeCount']){const v=item.values?.[id];if(typeof v==='string'||typeof v==='boolean'||typeof v==='number')values[id]=typeof v==='string'?v.slice(0,1000):v;}
+      return {type:item.type,values,label:String(item.label||'').slice(0,200),markup:cleanMarkup(item.markup,item.type),copies:copies(item),...(item.productRequestSubmitted?{productRequestSubmitted:true}:{})};
+    });
+  }
+  function persist(){
+    const now=signature(docketBasket), state=JSON.stringify([now,cloudBasketCode,savedSignature]);
+    if(state===localSignature&&localOK)return;
+    try{if(!docketBasket.length&&!cloudBasketCode){localStorage.removeItem(key);savedAt=0;}else{savedAt=Date.now();localStorage.setItem(key,JSON.stringify({version:1,items:payload(docketBasket),code:cloudBasketCode,cloudClean:!!cloudBasketCode&&now===savedSignature,savedAt}));}localSignature=state;localOK=true;}catch(e){localOK=false;}
+  }
+  function restore(){
+    try{const record=JSON.parse(localStorage.getItem(key)||'null');if(!record)return;
+      if(record.version!==1||!Number.isFinite(record.savedAt)||Date.now()-record.savedAt>7*86400000){localStorage.removeItem(key);return;}
+      const items=normalize(record.items);docketBasket.splice(0,docketBasket.length,...items);
+      if(validCode(record.code||'')){showCloudCode(record.code);if(record.cloudClean)savedSignature=signature(docketBasket);}
+      savedAt=record.savedAt;localSignature=JSON.stringify([signature(docketBasket),cloudBasketCode,savedSignature]);
+    }catch(e){localOK=false;cloudStatus('Could not recover the previous device basket.');}
+  }
+  function update(){
+    persist();const n=docketBasket.length, pages=pageCount(docketBasket), errors=docketBasket.filter(item=>docketValidationErrors(item.type,item.values).length).length;
+    byId('ppBasketDockets').textContent=n;byId('ppBasketPages').textContent=pages;byId('ppBasketErrors').textContent=errors;byId('ppBasketErrors').classList.toggle('has-errors',errors>0);
+    const print=byId('printBasketButton');print.textContent=`Print all dockets${n?' ('+pages+' '+(pages===1?'page':'pages')+')':''}`;print.disabled=!n||busy||printing;
+    byId('saveCloudBasketButton').disabled=!n||busy||printing;byId('resumeCloudBasketButton').disabled=busy||printing;byId('clearBasketButton').disabled=!n||busy||printing;
+    const status=byId('ppBasketSaveState'), icon=byId('ppBasketSaveIcon'), clean=!!cloudBasketCode&&signature(docketBasket)===savedSignature;
+    status.textContent=!localOK?'Device backup unavailable':!n?'Basket empty':clean?'All changes saved online':cloudBasketCode?'Saved on device · online save needed':'Saved on this device';
+    icon.classList.toggle('is-saved',localOK&&n>0);icon.textContent=localOK&&n?'✓':'●';byId('ppBasketSaveTime').textContent=savedAt&&n&&localOK?new Date(savedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+    byId('basketItems').querySelectorAll('button,input,select').forEach(el=>{if(busy||printing){if(!el.disabled){el.dataset.ppBasketLocked='1';el.disabled=true;}}else if(el.dataset.ppBasketLocked){delete el.dataset.ppBasketLocked;el.disabled=false;}});
+    byId('addToBasketButton').disabled=busy||printing;
+    byId('printCurrentButton').disabled=busy||printing;
+    byId('ppBasketUndoBar').hidden=!undo;byId('ppBasketUndo').disabled=busy||printing;
+  }
+  function forgetUndo(){undo=null;}
+  function rememberUndo(text){undo={items:docketBasket.slice(),code:cloudBasketCode,savedSignature};byId('ppBasketUndoText').textContent=text;}
+  function restoreUndo(){if(!undo||busy||printing)return;const previous=undo;undo=null;docketBasket.splice(0,docketBasket.length,...previous.items);savedSignature=previous.savedSignature;setCode(previous.code);setEditingState(-1);renderBasket();}
+  function setCode(code){if(code)showCloudCode(code);else{cloudBasketCode='';byId('cloudBasketCode').textContent='';byId('cloudBasketCodeBox').style.display='none';}byId('ppBasketQr').hidden=true;byId('ppBasketQrToggle').setAttribute('aria-expanded','false');byId('ppBasketQrToggle').textContent='Show QR code';}
+  function setBusy(value){busy=value;update();}
+  function setPrinting(value){printing=value;update();}
+  function markSaved(snapshot){savedSignature=snapshot;}
+  function bind(){
+    byId('ppBasketUndo').onclick=restoreUndo;
+    byId('ppBasketQrToggle').onclick=()=>{const wrap=byId('ppBasketQr'),btn=byId('ppBasketQrToggle');wrap.hidden=!wrap.hidden;btn.setAttribute('aria-expanded',String(!wrap.hidden));btn.textContent=wrap.hidden?'Show QR code':'Hide QR code';if(!wrap.hidden){wrap.replaceChildren();const img=document.createElement('img');wrap.append(img);setQrImage(img,cloudBasketCode);const svg=wrap.querySelector("svg");if(svg){const [x,y,w,h]=svg.getAttribute("viewBox").split(/\s+/).map(Number);svg.setAttribute("viewBox",`${x-14} ${y-14} ${w+28} ${h+28}`);}}};
+  }
+  return {copies,pageCount,payload,signature,validCode,normalize,update,restore,forgetUndo,rememberUndo,setCode,setBusy,setPrinting,markSaved,bind,get locked(){return busy||printing;}};
+})();
 const basketFieldIds = ['soldCustomer','soldOrder','soldDelivery','soldCompleted','soldCopies','pendingCustomer','pendingOrder','pendingDelivery','pendingCompleted','pendingCopies','pendingMissing1','pendingMissing2','pendingMissing3','pendingMissing4','pendingMissing5','otherCopies','singleCopies','description','qty','forklifted','expiry','located','locatedDate','location','singleCode','includeExpiry','includeSingleLocation','singleLocationInput',
   'completedDate','mixedForklifted','mixedLocated','mixedLocation',
   'mcode1','mcode2','mcode3','mcode4','mqty1','mqty2','mqty3','mqty4','locationDescription','locationShort','otherSign','customSignText'];
@@ -7150,6 +7245,8 @@ function cancelBasketEdit(){
   updatePreview();
 }
 function addToBasket(){
+  if(BasketState.locked)return;
+  if(editingBasketIndex<0&&docketBasket.length>=200){alert("Basket limit: 200 dockets.");return;}
   validateCurrentDocket();
   if(type==='other' && !document.getElementById('otherSign').value){alert('Please select an A4 sign first.');return;}
   if(type==='other' && document.getElementById('otherSign').value==='custom' && !document.getElementById('customSignText').value.trim()){alert('Please enter your custom label text.');return;}
@@ -7199,6 +7296,7 @@ function addToBasket(){
     markup: clone.outerHTML + (type==='pending'?pendingMissingPage(snapshotFields()).outerHTML:''),
     copies: (type === 'single' || type === 'sold' || type === 'pending' || type === 'other') ? Math.max(1,Math.min(99,parseInt(document.getElementById(type === 'single' ? 'singleCopies' : type === 'sold' ? 'soldCopies' : type === 'pending' ? 'pendingCopies' : 'otherCopies').value,10)||1)) : ((editingBasketIndex >= 0 && docketBasket[editingBasketIndex]) ? (docketBasket[editingBasketIndex].copies || 1) : 1)
   };
+  BasketState.forgetUndo();
   if(editingBasketIndex >= 0 && editingBasketIndex < docketBasket.length){
     docketBasket[editingBasketIndex] = item;
   } else {
@@ -7238,7 +7336,7 @@ function addToBasket(){
     const savedItem=item;
     const refit=()=>{
       const entries=[...document.querySelectorAll('#basketItems .basket-entry')];
-      const entry=entries[entries.length-1];
+      const entry=entries[docketBasket.indexOf(savedItem)];
       const sheet=entry?.querySelector('.basket-thumbnail-inner > .sheet');
       if(!sheet)return;
       const oldTransform=sheet.style.transform;
@@ -7250,7 +7348,7 @@ function addToBasket(){
       savedItem.markup=sheet.outerHTML;
       sheet.style.transform=oldTransform;
       sheet.style.zoom=oldZoom;
-      sizeBasketPreviews();
+      BasketState.update();sizeBasketPreviews();
     };
     requestAnimationFrame(()=>requestAnimationFrame(refit));
   }
@@ -7358,13 +7456,57 @@ function basketProductAlreadyExists(item){
   return products.some(p=>(barcode && String(p.barcode??'').trim()===barcode) ||
     (description && norm(p.description)===description));
 }
+// Commit deletion immediately for recovery, but retain the outgoing DOM until
+// the shared trash animation and card collapse finish. Lock index-based actions
+// during the short transition, and always render the committed state on exit.
+async function removeBasketDocket(item, entry, button){
+  if(BasketState.locked)return;
+  const index=docketBasket.indexOf(item);
+  if(index<0)return;
+  const animate=window.ppActionMotion?.(button,'clear')===true;
+  BasketState.rememberUndo('Docket removed.');
+  docketBasket.splice(index,1);
+  if(editingBasketIndex===index)setEditingState(-1);
+  else if(editingBasketIndex>index)setEditingState(editingBasketIndex-1);
+  if(!animate){renderBasket();return;}
+  let interrupted=false, wake=()=>{}, collapse=null;
+  const motion=window.ppReducedMotion;
+  const stop=()=>{interrupted=true;wake();collapse?.cancel();};
+  const onMotion=()=>{if(motion?.matches)stop();};
+  const onVisibility=()=>{if(document.hidden)stop();};
+  const delay=ms=>new Promise(resolve=>{const timer=setTimeout(()=>{wake=()=>{};resolve();},ms);wake=()=>{clearTimeout(timer);wake=()=>{};resolve();};});
+  entry.classList.add('pp-basket-removing');
+  BasketState.setBusy(true);
+  motion?.addEventListener('change',onMotion);
+  document.addEventListener('visibilitychange',onVisibility);
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('beforeprint',stop);
+  try{
+    await delay(1900);
+    if(!interrupted&&entry.isConnected&&!motion?.matches&&!document.hidden&&typeof entry.animate==='function'){
+      const height=entry.getBoundingClientRect().height;
+      const cs=getComputedStyle(entry);
+      entry.style.overflow='hidden';
+      collapse=entry.animate([
+        {height:height+'px',opacity:1,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginTop:cs.marginTop,marginBottom:cs.marginBottom,borderBottomWidth:cs.borderBottomWidth},
+        {height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px',borderBottomWidth:'0px'}
+      ],{duration:260,easing:'cubic-bezier(.2,.7,.25,1)',fill:'forwards'});
+      await collapse.finished.catch(()=>{});
+    }
+  }finally{
+    motion?.removeEventListener('change',onMotion);
+    document.removeEventListener('visibilitychange',onVisibility);
+    window.removeEventListener('pagehide',stop);
+    window.removeEventListener('beforeprint',stop);
+    renderBasket();BasketState.setBusy(false);
+  }
+}
 function renderBasket(){
   const list = document.getElementById('basketItems');
   document.getElementById('basketCount').textContent = '(' + docketBasket.length + (docketBasket.length === 1 ? ' docket' : ' dockets') + ')';
-  document.getElementById('printBasketButton').disabled = docketBasket.length === 0;
   if(!docketBasket.length){
     list.innerHTML = '<p class="hint">Your basket is empty.</p>';
-    return;
+    BasketState.update();return;
   }
   list.innerHTML = '';
   docketBasket.forEach((item, index) => {
@@ -7379,12 +7521,7 @@ function renderBasket(){
     remove.type = 'button';
     remove.className = 'action';
     remove.textContent = 'Remove';
-    remove.onclick = () => {
-      docketBasket.splice(index, 1);
-      if(editingBasketIndex === index) setEditingState(-1);
-      else if(editingBasketIndex > index) setEditingState(editingBasketIndex - 1);
-      renderBasket();
-    };
+    remove.onclick = () => void removeBasketDocket(item, entry, remove);
     const edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'action';
@@ -7392,13 +7529,16 @@ function renderBasket(){
     edit.onclick = () => editBasketDocket(index);
     const buttons = document.createElement('div');
     buttons.className = 'basket-entry-buttons';
-    if(item.type === 'single' || item.type === 'location'){
+    {
       const duplicate = document.createElement('button');
       duplicate.type = 'button';
       duplicate.className = 'action';
       duplicate.textContent = 'Duplicate';
-      duplicate.setAttribute('aria-label', 'Duplicate ' + (item.type === 'single' ? 'single' : 'location') + ' pallet note ' + (index + 1));
+      duplicate.setAttribute('aria-label', 'Duplicate docket ' + (index + 1));
       duplicate.onclick = () => {
+        if(BasketState.locked)return;
+        if(docketBasket.length>=200){alert('Basket limit: 200 dockets.');return;}
+        BasketState.forgetUndo();
         const copy = {
           ...item,
           values: {...(item.values || {})},
@@ -7440,10 +7580,8 @@ function renderBasket(){
         buttons.appendChild(request);
         entry.appendChild(details);
       }
-    } else {
-      buttons.append(edit, remove);
     }
-    if(item.type === 'single' || item.type === 'sold' || item.type === 'pending' || item.type === 'other'){
+    {
       const copiesLabel = document.createElement('label');
       copiesLabel.className = 'basket-copies-label';
       copiesLabel.textContent = 'Print copies ';
@@ -7461,18 +7599,20 @@ function renderBasket(){
         if (copiesInput.value !== digits) copiesInput.value = digits;
         if (digits !== '') {
           const count = Number.parseInt(digits, 10);
-          if (count >= 1 && count <= 99) item.copies = count;
+          if (count >= 1 && count <= 99){BasketState.forgetUndo();item.copies = count;BasketState.update();}
         }
       });
       copiesInput.addEventListener('blur', () => {
         const count = Number.parseInt(copiesInput.value, 10);
-        item.copies = Number.isFinite(count) ? Math.min(99, Math.max(1, count)) : 1;
-        copiesInput.value = String(item.copies);
+        const next=Number.isFinite(count) ? Math.min(99, Math.max(1, count)) : 1;
+        if(item.copies!==next){BasketState.forgetUndo();item.copies=next;}
+        copiesInput.value = String(item.copies);BasketState.update();
       });
       copiesLabel.appendChild(copiesInput);
       buttons.prepend(copiesLabel);
     }
     top.append(title);
+    const errors=docketValidationErrors(item.type,item.values||{});if(errors.length){const note=document.createElement('div');note.className='pp-basket-item-errors';note.textContent='⚠ '+errors.join(' · ');top.append(note);}
     entry.appendChild(top);
     entry.appendChild(buttons);
     const thumbnail = document.createElement('div');
@@ -7546,7 +7686,7 @@ function renderBasket(){
     entry.appendChild(thumbnail);
     list.appendChild(entry);
   });
-  requestAnimationFrame(sizeBasketPreviews);
+  BasketState.update();requestAnimationFrame(sizeBasketPreviews);
 }
 
 // Supabase basket sync. The short code acts as the access credential.
@@ -7560,58 +7700,53 @@ function showCloudCode(code){
   document.getElementById('cloudBasketCodeBox').style.display='block';
 }
 async function palletRpc(name, payload){
-  const response=await fetch(PALLET_SUPABASE_URL+'/rest/v1/rpc/'+name,{
-    method:'POST',headers:{'apikey':PALLET_SUPABASE_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify(payload)
-  });
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.message || 'Request failed ('+response.status+')');
-  return data;
+  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(PALLET_SUPABASE_URL+'/rest/v1/rpc/'+name,{
+      method:'POST',headers:{'apikey':PALLET_SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify(payload),signal:controller.signal
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data?.message||'Request failed ('+response.status+')');
+    return data;
+  }finally{clearTimeout(timeout);}
 }
 async function saveCloudBasket(){
-  if(!docketBasket.length){cloudStatus('Add at least one docket before saving.');return;}
-  const btn=document.getElementById('saveCloudBasketButton');btn.disabled=true;
+  if(BasketState.locked||!docketBasket.length)return;
+  const btn=document.getElementById('saveCloudBasketButton');BasketState.setBusy(true);
   cloudStatus('Saving basket…');
   try{
-    const payload=docketBasket.map(item=>({type:item.type,values:item.values,label:item.label,markup:item.markup,copies:item.copies||1}));
+    const payload=BasketState.payload(docketBasket), snapshot=BasketState.signature(docketBasket);
     const code=await palletRpc('save_pallet_basket',{p_data:payload,p_code:cloudBasketCode||null});
-    showCloudCode(code);
+    if(typeof code!=='string'||!BasketState.validCode(code))throw Error('Invalid basket code returned');
+    BasketState.setCode(code);BasketState.markSaved(snapshot);BasketState.forgetUndo();
     cloudStatus('Basket saved online. Keep this code to resume on another device.');
     document.dispatchEvent(new Event('pp-basket-saved'));window.ppActionMotion?.(btn,'save');
-  }catch(e){cloudStatus('Could not save: '+e.message+'. Check that the Supabase SQL setup has been run.');}
-  finally{btn.disabled=false;}
+  }catch(e){cloudStatus('Could not save: '+e.message+'. Your device copy has been retained if local storage is available.');}
+  finally{BasketState.setBusy(false);}
 }
 async function resumeCloudBasket(selectedCode){
+  if(BasketState.locked)return false;
   const entered=typeof selectedCode==='string'?selectedCode:prompt('Enter your basket code (BQ-12345):',cloudBasketCode||'');
-  if(entered===null)return;
+  if(entered===null)return false;
   const code=entered.trim().toUpperCase();
-  if(!/^(?:BQ-[0-9]{5}|PLT-[A-F0-9]{12})$/.test(code)){cloudStatus('Invalid basket code.');return;}
-  if(docketBasket.length && !confirm('Replace your current basket with the saved basket?'))return;
-  cloudStatus('Loading basket…');
+  if(!BasketState.validCode(code)){cloudStatus('Invalid basket code.');return false;}
+  if(docketBasket.length && !confirm('Replace your current basket with the saved basket?'))return false;
+  BasketState.setBusy(true);cloudStatus('Loading basket…');
   try{
-    const items=await palletRpc('load_pallet_basket',{p_code:code});
-    if(!Array.isArray(items))throw new Error('Basket not found');
-    if(items.length>200)throw new Error('Basket too large');
-    docketBasket.length=0;
-    for(const item of items){
-      if(!item || !['single','mixed','location','other'].includes(item.type) || typeof item.markup!=='string' || !item.markup.startsWith('<section'))continue;
-      docketBasket.push({type:item.type,values:item.values||{},label:String(item.label||''),markup:item.markup,copies:Math.max(1,Math.min(100,Number(item.copies)||1))});
-    }
-    setEditingState(-1);renderBasket();showCloudCode(code);
-    cloudStatus('Basket resumed: '+docketBasket.length+' dockets. Save again to update this code.');
-    return true;
-  }catch(e){cloudStatus('Could not resume: '+e.message);}
+    const items=BasketState.normalize(await palletRpc('load_pallet_basket',{p_code:code}));
+    // Validate all six docket types before replacing the current basket.
+    docketBasket.splice(0,docketBasket.length,...items);BasketState.forgetUndo();
+    setEditingState(-1);BasketState.setCode(code);BasketState.markSaved(BasketState.signature(docketBasket));renderBasket();
+    cloudStatus('Basket resumed: '+docketBasket.length+' dockets. Save again to update this code.');return true;
+  }catch(e){cloudStatus('Could not resume: '+e.message+'. Current basket retained.');return false;}
+  finally{BasketState.setBusy(false);}
 }
-
 function clearBasket(){
-  setEditingState(-1);
-  docketBasket.length = 0;
-  // Detach the previous saved basket so the next save creates a fresh code.
-  cloudBasketCode = '';
-  document.getElementById('cloudBasketCode').textContent = '';
-  document.getElementById('cloudBasketCodeBox').style.display = 'none';
-  cloudStatus('Basket cleared. Add dockets and save to generate a new basket code.');
-  renderBasket();
+  if(BasketState.locked||!docketBasket.length)return;
+  BasketState.rememberUndo('Basket emptied.');setEditingState(-1);docketBasket.length=0;
+  BasketState.setCode('');BasketState.markSaved('');
+  cloudStatus('Basket cleared. Saved online baskets remain available.');renderBasket();
 }
 function restorePrintTextSizes(sheet){
   // Screen preview text fitting writes inline font-size values. They must not
@@ -7833,7 +7968,7 @@ async function printCurrentDocket(){
 }
 // A scan sheet lists each distinct product barcode in the basket once.
 // Product descriptions for Multi dockets come from the shared product database.
-function getBasketScanEntries(){
+function getBasketScanEntries(items=docketBasket){
   const entries=[];
   const seen=new Set();
   const products=Array.isArray(window.sharedProductsForScanSheet)?window.sharedProductsForScanSheet:[];
@@ -7844,7 +7979,7 @@ function getBasketScanEntries(){
     seen.add(code);
     entries.push({barcode:code,description:String(description||byBarcode.get(code)||'PRODUCT DESCRIPTION UNAVAILABLE').trim()});
   };
-  docketBasket.forEach(item=>{
+  items.forEach(item=>{
     const v=item.values||{};
     if(item.type==='single')add(v.singleCode,v.description||byBarcode.get(String(v.singleCode||'')));
     if(item.type==='mixed')for(let i=1;i<=4;i++)add(v['mcode'+i],byBarcode.get(String(v['mcode'+i]||'').trim()));
@@ -7924,25 +8059,27 @@ function confirmPrintErrors(groups){
     document.addEventListener('keydown',onKey,true);document.body.appendChild(overlay);no.focus();
   });
 }
-function basketPrintErrors(){
-  return docketBasket.map((item,i)=>({label:(item.label||'Docket #'+(i+1)),errors:docketValidationErrors(item.type,item.values||{})})).filter(group=>group.errors.length);
+function basketPrintErrors(items=docketBasket){
+  return items.map((item,i)=>({label:(item.label||'Docket #'+(i+1)),errors:docketValidationErrors(item.type,item.values||{})})).filter(group=>group.errors.length);
 }
 async function printBasket(){
-  if(!docketBasket.length) return;
+  if(!docketBasket.length||BasketState.locked)return;
+  const snapshot=BasketState.payload(docketBasket);
+  if(BasketState.pageCount(snapshot)>200&&!confirm('This job contains '+BasketState.pageCount(snapshot)+' pages. Continue?'))return;
+  BasketState.setPrinting(true);
+  try{
   // Only offer a barcode sheet when the basket contains Single or Multi product barcodes.
   // Location and LABELS dockets never generate barcode-sheet entries.
-  const scanEntries=getBasketScanEntries();
+  const scanEntries=getBasketScanEntries(snapshot);
   const includeScanSheet=scanEntries.length>0 ? await askScanSheetChoice() : false;
-  const errors=basketPrintErrors();
+  const errors=basketPrintErrors(snapshot);
   if(errors.length&&!await confirmPrintErrors(errors))return;
   const printArea = prepareIsolatedPrintArea();
   // Create one physical print page per requested copy, rather than relying on
   // the printer's own Copies setting (which is unreliable in iOS Edge).
   const pages = [];
-  docketBasket.forEach(item => {
-    const copies = (item.type === 'single' || item.type === 'sold' || item.type === 'pending' || item.type === 'other')
-      ? Math.min(99, Math.max(1, parseInt(item.copies, 10) || 1))
-      : 1;
+  snapshot.forEach(item => {
+    const copies = BasketState.copies(item);
     for(let copy = 0; copy < copies; copy++) {
       const printClone = document.createElement('div');
       printClone.innerHTML = item.markup;
@@ -7968,6 +8105,8 @@ async function printBasket(){
   enforcePrintedHeadingSizes();
   await Promise.all(Array.from(printArea.querySelectorAll('img.linear-ean13-image, img.location-linear-image')).map(img => img.decode().catch(()=>{})));
   window.print();
+  }catch(e){cloudStatus('Unable to prepare print: '+e.message);}
+  finally{BasketState.setPrinting(false);}
 }
 
 function currentDateString(){
@@ -7985,7 +8124,7 @@ function setDateFieldsToday(){
   });
 }
 setDateFieldsToday();
-buildMixedInputs(); updatePreview(); renderBasket();
+buildMixedInputs(); updatePreview(); BasketState.restore(); BasketState.bind(); renderBasket();
 ppRenderRecentLabels();
 document.getElementById('recentLabelsCard').addEventListener('toggle',event=>{if(event.currentTarget.open){ppRenderRecentLabels();void ppSyncRecentLabels();}});
 document.getElementById('ppImportLocalLabels').addEventListener('click',()=>void ppImportLocalLabels());
@@ -8057,7 +8196,7 @@ window.addEventListener('afterprint', () => {
    if(!response.ok)throw Error(data.error||'Server error ('+response.status+')');
    return data;
  }
- function setAdmin(value){ppSetRecentLabelAdmin(value?password:'');byId('basketStorageCard').hidden=!value;byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
+ function setAdmin(value){ppSetRecentLabelAdmin(value?password:'');byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
  function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';}
  function refresh(){
    const list=byId('savedProductDescriptions');list.replaceChildren();
@@ -8738,28 +8877,27 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
   apply();
 })();
 </script>
-<style id="basket-storage-style">#basketStorageCard[hidden]{display:none!important}
-.basket-storage-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
-.basket-storage-stats>.combined-storage-total{grid-column:1 / -1}
-.basket-storage-stats>div{padding:14px;border:1px solid var(--settings-border,#3d5069);border-radius:10px;min-width:0}
-.basket-storage-stats span{display:block;color:var(--settings-muted,#b8c6d8);font-size:13px;margin-bottom:8px}
-.basket-storage-stats strong{display:block;font-size:24px;overflow-wrap:anywhere}
+<style id="basket-storage-style">#basketStorageCard[hidden],#basketStorageCard #ppStorageManagement[hidden]{display:none!important}
 #basketStorageRefresh{width:100%;margin-top:6px}
 .basket-storage-meter{height:10px;border-radius:999px;overflow:hidden;background:var(--settings-border,#3d5069);margin:10px 0}
-#basketStorageMeterFill{height:100%;width:0%;background:#4385f5;border-radius:999px;transition:width .2s ease}
+#basketStorageMeterFill{height:100%;width:0%;background:var(--v3-accent,var(--user-accent,#f47721));border-radius:999px;transition:width .2s ease}
 </style>
 <script>
 (function(){
- let verifiedAdminPassword='';
+ // Admin credentials are held in memory only; the login event fires after the input is cleared.
+ let verifiedAdminPassword='',candidate='',storageGeneration=0,storageController=null;
  const adminControls=document.getElementById('basketStorageAdminControls');
+ const management=document.getElementById('ppStorageManagement');
  const clearButton=document.getElementById('basketStorageClear');
  const clearStatus=document.getElementById('basketStorageClearStatus');
+ const loginButton=document.getElementById('productDbLoginButton');
+ loginButton.addEventListener('click',()=>{if(!loginButton.disabled)candidate=document.getElementById('productDbPassword').value;},true);
+ new MutationObserver(()=>{if(!loginButton.disabled)candidate='';}).observe(loginButton,{attributes:true,attributeFilter:['disabled']});
  document.addEventListener('product-db-admin-login',()=>{
-   verifiedAdminPassword=document.getElementById('productDbPassword').value;
-   adminControls.hidden=false;
+   verifiedAdminPassword=candidate;candidate='';adminControls.hidden=management.hidden=!verifiedAdminPassword;
  });
  document.getElementById('productDbLogoutButton').addEventListener('click',()=>{
-   verifiedAdminPassword='';adminControls.hidden=true;clearStatus.textContent='';
+   verifiedAdminPassword='';candidate='';adminControls.hidden=management.hidden=true;management.open=false;clearStatus.textContent='';
  });
  clearButton.addEventListener('click',async()=>{
    if(!verifiedAdminPassword)return;
@@ -8778,58 +8916,110 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
    }catch(e){clearStatus.textContent='Unable to clear baskets: '+e.message;}
    finally{clearButton.disabled=false;}
  });
- const status=document.getElementById('basketStorageStatus');
- const count=document.getElementById('basketStorageCount');
- const bytes=document.getElementById('basketStorageBytes');
- const refresh=document.getElementById('basketStorageRefresh');
- const meter=document.getElementById('basketStorageMeter');
- const fill=document.getElementById('basketStorageMeterFill');
- // Reference only: Supabase Free database size allowance, not a dedicated basket quota.
- const REFERENCE_DATABASE_BYTES=500*1024*1024;
+ // Storage dashboard: one backend response and one reusable metric renderer.
+ const status=document.getElementById('basketStorageStatus'),refresh=document.getElementById('basketStorageRefresh');
+ const meter=document.getElementById('basketStorageMeter'),fill=document.getElementById('basketStorageMeterFill');
+ const combinedBytes=document.getElementById('combinedStorageBytes'),percentLabel=document.getElementById('ppStoragePercent');
+ const tables=document.getElementById('ppStorageTables'),deviceTiles=document.getElementById('ppDeviceStorageTiles');
+ const deviceList=document.getElementById('ppDeviceStorageBreakdown'),deviceStatus=document.getElementById('ppDeviceStorageStatus');
+ const REFERENCE_DATABASE_BYTES=500000000;
+ // Display metadata is independent of the backend: newly added tables automatically appear.
+ const STORAGE_LABELS=new Map([
+   ['public.saved_baskets','Saved baskets'],['public.products','Products'],['public.recent_labels','Saved labels'],
+   ['handover_collab_private.sessions','Shared handovers'],['public.handover_tasks','Saved tasks'],['public.handover_vendors','Vendors'],
+   ['public.product_requests','Product requests'],['public.app_issue_reports','Reported issues'],['public.product_categories','Product categories'],
+   ['public.handover_requests','Handover requests']
+ ]);
+ function validNumber(n){return typeof n==='number'&&Number.isFinite(n)&&n>=0;}
  function readable(n){
-   if(n<1024)return n+' B';
-   if(n<1048576)return (n/1024).toFixed(1)+' KB';
-   return (n/1048576).toFixed(2)+' MB';
+   if(!validNumber(n))return '—';
+   if(n<1000)return n.toLocaleString()+' B';
+   if(n<1000000)return (n/1000).toFixed(1)+' KB';
+   if(n<1000000000)return (n/1000000).toFixed(2)+' MB';
+   return (n/1000000000).toFixed(2)+' GB';
+ }
+ function tile(value,label,detail){
+   const el=document.createElement('div'),v=document.createElement('strong'),l=document.createElement('span');
+   v.textContent=value;l.textContent=label;el.append(v,l);
+   if(detail){const d=document.createElement('small');d.textContent=detail;el.append(d);}
+   return el;
+ }
+ function resetStorage(){
+   combinedBytes.textContent='—';percentLabel.textContent='Not measured';meter.removeAttribute('aria-valuenow');fill.style.width='0%';
+   tables.replaceChildren(...Array.from(STORAGE_LABELS.values(),name=>tile('—',name,'Not measured')));
+   deviceTiles.replaceChildren();deviceList.replaceChildren();deviceStatus.textContent='Not measured';
+   status.textContent='Open Settings or refresh to load storage.';refresh.disabled=false;
+ }
+ function renderOverview(data){
+   if(data?.version!==1||!validNumber(data.database_bytes)||!Array.isArray(data.tables))throw Error('Invalid storage response');
+   const byKey=new Map(data.tables.filter(r=>typeof r?.schema==='string'&&typeof r.table==='string').map(r=>[r.schema+'.'+r.table,r]));
+   // Presence is supporting storage, not another count of handover sessions.
+   const sessionKey='handover_collab_private.sessions',presenceKey='handover_collab_private.presence';
+   const sessions=byKey.get(sessionKey),presence=byKey.get(presenceKey);
+   if(presence){
+     const complete=validNumber(sessions?.bytes)&&validNumber(presence.bytes);
+     byKey.set(sessionKey,{...sessions,bytes:complete?sessions.bytes+presence.bytes:null,storageIncomplete:!complete});
+     byKey.delete(presenceKey);
+   }
+   const order=[...STORAGE_LABELS.keys(),...Array.from(byKey.keys()).filter(k=>!STORAGE_LABELS.has(k))];
+   tables.replaceChildren(...order.map(key=>{
+     const row=byKey.get(key),name=STORAGE_LABELS.get(key)||(key==='public.other_app_storage'?'Other app storage':key.replaceAll('_',' '));
+     const value=validNumber(row?.count)?(row.estimated?'≈ ':'')+row.count.toLocaleString():'—';
+     return tile(value,name,row?(row.storageIncomplete?'Storage incomplete':readable(row.bytes))+(row.estimated?' · est. count':''):'Not measured');
+   }));
+   combinedBytes.textContent=readable(data.database_bytes)+' / 500 MB';
+   const percent=data.database_bytes/REFERENCE_DATABASE_BYTES*100;
+   percentLabel.textContent=percent.toFixed(2)+'% of reference';
+   fill.style.width=Math.min(100,percent)+'%';meter.setAttribute('aria-valuenow',String(Math.min(100,percent)));
+   const when=new Date(data.measured_at);status.textContent='Updated '+(Number.isNaN(when.getTime())?'just now':when.toLocaleString())+'.';
+ }
+ function deviceCategory(key){
+   if(/basket/i.test(key))return 'Basket recovery';
+   if(/label|sticker/i.test(key))return 'Labels and location stickers';
+   if(/handover|vendor|task/i.test(key))return 'Handover drafts and sessions';
+   if(/equipment|horticulture|stock.?count/i.test(key))return 'Equipment counts';
+   if(/product|categor/i.test(key))return 'Product information';
+   if(/^(png-|pp-|pallet-note-)/i.test(key))return 'App settings and other data';
+   return 'Other browser data';
+ }
+ async function measureDevice(generation){
+   const sizes=new Map(),totals=[];const encoder=new TextEncoder();
+   for(const name of ['localStorage','sessionStorage']){
+     let bytes=0,count=0;
+     try{const store=window[name];for(let i=0;i<store.length;i++){
+       const key=store.key(i);if(key===null)continue;const value=store.getItem(key);if(value===null)continue;
+       const n=encoder.encode(key).length+encoder.encode(value).length;bytes+=n;count++;
+       const group=deviceCategory(key);sizes.set(group,(sizes.get(group)||0)+n);
+     }totals.push({bytes,count});}catch{totals.push(null);}
+   }
+   let estimate=null;
+   try{if(navigator.storage?.estimate)estimate=await Promise.race([navigator.storage.estimate(),new Promise(resolve=>setTimeout(()=>resolve(null),2000))]);}catch{}
+   if(generation!==storageGeneration)return;
+   deviceTiles.replaceChildren(...totals.map((r,i)=>tile(readable(r?.bytes),i===0?'Local storage':'Session storage',r?r.count+' stored keys':'Unavailable')),tile(readable(estimate?.usage),'Browser origin usage','Browser estimate'),tile(readable(estimate?.quota),'Browser origin quota','Browser estimate'));
+   deviceList.replaceChildren(...Array.from(sizes,([label,bytes])=>{const row=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=label;value.textContent=readable(bytes);row.append(name,value);return row;}));
+   deviceStatus.textContent='Local/session figures estimate UTF-8 key and value sizes; browser origin figures may include IndexedDB, caches and other data on this origin. Estimates overlap and are not added together.';
  }
  async function updateBasketStorage(){
-   if(!window.PALLET_SUPABASE_URL && typeof PALLET_SUPABASE_URL==='undefined')return;
-   refresh.disabled=true;status.textContent='Loading storage information…';
-   const productCount=document.getElementById('productStorageCount');
-   const productBytes=document.getElementById('productStorageBytes');
-   const combinedBytes=document.getElementById('combinedStorageBytes');
-   let basketTotal=null, productTotal=null;
+   if(document.getElementById('basketStorageCard').hidden)return;
+   const generation=++storageGeneration;storageController?.abort();const controller=new AbortController();storageController=controller;
+   refresh.disabled=true;status.textContent='Loading storage information…';void measureDevice(generation);
+   const timeout=setTimeout(()=>controller.abort(),12000);
    try{
-     const result=await palletRpc('pallet_basket_storage_stats',{});
-     const row=Array.isArray(result)?result[0]:result;
-     const total=Number(row && row.total_bytes), n=Number(row && row.basket_count);
-     if(!Number.isFinite(total)||!Number.isFinite(n)||total<0||n<0)throw Error('Invalid basket storage response');
-     basketTotal=total;
-     count.textContent=n.toLocaleString();bytes.textContent=readable(total);
-   }catch(err){count.textContent='—';bytes.textContent='—';}
-   try{
-     const result=await palletRpc('pallet_product_storage_stats',{});
-     const row=Array.isArray(result)?result[0]:result;
-     const total=Number(row && row.total_bytes), n=Number(row && row.product_count);
-     if(!Number.isFinite(total)||!Number.isFinite(n)||total<0||n<0)throw Error('Invalid product storage response');
-     productTotal=total;
-     productCount.textContent=n.toLocaleString();productBytes.textContent=readable(total);
-   }catch(err){productCount.textContent='—';productBytes.textContent='—';}
-   if(basketTotal!==null && productTotal!==null){
-     const total=basketTotal+productTotal;
-     combinedBytes.textContent=readable(total)+' / '+readable(REFERENCE_DATABASE_BYTES);
-     const percent=total/REFERENCE_DATABASE_BYTES*100;
-     fill.style.width=Math.min(100,percent)+'%';
-     meter.setAttribute('aria-valuenow',String(Math.min(100,Number(percent.toFixed(3)))));
-     status.textContent=percent.toFixed(2)+'% of 500 MB reference. Estimated basket and product data only; indexes and other database usage are excluded. Actual plan limit may differ.';
-   }else{
-     combinedBytes.textContent='—';fill.style.width='0%';meter.setAttribute('aria-valuenow','0');
-     status.textContent='Some storage totals are unavailable. Check that both Supabase storage statistics functions are installed.';
-   }
-   refresh.disabled=false;
+     const response=await fetch(PALLET_SUPABASE_URL+'/functions/v1/product-database?resource=storage-overview',{method:'GET',cache:'no-store',signal:controller.signal,headers:{apikey:PALLET_SUPABASE_KEY}});
+     const data=await response.json().catch(()=>null);
+     if(!response.ok)throw Error('Storage request failed ('+response.status+')');
+     if(generation!==storageGeneration)return;
+     renderOverview(data);
+   }catch(error){if(generation===storageGeneration){
+     combinedBytes.textContent='—';percentLabel.textContent='Unavailable';meter.removeAttribute('aria-valuenow');fill.style.width='0%';
+     tables.replaceChildren(...Array.from(STORAGE_LABELS.values(),name=>tile('—',name,'Unavailable')));
+     status.textContent='Unable to load online storage. '+(error.name==='AbortError'?'Request timed out.':error.message)+' Try refreshing.';
+   }}finally{clearTimeout(timeout);if(generation===storageGeneration){refresh.disabled=false;storageController=null;}}
  }
+ resetStorage();
  refresh.addEventListener('click',updateBasketStorage);
  document.getElementById('menuSettings').addEventListener('click',()=>{if(!document.getElementById('basketStorageCard').hidden)updateBasketStorage();});
- document.addEventListener('product-db-admin-login',updateBasketStorage);
+
  const recentList=document.getElementById('recentBasketsList');
  const recentStatus=document.getElementById('recentBasketsStatus');
  const recentRefresh=document.getElementById('recentBasketsRefresh');
@@ -9852,53 +10042,6 @@ init();
   body > header #headerMenuButton .header-menu-icon {color:inherit!important;stroke:currentColor!important;}
 }
 
-/* Basket action toolbar: compact, balanced and touch-friendly. */
-@media screen {
-  .basket-entry-buttons {
-    display:grid!important;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    align-items:end!important;
-    gap:8px!important;
-    margin:0 0 14px!important;
-    width:100%;
-  }
-  .basket-entry-buttons:has(.basket-copies-label) {
-    grid-template-columns:76px repeat(3,minmax(0,1fr));
-  }
-  .basket-entry-buttons .action {
-    display:flex!important;align-items:center!important;justify-content:center!important;
-    width:100%!important;min-width:0!important;min-height:44px!important;
-    padding:9px 7px!important;margin:0!important;
-    border-radius:10px!important;font-size:14px!important;font-weight:650!important;
-    line-height:1.2!important;text-align:center!important;white-space:normal!important;
-  }
-  .basket-entry-buttons .basket-copies-label {
-    display:flex!important;flex-direction:column!important;align-items:stretch!important;
-    gap:5px!important;margin:0!important;width:76px!important;min-width:0!important;
-    font-size:12px!important;line-height:1.2!important;white-space:nowrap!important;
-  }
-  .basket-entry-buttons .basket-copies-label input {
-    width:100%!important;height:44px!important;min-height:44px!important;
-    padding:7px 5px!important;margin:0!important;border-radius:10px!important;
-    text-align:center!important;font-size:17px!important;font-weight:700!important;
-  }
-  .basket-entry-buttons .action.basket-request-button {
-    grid-column:1/-1!important;min-height:44px!important;
-  }
-  body.theme-dark .basket-entry-buttons .basket-copies-label {color:#cbd5e1!important;}
-  body.theme-dark .basket-entry-buttons .basket-copies-label input {
-    background:#172536!important;color:#f8fafc!important;border-color:#52677f!important;
-  }
-  body.theme-light .basket-entry-buttons .basket-copies-label input {
-    background:#fff!important;color:#17212b!important;border-color:#b8c4d1!important;
-  }
-  @media(max-width:420px) {
-    .basket-entry-buttons {gap:7px!important;}
-    .basket-entry-buttons:has(.basket-copies-label) {grid-template-columns:64px repeat(3,minmax(0,1fr));}
-    .basket-entry-buttons .basket-copies-label {width:64px!important;}
-    .basket-entry-buttons .action {font-size:12.5px!important;padding:8px 3px!important;}
-  }
-}
 </style>
 <style>
 .smart-search-panel{min-width:0}.smart-search-line{display:flex;gap:8px;align-items:stretch;margin:14px 0}.smart-search-line input{flex:1;min-width:0;width:100%;border:1px solid var(--border,#526174);border-radius:12px;padding:13px 15px;background:var(--input-bg,#172435);color:inherit;font:inherit}.smart-search-line button{min-width:48px}.smart-category-filters{display:flex;gap:8px;overflow-x:auto;max-width:100%;min-width:0;padding:6px 5px 12px;scroll-padding-inline:5px;scrollbar-width:thin;overscroll-behavior-x:contain}.smart-category-filters button{white-space:nowrap;flex-shrink:0;border:1px solid var(--border,#526174);background:rgba(127,145,165,.12);color:inherit;border-radius:999px;padding:9px 14px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.smart-category-filters button[aria-pressed="true"]{background:var(--accent,#7430e8);color:white;border-color:var(--accent,#7430e8)}.smart-search-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem;opacity:.8;margin:4px 0 12px}.smart-product-results{display:grid;gap:9px}.smart-product-card{border:1px solid var(--border,#526174);border-radius:12px;overflow:hidden;background:rgba(127,145,165,.06)}.smart-product-card[open]{border-color:var(--user-accent,#3478f6)!important;box-shadow:0 0 0 1px var(--user-accent,#3478f6)!important}.smart-product-card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px}.smart-product-card>summary::-webkit-details-marker{display:none}.smart-product-main{flex:1;min-width:0}.smart-product-main strong{display:block;overflow-wrap:anywhere}.smart-product-main small{display:block;opacity:.75;margin-top:4px}.smart-product-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-size:.8rem}.smart-product-tag{padding:5px 9px;border-radius:7px;font-weight:700;border:1px solid transparent;white-space:normal;text-align:center;max-width:100%;overflow-wrap:anywhere}
@@ -12109,7 +12252,7 @@ try {
  const saved=JSON.parse(localStorage.getItem(bayStorageKey)||'[]');
  if(Array.isArray(saved)) {
   for(const entry of saved) {
-   if(entry && typeof entry.area==='string' && typeof entry.value==='string' && /^\d{3}-\d{2,3}$/.test(entry.value) && /^[A-Za-z0-9 ._\-/]{1,40}$/.test(entry.area)) labels.push({area:entry.area,value:entry.value});
+   if(entry && typeof entry.area==='string' && typeof entry.value==='string' && /^\d{3}-\d{2,3}$/.test(entry.value) && /^[A-Za-z0-9 ._\-/]{1,40}$/.test(entry.area)) labels.push({area:entry.area.replace(/^Internal W\/House$/i,'Internal WH').replace(/^External W\/House$/i,'External WH'),value:entry.value});
   }
  }
 } catch(e) { /* Private browsing or unavailable storage: session-only labels. */ }
@@ -13930,7 +14073,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='3.73';
+ const version='4.15.2';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -14008,15 +14151,14 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
    color:var(--v3-muted)!important;margin:22px 3px 10px!important;padding:0!important;border:0!important;background:transparent!important;
  }
  html body.v3-app #settingsPage > .pp-admin-group-title{display:none!important}
- html body.v3-app #settingsPage:has(#basketStorageCard:not([hidden])) > .pp-admin-group-title,
  html body.v3-app #settingsPage:has(#ppIssueAdmin:not([hidden])) > .pp-admin-group-title{display:block!important}
  html body.v3-app #settingsNavigationCard .settings-navigation-customisation{margin:0!important;display:grid;gap:10px}
- html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm,#bayLabelsPage) .pp-settings-disclosure{
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm,#bayLabelsPage,#basketStorageCard) .pp-settings-disclosure{
    box-sizing:border-box!important;min-width:0!important;width:100%!important;border:1px solid var(--v3-line)!important;
    border-radius:13px!important;background:var(--v3-surface2)!important;color:var(--v3-text)!important;
    padding:0!important;margin:0!important;overflow:hidden;
  }
- html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm,#bayLabelsPage) .pp-settings-disclosure > summary{
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm,#bayLabelsPage,#basketStorageCard) .pp-settings-disclosure > summary{
    box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;
    padding:12px 14px;list-style:none;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
    font:750 13px/1.35 var(--v3-font);letter-spacing:.025em;text-transform:uppercase;color:var(--v3-text);
@@ -14209,9 +14351,9 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
   function cleanup(){if(done)return;done=true;clearTimeout(timer);layer.remove();button.classList.remove('pp-action-morph-source');for(const [k,v,priority] of saved){if(v)button.style.setProperty(k,v,priority);else button.style.removeProperty(k);}active.delete(button);}
   // No viewport measurement loop, fixed-position element or scroll calls.
   // The button itself remains in flow and the animation travels with it.
-  active.set(button,cleanup);for(const [k,v] of Object.entries(paint))button.style.setProperty(k,v,'important');button.appendChild(layer);button.classList.add('pp-action-morph-source');timer=setTimeout(cleanup,1900);
+  active.set(button,cleanup);for(const [k,v] of Object.entries(paint))button.style.setProperty(k,v,'important');button.appendChild(layer);button.classList.add('pp-action-morph-source');timer=setTimeout(cleanup,1900);return true;
  }
- window.ppActionMotion=function(button,kind){try{play(button,kind)}catch(_){active.get(typeof button==='string'?document.getElementById(button):button)?.();}};
+ window.ppActionMotion=function(button,kind){try{return play(button,kind)===true}catch(_){active.get(typeof button==='string'?document.getElementById(button):button)?.();return false;}};
  function stop(){for(const cleanup of [...active.values()])cleanup();}
  window.ppReducedMotion.addEventListener('change',()=>{if(window.ppReducedMotion.matches)stop()});
  window.addEventListener('pagehide',stop);window.addEventListener('beforeprint',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
@@ -14304,6 +14446,66 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  body.bay-print-mode #bayPrintSheet{position:static!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;transform:none!important;}
  body.bay-print-mode #bayPrintSheet > .bay-sheet{display:block!important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;}
  body.bay-print-mode #bayPrintSheet > .bay-sheet:last-child{break-after:auto;page-break-after:auto;}
+}
+</style>
+<style id="pp-basket-workspace-v414">
+/* Basket workspace. Screen-only; all A4 and SEL geometry stays in the existing print styles. */
+@media screen {
+ html body.v3-app #basketPanel{--basket-accent:var(--v3-accent,#f47721);--basket-surface:var(--v3-surface2);--basket-text:var(--v3-text);--basket-line:var(--v3-line);--basket-muted:var(--v3-muted);}
+ #basketPanel :is(#basketCount,#ppBasketUndoBar,#ppBasketQr)[hidden]{display:none!important;}
+ /* Shared statistic tiles: used by Basket and Settings > Storage. */
+ :is(#basketPanel,#basketStorageCard) .pp-stat-grid{display:grid;grid-template-columns:repeat(var(--pp-stat-columns,3),minmax(0,1fr));gap:8px;margin:14px 0 12px;}
+ :is(#basketPanel,#basketStorageCard) .pp-stat-grid>div{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:15px 4px;background:var(--v3-surface2,var(--settings-button,#f5f5f5));border:1px solid var(--v3-line,var(--settings-border,#ddd));border-radius:12px;text-align:center;}
+ :is(#basketPanel,#basketStorageCard) .pp-stat-grid strong{display:block;max-width:100%;font-size:clamp(24px,5vw,34px);line-height:1;font-weight:800;color:var(--v3-accent,var(--user-accent,#f47721));font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+ :is(#basketPanel,#basketStorageCard) .pp-stat-grid span{display:block;font-size:12px;font-weight:650;line-height:1.25;color:var(--v3-muted,var(--settings-muted,#666));overflow-wrap:anywhere;}
+ #basketStorageCard .pp-stat-grid{--pp-stat-columns:2;}
+ #basketStorageCard .combined-storage-total{grid-column:1/-1;}
+ #basketStorageCard .combined-storage-total strong{line-height:1.15;}
+ #basketStorageCard .pp-stat-grid small{font-size:12px;color:var(--v3-muted,var(--settings-muted,#666));line-height:1.3;text-align:center;}
+ #basketStorageCard .combined-storage-total{padding:16px 10px;}
+ #basketStorageCard .combined-storage-total .basket-storage-meter{width:100%;margin:8px 0 2px;}
+ /* Use a grid gap so global disclosure margin resets cannot remove spacing. */
+ html body.v3-app #basketStorageCard .pp-storage-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px;}
+ html body.v3-app #basketStorageCard .pp-storage-actions>:is(#basketStorageRefresh,.pp-storage-disclosure){margin:0!important;width:100%;min-width:0;box-sizing:border-box;}
+ html body.v3-app #basketStorageCard .pp-storage-actions .pp-settings-disclosure-body{padding-top:12px;}
+
+ #basketStorageCard .pp-storage-list{display:grid;gap:0;margin:8px 0;}
+ #basketStorageCard .pp-storage-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--v3-line,var(--settings-border,#ddd));font-size:13px;}
+ #basketStorageCard .pp-storage-list>div:last-child{border-bottom:0;}
+ #basketStorageCard .pp-storage-list strong{text-align:right;font-size:13px;overflow-wrap:anywhere;}
+ #basketStorageCard .pp-storage-list span{min-width:0;overflow-wrap:anywhere;}
+ #basketStorageCard #basketStorageClear{width:100%;}
+
+ #basketStorageCard .basket-storage-meter{background:var(--v3-line,var(--settings-border,#ddd));}
+ html body.v3-app #basketStorageAdminControls:not([hidden]){margin-top:8px;}
+ html body.v3-app #basketStorageClear{margin-top:0!important;}
+ #basketPanel #ppBasketErrors.has-errors{color:#dc4545;}
+ #basketPanel .pp-basket-save-state{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:650;color:var(--basket-muted,#666);min-height:22px;}
+ #basketPanel #ppBasketSaveIcon.is-saved{color:#229b56;}
+ #basketPanel #ppBasketSaveTime{margin-left:auto;font-size:12px;}
+ #basketPanel .pp-basket-note{font-size:12px!important;margin:8px 0 14px!important;}
+ html body.v3-app #basketPanel .basket-top-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+ #basketPanel #printBasketButton,#basketPanel #clearBasketButton{grid-column:1/-1;}
+ #basketPanel #printBasketButton{min-height:50px!important;}
+ #basketPanel #ppBasketUndoBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;margin:12px 0;background:var(--basket-surface,#f5f5f5);border:1px solid var(--basket-line,#ddd);border-radius:11px;font-size:13px;}
+ #basketPanel #ppBasketUndo{margin-left:auto!important;}
+ #basketPanel .basket-entry-top{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;}
+ #basketPanel .basket-entry-title{font-size:14px;text-align:left;overflow-wrap:anywhere;}
+ #basketPanel .pp-basket-item-errors{width:100%;color:#bd3030;font-size:12px;font-weight:700;}
+ body.theme-dark #basketPanel .pp-basket-item-errors{color:#ff8585;}
+ #basketPanel .basket-entry-buttons{display:grid!important;grid-template-columns:minmax(58px,.75fr) repeat(2,minmax(0,1fr))!important;align-items:end!important;gap:8px!important;margin:0 0 14px!important;width:100%;}
+ #basketPanel .basket-entry-buttons>.action{width:100%!important;min-width:0!important;min-height:44px!important;padding:8px 5px!important;font-size:13px!important;white-space:normal!important;}
+ #basketPanel .basket-entry-buttons>.action:nth-of-type(3),#basketPanel .basket-entry-buttons>.basket-request-button{grid-column:1/-1!important;}
+ #basketPanel .basket-copies-label{display:flex!important;flex-direction:column!important;gap:5px!important;width:auto!important;min-width:0!important;font-size:12px!important;color:var(--basket-text)!important;}
+ #basketPanel .basket-copies-label input{width:100%!important;height:44px!important;min-height:44px!important;padding:5px!important;text-align:center!important;background:var(--v3-field)!important;color:var(--basket-text)!important;border-color:var(--basket-line)!important;}
+ html body.v3-app #basketPanel #cloudBasketCodeBox{background:var(--basket-surface)!important;color:var(--basket-text)!important;border-color:var(--basket-line)!important;}
+ html body.v3-app #basketPanel #cloudBasketCodeBox :is(div,strong){color:var(--basket-text)!important;}
+ #basketPanel #ppBasketQrToggle{margin-top:10px!important;width:100%;}
+ #basketPanel #ppBasketQr{padding:12px;background:white;border-radius:10px;width:fit-content;margin:12px auto;}
+ #basketPanel #ppBasketQr svg{display:block;width:150px;height:150px;}
+ #basketPanel button:disabled{opacity:.5!important;}
+ #basketPanel .pp-basket-removing button.pp-action-morph-source:disabled{opacity:1!important;}
+ #basketPanel .pp-basket-removing{box-sizing:border-box;min-height:0!important;}
 }
 </style>
 </body>
