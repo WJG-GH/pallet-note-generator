@@ -5862,7 +5862,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.06</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.07</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5874,10 +5874,10 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <p id="bayMessage" role="status" aria-live="polite"></p>
 <details id="bayCalibration" class="bay-calibration">
  <summary>Print calibration <span>Temporary</span></summary>
- <p>Based on the original Excel print area (J7:Q21). Adjust the entire grid in 0.1 mm steps. The five original row heights retain their differences, with the same height adjustment added to every row. Borders follow the actual cell boundaries, not separate artwork offsets.</p>
+ <p>Restored the earlier, closer-fitting label geometry (69 × 35 mm, starting 8 mm from the left and 17.5 mm from the top). Adjust the grid in 0.1 mm steps. Changing dimensions or gaps keeps the top-left corner fixed. Borders follow the actual cell boundaries.</p>
  <h3>Label dimensions and spacing</h3><div id="bayCalDimensions" class="bay-cal-grid"></div>
  <h3>Sheet position</h3><div id="bayCalPosition" class="bay-cal-grid"></div>
- <div class="bay-cal-actions"><button type="button" id="bayCalReset">Reset to Excel layout</button></div>
+ <div class="bay-cal-actions"><button type="button" id="bayCalReset">Reset to baseline</button></div>
  <label class="bay-cal-toggle" for="bayCalGuides"><input id="bayCalGuides" type="checkbox" checked> Show temporary label borders on preview and print</label>
  <p class="bay-cal-note">Positive offsets move right or down. Width and height adjustments apply to each label; gaps are additional spacing. Print A4 landscape at 100% / actual size with no extra browser margins. Compare the red lines with the physical cut lines.</p>
  <p id="bayCalWarning" role="status" aria-live="polite"></p>
@@ -14258,14 +14258,14 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 }
 </style>
 
-<!-- v4.06: Excel-derived print area, contiguous tracks and optional guide borders. -->
-<style id="bay-calibration-v406">
-#bayPrintSheet .bay-print-grid{left:var(--bay-grid-left,20.617mm)!important;top:var(--bay-grid-top,20.688mm)!important;transform:none!important;width:var(--bay-grid-width,256.117mm)!important;height:var(--bay-grid-height,173.038mm)!important;grid-template-columns:var(--bay-grid-cols,repeat(4,64.029167mm))!important;grid-template-rows:var(--bay-grid-rows,34.13125mm 34.395833mm 36.247917mm 34.395833mm 33.866667mm)!important;column-gap:var(--bay-grid-gap-x,0mm)!important;row-gap:var(--bay-grid-gap-y,0mm)!important;}
+<!-- v4.07: restore physically tested baseline geometry; independently adjustable origin and pitch. -->
+<style id="bay-calibration-v407">
+#bayPrintSheet .bay-print-grid{left:var(--bay-grid-left,8mm)!important;top:var(--bay-grid-top,17.5mm)!important;transform:none!important;width:var(--bay-grid-width,276mm)!important;height:var(--bay-grid-height,175mm)!important;grid-template-columns:var(--bay-grid-cols,repeat(4,69mm))!important;grid-template-rows:var(--bay-grid-rows,repeat(5,35mm))!important;column-gap:var(--bay-grid-gap-x,0mm)!important;row-gap:var(--bay-grid-gap-y,0mm)!important;}
 #bayPrintSheet .bay-label{min-width:0;min-height:0;background:transparent!important;transform:none!important;}
 /* Retain QR size and original text styling, fit artwork within each actual cell. */
-#bayPrintSheet .bay-label .bay-title{left:1mm!important;top:1mm!important;width:calc(100% - 35mm)!important;}
-#bayPrintSheet .bay-label .bay-number{left:1mm!important;top:6mm!important;width:calc(100% - 35mm)!important;height:calc(100% - 7mm)!important;}
-#bayPrintSheet .bay-label .bay-qr{left:auto!important;right:1mm!important;top:50%!important;transform:translateY(-50%)!important;width:32mm!important;height:32mm!important;}
+#bayPrintSheet .bay-label .bay-title{left:1mm!important;top:1mm!important;width:calc(100% - 34mm)!important;}
+#bayPrintSheet .bay-label .bay-number{left:1mm!important;top:6mm!important;width:calc(100% - 34mm)!important;height:calc(100% - 7mm)!important;}
+#bayPrintSheet .bay-label .bay-qr{left:auto!important;right:1mm!important;top:calc((100% - 32mm) / 2 - .5mm)!important;transform:none!important;width:32mm!important;height:32mm!important;}
 /* Inset guide lines do not alter track sizes. Shared edges are drawn once when gaps are zero. */
 #bayPrintSheet.bay-show-guides .bay-label::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:.25mm solid #e00000;pointer-events:none;z-index:50;}
 #bayPrintSheet.bay-show-guides.bay-no-gap-x .bay-label:not(:nth-child(4n))::after{border-right:0;}
@@ -14295,14 +14295,14 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 @media print{#bayCalibration{display:none!important;}}
 
 </style>
-<script id="bay-calibration-script-v406">
+<script id="bay-calibration-script-v407">
 (function(){
  'use strict';
  const panel=document.getElementById('bayCalibration'),sheet=document.getElementById('bayPrintSheet');
  if(!panel||!sheet)return;
- // Workbook: Bay Barcodes!J7:Q21; each physical row is three Excel rows.
- const base={cols:[64.02916666666665, 64.02916666666665, 64.02916666666665, 64.02916666666665],rows:[34.131249999999994, 34.395833333333336, 36.24791666666667, 34.395833333333336, 33.86666666666666],margins:{"left": 6.35, "right": 6.0, "top": 10.413999999999998, "bottom": 6.0}};
- const key='pallet-note-bay-print-calibration-excel-v2'; // Deliberately discard previous individual offsets.
+ // Restore pre-Excel-rebuild geometry; physical print is the calibration reference.
+ const base={cols:[69,69,69,69],rows:[35,35,35,35,35],left:8,top:17.5};
+ const key='pallet-note-bay-print-calibration-fixed-origin-v3'; // Do not migrate offsets from the incompatible Excel rebuild.
  const fields=[['width','Width adjustment',-4,8],['height','Height adjustment',-1,3],['gapX','Column gap',0,3],['gapY','Row gap',0,3],['x','Horizontal offset',-10,10],['y','Vertical offset',-10,10]];
  const defaults={width:0,height:0,gapX:0,gapY:0,x:0,y:0,guides:true};
  const clean=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n))*10)/10;
@@ -14314,13 +14314,13 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  function apply(save){
   const cols=base.cols.map(n=>n+values.width), rows=base.rows.map(n=>n+values.height);
   const w=total(cols)+3*values.gapX,h=total(rows)+4*values.gapY;
-  const left=(297-w+base.margins.left-base.margins.right)/2+values.x;
-  const top=(210-h+base.margins.top-base.margins.bottom)/2+values.y;
+  const left=base.left+values.x;
+  const top=base.top+values.y;
   const props={'left':mm(left),'top':mm(top),'width':mm(w),'height':mm(h),'cols':cols.map(mm).join(' '),'rows':rows.map(mm).join(' '),'gap-x':mm(values.gapX),'gap-y':mm(values.gapY)};
   for(const [k,v] of Object.entries(props))sheet.style.setProperty('--bay-grid-'+k,v);
   sheet.classList.toggle('bay-show-guides',values.guides);sheet.classList.toggle('bay-no-gap-x',values.gapX===0);sheet.classList.toggle('bay-no-gap-y',values.gapY===0);guides.checked=values.guides;
-  warning.textContent=left<0||top<0||left+w>297||top+h>210?'The grid extends outside A4. Reduce its size, gaps or offsets before printing.':'';
-  report.value=fields.map(([k,label])=>label+': '+values[k].toFixed(1)).join(' | ')+' mm | Borders: '+(values.guides?'On':'Off');
+  warning.textContent=left<0||top<0||left+w>297||top+h>210?'The grid extends outside A4. Reduce its size, gaps or offsets before printing.':cols[0]<66||rows[0]<34?'Small cells may clip the artwork. Check the preview before printing.':'';
+  report.value='Label: '+cols[0].toFixed(1)+' × '+rows[0].toFixed(1)+' mm | Origin: '+left.toFixed(1)+', '+top.toFixed(1)+' mm | '+fields.map(([k,label])=>label+': '+values[k].toFixed(1)).join(' | ')+' mm | Borders: '+(values.guides?'On':'Off');
   if(save)try{localStorage.setItem(key,JSON.stringify(values));}catch(e){}
  }
  function refresh(){for(const [k] of fields)controls[k].value=values[k].toFixed(1);guides.checked=values.guides;}
