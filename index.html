@@ -5871,7 +5871,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div>
 <h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.15.2</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.15.3</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -6691,14 +6691,8 @@ function sizePendingSecondPreview(){
  const outer=document.getElementById('pendingSecondPreview');
  const holder=document.getElementById('pendingSecondPreviewSheet');
  if(!outer||!holder||outer.hidden||!holder.firstElementChild)return;
- const sheet=holder.firstElementChild;
- sheet.style.zoom='1';sheet.style.transform='none';
- const width=sheet.offsetWidth,height=sheet.offsetHeight;
- const scale=Math.min(1,Math.max(1,outer.clientWidth-32)/width);
- sheet.style.zoom=String(scale);
- outer.style.height=Math.ceil(height*scale+32)+'px';
+ fitVisibleDocketPreview(outer,holder.firstElementChild);
 }
-window.addEventListener('resize',sizePendingSecondPreview);
 function updatePendingPreview(){
  refreshProductBarcodeErrors();
  const number=(document.getElementById('pendingOrder').value||'').replace(/\D/g,'').slice(0,10);
@@ -6796,21 +6790,33 @@ function buildMixedInputs(){
   }
   syncMultiBarcodeInputs();
 }
+// Preview-only sizing. Never measure hidden pages: their zero dimensions can
+// otherwise overwrite a good scale/height and leave a clipped sheet on return.
+function fitVisibleDocketPreview(wrap,sheet){
+  if(!wrap||!sheet||window.matchMedia('print').matches||!wrap.isConnected||
+     !wrap.getClientRects().length||!sheet.getClientRects().length)return false;
+  const css=getComputedStyle(wrap);
+  const px=name=>parseFloat(css[name])||0;
+  const available=wrap.clientWidth-px('paddingLeft')-px('paddingRight');
+  if(!Number.isFinite(available)||available<40)return false;
+  const oldZoom=sheet.style.zoom,oldTransform=sheet.style.transform;
+  sheet.style.transform='none';sheet.style.zoom='1';
+  const native=sheet.getBoundingClientRect();
+  // Use layout dimensions at unity zoom, independent of browser zoom rounding.
+  const width=sheet.offsetWidth||native.width,height=sheet.offsetHeight||native.height;
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<100||height<100){
+    sheet.style.zoom=oldZoom;sheet.style.transform=oldTransform;return false;
+  }
+  const scale=Math.min(1,available/width);
+  sheet.style.zoom=String(scale);
+  const boxHeight=height*scale+px('paddingTop')+px('paddingBottom')+px('borderTopWidth')+px('borderBottomWidth');
+  wrap.style.height=Math.ceil(boxHeight)+'px';
+  return true;
+}
 function fitPreview(){
-  if (window.matchMedia('print').matches) return;
-  const wrap = document.getElementById('previewWrap');
-  const sheet = document.getElementById(type === 'single' ? 'singleSheet' : type === 'mixed' ? 'mixedSheet' : type === 'location' ? 'locationSheet' : type === 'sold' ? 'soldSheet' : type === 'pending' ? 'pendingSheet' : 'otherSheet');
-  if (!wrap || !sheet) return;
-  // Use CSS zoom rather than transform for the mobile preview. On iOS Edge,
-  // scaling a large sheet with transform can leave a stale, full-size visual layer.
-  sheet.style.transform = 'none';
-  sheet.style.zoom = '1';
-  const available = Math.max(1, wrap.clientWidth - 32);
-  const naturalWidth = sheet.offsetWidth;
-  const naturalHeight = sheet.offsetHeight;
-  const scale = Math.min(1, available / naturalWidth);
-  sheet.style.zoom = String(scale);
-  wrap.style.height = `${naturalHeight * scale + 32}px`;
+  const wrap=document.getElementById('previewWrap');
+  const sheet=document.getElementById(type==='single'?'singleSheet':type==='mixed'?'mixedSheet':type==='location'?'locationSheet':type==='sold'?'soldSheet':type==='pending'?'pendingSheet':'otherSheet');
+  fitVisibleDocketPreview(wrap,sheet);
   if(type==='pending')sizePendingSecondPreview();
 }
 function addBarcodeDividers(container) {
@@ -8156,16 +8162,37 @@ document.addEventListener('click', function(event) {
 // iOS print preview can fire visibilitychange/afterprint while the user is
 // adjusting paper size, scaling or orientation. Do not destroy the print pages
 // during those events: Safari/Edge may re-render the print preview from the DOM.
-// Coalesce rapid resize events into one preview measurement per animation frame.
-let previewResizeFrame = 0;
-window.addEventListener('resize', () => {
-  if (previewResizeFrame) return;
-  previewResizeFrame = requestAnimationFrame(() => {
-    previewResizeFrame = 0;
-    fitPreview();
-    sizeBasketPreviews();
+// Coalesce viewport and page-visibility changes into a single preview pass.
+let previewResizeFrame=0;
+function schedulePreviewLayout(){
+  if(previewResizeFrame)return;
+  previewResizeFrame=requestAnimationFrame(()=>{
+    previewResizeFrame=0;
+    if(document.hidden||window.matchMedia('print').matches)return;
+    const wrap=document.getElementById('previewWrap');
+    if(!wrap?.getClientRects().length||wrap.clientWidth<40)return;
+    fitPreview();sizeBasketPreviews();
   });
-}, {passive:true});
+}
+window.addEventListener('resize',schedulePreviewLayout,{passive:true});
+window.addEventListener('pageshow',schedulePreviewLayout);
+window.addEventListener('load',schedulePreviewLayout,{once:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePreviewLayout();});
+// Width-only observation avoids a resize loop when the fitted height changes.
+// A hidden-to-visible transition also changes width, so navigation recovers.
+if(typeof ResizeObserver!=='undefined'){
+  let previousWidth=-1;
+  const previewObserver=new ResizeObserver(entries=>{
+    const width=entries[0]?.contentRect.width||0;
+    if(Math.abs(width-previousWidth)<.5)return;
+    previousWidth=width;if(width>=40)schedulePreviewLayout();
+  });
+  previewObserver.observe(document.getElementById('previewWrap'));
+}
+// Some mobile engines delay layout after restoring a cached page.
+window.addEventListener('pageshow',()=>requestAnimationFrame(schedulePreviewLayout));
+if(document.fonts?.ready)document.fonts.ready.then(schedulePreviewLayout).catch(()=>{});
+schedulePreviewLayout();
 window.addEventListener('beforeprint', () => {
   // Preserve preview-fitted font sizes; iOS print layout measurements are unreliable.
 });
@@ -14073,7 +14100,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.15.2';
+ const version='4.15.3';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
