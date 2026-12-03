@@ -5862,7 +5862,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.07</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.08</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5874,7 +5874,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <p id="bayMessage" role="status" aria-live="polite"></p>
 <details id="bayCalibration" class="bay-calibration">
  <summary>Print calibration <span>Temporary</span></summary>
- <p>Restored the earlier, closer-fitting label geometry (69 × 35 mm, starting 8 mm from the left and 17.5 mm from the top). Adjust the grid in 0.1 mm steps. Changing dimensions or gaps keeps the top-left corner fixed. Borders follow the actual cell boundaries.</p>
+ <p>Baseline estimated from the photographed SEL cut lines (68.7 × 34.0 mm, starting 11.5 mm from the left and 18.3 mm from the top). Adjust the grid in 0.1 mm steps. Changing dimensions or gaps keeps the top-left corner fixed. Borders follow the actual cell boundaries.</p>
  <h3>Label dimensions and spacing</h3><div id="bayCalDimensions" class="bay-cal-grid"></div>
  <h3>Sheet position</h3><div id="bayCalPosition" class="bay-cal-grid"></div>
  <div class="bay-cal-actions"><button type="button" id="bayCalReset">Reset to baseline</button></div>
@@ -14258,9 +14258,9 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 }
 </style>
 
-<!-- v4.07: restore physically tested baseline geometry; independently adjustable origin and pitch. -->
-<style id="bay-calibration-v407">
-#bayPrintSheet .bay-print-grid{left:var(--bay-grid-left,8mm)!important;top:var(--bay-grid-top,17.5mm)!important;transform:none!important;width:var(--bay-grid-width,276mm)!important;height:var(--bay-grid-height,175mm)!important;grid-template-columns:var(--bay-grid-cols,repeat(4,69mm))!important;grid-template-rows:var(--bay-grid-rows,repeat(5,35mm))!important;column-gap:var(--bay-grid-gap-x,0mm)!important;row-gap:var(--bay-grid-gap-y,0mm)!important;}
+<!-- v4.08: photo-based SEL cut-line calibration; independently adjustable origin and pitch. -->
+<style id="bay-calibration-v408">
+#bayPrintSheet .bay-print-grid{left:var(--bay-grid-left,11.5mm)!important;top:var(--bay-grid-top,18.3mm)!important;transform:none!important;width:var(--bay-grid-width,274.8mm)!important;height:var(--bay-grid-height,170mm)!important;grid-template-columns:var(--bay-grid-cols,repeat(4,68.7mm))!important;grid-template-rows:var(--bay-grid-rows,repeat(5,34mm))!important;column-gap:var(--bay-grid-gap-x,0mm)!important;row-gap:var(--bay-grid-gap-y,0mm)!important;}
 #bayPrintSheet .bay-label{min-width:0;min-height:0;background:transparent!important;transform:none!important;}
 /* Retain QR size and original text styling, fit artwork within each actual cell. */
 #bayPrintSheet .bay-label .bay-title{left:1mm!important;top:1mm!important;width:calc(100% - 34mm)!important;}
@@ -14295,14 +14295,14 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 @media print{#bayCalibration{display:none!important;}}
 
 </style>
-<script id="bay-calibration-script-v407">
+<script id="bay-calibration-script-v408">
 (function(){
  'use strict';
  const panel=document.getElementById('bayCalibration'),sheet=document.getElementById('bayPrintSheet');
  if(!panel||!sheet)return;
- // Restore pre-Excel-rebuild geometry; physical print is the calibration reference.
- const base={cols:[69,69,69,69],rows:[35,35,35,35,35],left:8,top:17.5};
- const key='pallet-note-bay-print-calibration-fixed-origin-v3'; // Do not migrate offsets from the incompatible Excel rebuild.
+ // Baseline estimated from the visible physical cut lines in the test photos.
+ const base={cols:[68.7,68.7,68.7,68.7],rows:[34,34,34,34,34],left:11.5,top:18.3};
+ const key='pallet-note-bay-print-calibration-fixed-origin-v4'; // Do not migrate offsets from the incompatible Excel rebuild.
  const fields=[['width','Width adjustment',-4,8],['height','Height adjustment',-1,3],['gapX','Column gap',0,3],['gapY','Row gap',0,3],['x','Horizontal offset',-10,10],['y','Vertical offset',-10,10]];
  const defaults={width:0,height:0,gapX:0,gapY:0,x:0,y:0,guides:true};
  const clean=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n))*10)/10;
