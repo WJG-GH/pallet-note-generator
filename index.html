@@ -5862,7 +5862,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>3.99</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.03</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -10315,6 +10315,17 @@ body.stock-count-page #stockCountPage{display:block!important}
     if(el.tagName==='STYLE'){const copy=el.cloneNode(true);copy.textContent=copy.textContent.replace(/:root\s*\{/g,'.module-document{').replace(/html,body\s*\{/g,'.module-document,.module-body{').replace(/(^|[}\s])body\s*\{/g,'$1.module-body{');head.append(copy);}
    }
    for(const el of Array.from(parsed.body.childNodes))body.append(el.cloneNode(true));
+   // Keep equipment segmented navigation consistent with the main heading.
+   // Set the actual controls in this shadow module, not the outer page.
+   if(id==='stockCountFrame'){
+    for(const group of body.querySelectorAll('.equipment-switch,.tabs.noprint')){
+     if(!group.querySelector('#logisticMode,#hortMode,#quickTab,#gridTab'))continue;
+     group.style.setProperty('border-radius','16px','important');
+     for(const button of group.querySelectorAll('#logisticMode,#hortMode,#quickTab,#gridTab')){
+      button.style.setProperty('border-radius','12px','important');
+     }
+    }
+   }
    htmlEl.append(head,body);shadow.append(htmlEl);
    const shared=document.createElement('style');
    shared.textContent=`:host{display:block;width:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:inherit} .module-document{--accent:var(--user-accent,#3478f6);--sc-accent:var(--user-accent,#3478f6);font-family:inherit} .module-body{font-family:inherit!important;background:transparent!important} .module-body main,.module-body main.wrap{max-width:none!important;width:100%!important;box-sizing:border-box!important;padding:8px 0 20px!important} .module-body header{display:none!important} .module-body button,.module-body input,.module-body select,.module-body textarea{font-family:inherit!important} @media print{.module-body{overflow:visible!important}}`;
@@ -10525,7 +10536,7 @@ body.stock-count-page #stockCountPage{display:block!important}
    `;
     shadow.append(sharedNavigation);
     // v3.12: one concentric segmented-control geometry in the actual module.
-    // Outer radius 25px; 1px border + 4px inset = 20px inner radius.
+    // Outer radius 16px; 12px inner radius, matching the main heading.
     // Keep both segments equally sized; do not restyle the docket/print tree.
     if(id==='stockCountFrame'){
       const segmentedGeometry=document.createElement('style');
@@ -10538,11 +10549,11 @@ body.stock-count-page #stockCountPage{display:block!important}
           grid-template-columns:repeat(2,minmax(0,1fr))!important;
           align-items:stretch!important;
           width:100%!important;max-width:100%!important;min-width:0!important;
-          height:50px!important;min-height:50px!important;
-          padding:4px!important;gap:0!important;
+          height:var(--pp-nav-height,50px)!important;min-height:var(--pp-nav-height,50px)!important;max-height:var(--pp-nav-height,50px)!important;
+          padding:var(--pp-nav-padding,3px)!important;gap:var(--pp-nav-padding,3px)!important;
           margin:0 0 18px!important;
           border:1px solid var(--module-line,#48484a)!important;
-          border-radius:25px!important;
+          border-radius:var(--pp-nav-radius,16px)!important;
           overflow:hidden!important;
           background:var(--module-card,#1c1c1e)!important;
           box-sizing:border-box!important;
@@ -10555,9 +10566,9 @@ body.stock-count-page #stockCountPage{display:block!important}
           display:flex!important;
           align-items:center!important;justify-content:center!important;
           width:100%!important;max-width:100%!important;min-width:0!important;
-          height:40px!important;min-height:40px!important;max-height:40px!important;
+          height:var(--pp-nav-inner-height,42px)!important;min-height:var(--pp-nav-inner-height,42px)!important;max-height:var(--pp-nav-inner-height,42px)!important;
           padding:0 4px!important;margin:0!important;
-          border:0!important;border-radius:20px!important;
+          border:0!important;border-radius:var(--pp-nav-inner-radius,12px)!important;
           background:transparent!important;
           color:var(--module-ink,#f5f5f7)!important;
           font:800 clamp(10px,2.7vw,14px)/1.15 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif!important;
@@ -10573,7 +10584,7 @@ body.stock-count-page #stockCountPage{display:block!important}
           background:var(--module-accent,#3478f6)!important;
           color:#fff!important;
           border-color:transparent!important;
-          border-radius:20px!important;
+          border-radius:var(--pp-nav-inner-radius,12px)!important;
         }
       }
       @media (prefers-reduced-motion:no-preference){
@@ -10589,13 +10600,15 @@ body.stock-count-page #stockCountPage{display:block!important}
       // control to prevent that older CSS from distorting its blue segment.
       for(const track of body.querySelectorAll('.equipment-switch,.tabs.noprint')){
         for(const [name,value] of Object.entries({
-          'height':'50px','min-height':'50px','padding':'4px','gap':'0px',
-          'border-radius':'25px','overflow':'hidden','box-sizing':'border-box'
+          'height':'var(--pp-nav-height,50px)','min-height':'var(--pp-nav-height,50px)','max-height':'var(--pp-nav-height,50px)',
+          'padding':'var(--pp-nav-padding,3px)','gap':'var(--pp-nav-padding,3px)',
+          'border-width':'var(--pp-nav-border,1px)','background':'var(--v3-surface2,var(--module-card))',
+          'border-radius':'var(--pp-nav-radius,16px)','overflow':'hidden','box-sizing':'border-box'
         }))track.style.setProperty(name,value,'important');
         for(const btn of track.querySelectorAll(':scope > button')){
           for(const [name,value] of Object.entries({
-            'height':'40px','min-height':'40px','max-height':'40px',
-            'padding':'0 4px','border-radius':'20px','box-sizing':'border-box',
+            'height':'var(--pp-nav-inner-height,42px)','min-height':'var(--pp-nav-inner-height,42px)','max-height':'var(--pp-nav-inner-height,42px)',
+            'padding':'0 4px','border-radius':'var(--pp-nav-inner-radius,12px)','box-sizing':'border-box',
             'margin':'0'
           }))btn.style.setProperty(name,value,'important');
         }
@@ -12593,6 +12606,8 @@ html body.v3-app {
  --v3-bg:#000; --v3-surface:#1c1c1e;--v3-surface2:#252527;
  --v3-field:#101012;--v3-line:#48484b;--v3-text:#f5f5f7;--v3-muted:#bdc4ce;
  --v3-radius:16px;--v3-space:14px;
+ --pp-nav-height:50px;--pp-nav-padding:3px;--pp-nav-border:1px;--pp-nav-radius:16px;--pp-nav-inner-radius:12px;
+ --pp-nav-inner-height:calc(var(--pp-nav-height) - 2 * var(--pp-nav-padding) - 2 * var(--pp-nav-border));
  --v3-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
  background:var(--v3-bg)!important;color:var(--v3-text)!important;
  font:400 16px/1.45 var(--v3-font)!important;
@@ -12623,17 +12638,17 @@ html body.v3-app #v3Topbar {
 html body.v3-app #v3PagePill,
 html body.v3-app #v3MenuButton{
  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
- height:50px!important;min-height:50px!important;margin:0!important;
+ height:var(--pp-nav-height)!important;min-height:var(--pp-nav-height)!important;margin:0!important;
  color:var(--v3-text)!important;background:var(--v3-surface2)!important;
- border:1px solid var(--v3-line)!important;border-radius:16px!important;box-shadow:none!important;
+ border:var(--pp-nav-border) solid var(--v3-line)!important;border-radius:var(--pp-nav-radius)!important;box-shadow:none!important;
  font-family:var(--v3-font)!important;
 }
-html body.v3-app #v3PagePill {padding:3px!important;min-width:0!important;}
+html body.v3-app #v3PagePill {padding:var(--pp-nav-padding)!important;min-width:0!important;}
 html body.v3-app #v3PagePill > span{
  display:flex!important;align-items:center!important;justify-content:center!important;
  width:100%!important;height:100%!important;padding:4px 6px!important;
  background:var(--v3-accent)!important;color:var(--v3-accent-text)!important;
- border-radius:12px!important;text-align:center!important;
+ border-radius:var(--pp-nav-inner-radius)!important;text-align:center!important;
  font:800 clamp(14px,3.5vw,18px)/1.2 var(--v3-font)!important;letter-spacing:.025em!important;
  text-transform:uppercase!important;white-space:nowrap!important;
 }
@@ -12816,7 +12831,7 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
 @media(min-width:768px){
  html body.v3-app #v3Topbar{grid-template-columns:minmax(0,1fr) 56px!important;padding:0 20px!important;margin:20px auto 18px!important}
  html body.v3-app #v3MenuWrap,html body.v3-app #v3MenuButton{width:56px!important;height:56px!important}
- html body.v3-app #v3PagePill{height:56px!important}
+ html body.v3-app{--pp-nav-height:56px;}
  html body.v3-app #v3SiteHeader{font-size:23px!important;padding-left:max(20px,calc((100vw - 1200px)/2 + 20px))!important}
  html body.v3-app > main,html body.v3-app > #settingsPage,html body.v3-app > #handoverPage,html body.v3-app > #stockCountPage,html body.v3-app > #bayLabelsPage{padding-left:20px!important;padding-right:20px!important}
  html body.v3-app > main > section.panel,html body.v3-app #basketPanel,html body.v3-app #settingsPage .settings-card{padding:20px!important;margin-bottom:18px!important}
@@ -12918,6 +12933,11 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
  .equipment-switch,.mode-switch,.quick-grid-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important;padding:3px!important;background:var(--v3-surface2,#252527)!important;border:1px solid var(--v3-line,#48484b)!important;border-radius:16px!important;margin:0 0 14px!important}
  .equipment-switch button,.mode-switch button,.quick-grid-tabs button{border:0!important;min-width:0!important;min-height:44px!important;padding:8px 5px!important;background:transparent!important;color:var(--v3-muted,#bdc4ce)!important;border-radius:12px!important;letter-spacing:0!important;font-size:clamp(11px,2.6vw,14px)!important;white-space:nowrap!important}
  .equipment-switch button.active,.mode-switch button.active,.quick-grid-tabs button.active{background:var(--v3-accent,#3478f6)!important;color:#fff!important}
+ /* Match the shared heading's outer and inner corner radii on both equipment navigation rows. */
+ .module-document .module-body .equipment-switch:has(> #logisticMode),
+ .module-document .module-body .tabs.noprint:has(> #quickTab){border-radius:16px!important;}
+ .module-document .module-body .equipment-switch > :is(#logisticMode,#hortMode),
+ .module-document .module-body .tabs.noprint > :is(#quickTab,#gridTab){border-radius:12px!important;}
  @media(max-width:600px){.layout{display:flex!important;flex-direction:column!important;gap:14px!important}.layout>*{width:100%!important;min-width:0!important}}
  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
  @layer ppReducedMotion {
@@ -14212,6 +14232,18 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  html body.v3-app #ppImportLocalLabels[hidden]{display:none!important;}
 }
 @media print{#recentLabelsCard{display:none!important;}}
+</style>
+<style id="pp-navigation-corners-v400">
+@media screen {
+ html body.v3-app > main > .tabs:has(> #singleTab){
+  box-sizing:border-box!important;height:var(--pp-nav-height)!important;min-height:var(--pp-nav-height)!important;max-height:var(--pp-nav-height)!important;
+  padding:var(--pp-nav-padding)!important;gap:var(--pp-nav-padding)!important;border-width:var(--pp-nav-border)!important;border-radius:var(--pp-nav-radius)!important;
+ }
+ html body.v3-app > main > .tabs:has(> #singleTab) > button:not([hidden]){
+  box-sizing:border-box!important;height:var(--pp-nav-inner-height)!important;min-height:var(--pp-nav-inner-height)!important;max-height:var(--pp-nav-inner-height)!important;
+  border-radius:var(--pp-nav-inner-radius)!important;padding-block:0!important;align-self:center!important;
+ }
+}
 </style>
 </body>
 </html>
