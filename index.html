@@ -5757,8 +5757,8 @@ html body.v3-app #recentLabelsCard .pp-recent-label-actions>button:only-child{gr
 </style>
 <style id="pp-compact-history-v398">
 @media screen{
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-title{display:flex;align-items:center;gap:8px;min-width:0;}
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:2px 7px;box-sizing:border-box;border-radius:999px;background:var(--v3-surface);color:var(--v3-muted);border:1px solid var(--v3-line);font:700 12px/1.35 var(--v3-font,system-ui);}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#bayQueueCard) .pp-history-title{display:flex;align-items:center;gap:8px;min-width:0;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#bayQueueCard) .pp-history-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:2px 7px;box-sizing:border-box;border-radius:999px;background:var(--v3-surface);color:var(--v3-muted);border:1px solid var(--v3-line);font:700 12px/1.35 var(--v3-font,system-ui);}
 html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-search{display:flex;align-items:center;gap:8px;border:1px solid var(--v3-line);border-radius:10px;background:var(--v3-input,var(--v3-surface2));padding:0 12px;margin:0 0 8px;color:var(--v3-muted);min-width:0;}
 html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-search:focus-within{border-color:var(--v3-accent);}
 html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-history-search svg{flex:none;}
@@ -5862,16 +5862,19 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div hidden="" id="basketStorageAdminControls"><button class="action" id="basketStorageClear" style="width:100%;margin-top:12px;background:#b42332;color:white" type="button">Clear all saved baskets</button><p aria-live="polite" id="basketStorageClearStatus" role="status"></p></div>
 </div>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.11</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.12</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
 <div class="bay-ui"><h2>Bay Location Labels</h2>
 <div class="bay-fields"><label>Aisle number<input id="bayAisle" inputmode="numeric" maxlength="3" value="20"></label><label>First bay<input id="bayFirst" inputmode="numeric" maxlength="3" value="2"></label><label>Last bay<input id="bayLast" inputmode="numeric" maxlength="3" value="10"></label><label>Area<select id="bayArea"><option>Selling</option><option>Internal W/House</option><option>External W/House</option><option>Tradepoint</option><option>Stockroom</option><option>Hub</option></select></label></div>
 <div class="bay-actions"><button type="button" id="baySingle">Add single bay</button><button type="button" id="bayGenerate">Add bay range</button><button type="button" id="bayPrint">Print labels</button></div>
-<div class="bay-queue-head"><strong>Labels on this sheet <span id="bayCount">0 / 20</span></strong><button type="button" id="bayClear">Clear all</button></div>
-<div id="bayQueue" class="bay-queue" aria-label="Labels added to this sheet"></div>
+<details id="bayQueueCard" class="pp-settings-disclosure">
+<summary><span class="pp-history-title">Labels <span id="bayCount" class="pp-history-count">0 labels</span><span id="bayPageCount" class="pp-history-count">0 pages</span></span></summary>
+<div class="pp-settings-disclosure-body"><div class="bay-queue-head"><p class="hint">20 labels per A4 sheet.</p><button type="button" id="bayClear">Clear all</button></div>
+<div id="bayQueue" class="bay-queue" aria-label="Labels queued for printing"></div><p id="bayQueueEmpty" class="hint">No labels added yet.</p></div></details>
 <p id="bayMessage" role="status" aria-live="polite"></p>
+<div id="bayPreviewNav" hidden><button type="button" id="bayPrevPage" aria-label="Previous sheet">&#8249;</button><span id="bayPreviewCount" aria-live="polite">Page 1 of 1</span><button type="button" id="bayNextPage" aria-label="Next sheet">&#8250;</button></div>
 <div class="bay-preview-wrap"><div id="bayPrintSheet" aria-label="A4 label preview"></div></div></div></section>
 <main>
 <div class="tabs" role="tablist">
@@ -12105,7 +12108,7 @@ const labels=[];
 try {
  const saved=JSON.parse(localStorage.getItem(bayStorageKey)||'[]');
  if(Array.isArray(saved)) {
-  for(const entry of saved.slice(0,20)) {
+  for(const entry of saved) {
    if(entry && typeof entry.area==='string' && typeof entry.value==='string' && /^\d{3}-\d{2,3}$/.test(entry.value) && /^[A-Za-z0-9 ._\-/]{1,40}$/.test(entry.area)) labels.push({area:entry.area,value:entry.value});
   }
  }
@@ -12116,38 +12119,62 @@ function readEntries(single){
  const aisle=document.getElementById('bayAisle').value.trim(),first=document.getElementById('bayFirst').value.trim(),last=document.getElementById('bayLast').value.trim(),area=document.getElementById('bayArea').value;
  if(!/^\d{1,3}$/.test(aisle)||!/^\d{1,3}$/.test(first)||(!single&&!/^\d{1,3}$/.test(last))){msg.textContent='Enter aisle and bay numbers using 1–3 digits.';return null}
  const a=Number(aisle),f=Number(first),l=single?f:Number(last);
- if(l<f||l-f+1>20){msg.textContent='Choose a valid range of 1 to 20 consecutive bays.';return null}
- if(labels.length+l-f+1>20){msg.textContent='Only 20 labels fit on one sheet. Remove some labels before adding more.';return null}
+ if(l<f){msg.textContent='Last bay must be greater than or equal to first bay.';return null}
  return Array.from({length:l-f+1},(_,i)=>({area,value:String(a).padStart(3,'0')+'-'+String(f+i).padStart(2,'0')}));
 }
+const perPage=20;
+let currentPage=0;
+const pageCount=()=>Math.ceil(labels.length/perPage);
+const countText=(n,word)=>n+' '+word+(n===1?'':'s');
+function showPreview(){
+ const count=pageCount();currentPage=Math.max(0,Math.min(currentPage,Math.max(0,count-1)));
+ Array.from(sheet.children).forEach((el,i)=>el.classList.toggle('is-current',i===currentPage));
+ document.getElementById('bayPreviewNav').hidden=count<2;
+ document.getElementById('bayPreviewCount').textContent='Page '+(currentPage+1)+' of '+Math.max(1,count);
+ document.getElementById('bayPrevPage').disabled=currentPage===0;
+ document.getElementById('bayNextPage').disabled=currentPage>=count-1;
+ fitBayPreview();
+}
 function render(){
- const grid=document.createElement('div');grid.className='bay-print-grid';
- for(let i=0;i<20;i++){
-  const cell=document.createElement('div');cell.className='bay-label';
-  if(i<labels.length){
-   const {area,value}=labels[i];
-   const title=document.createElement('div');title.className='bay-title';title.textContent=area;
-   const number=document.createElement('div');number.className='bay-number';const parts=value.split('-'); for(const part of parts){const digit=document.createElement('span');digit.textContent=String(Number(part));number.appendChild(digit);}
-   cell.appendChild(title);cell.appendChild(number);cell.insertAdjacentHTML('beforeend',qrSVG(value));
+ const pages=document.createDocumentFragment();
+ for(let p=0;p<Math.max(1,pageCount());p++){
+  const paper=document.createElement('div');paper.className='bay-sheet';paper.setAttribute('aria-label','Sheet '+(p+1));
+  const grid=document.createElement('div');grid.className='bay-print-grid';
+  for(let i=0;i<perPage;i++){
+   const cell=document.createElement('div');cell.className='bay-label';
+   const entry=labels[p*perPage+i];
+   if(entry){
+    const {area,value}=entry;
+    const title=document.createElement('div');title.className='bay-title';title.textContent=area;
+    const number=document.createElement('div');number.className='bay-number';const parts=value.split('-');for(const part of parts){const digit=document.createElement('span');digit.textContent=String(Number(part));number.appendChild(digit);}
+    cell.appendChild(title);cell.appendChild(number);cell.insertAdjacentHTML('beforeend',qrSVG(value));
+   }
+   grid.appendChild(cell);
   }
-  grid.appendChild(cell);
+  paper.appendChild(grid);pages.appendChild(paper);
  }
- sheet.replaceChildren(grid);
- document.getElementById('bayCount').textContent=labels.length+' / 20';
- const queue=document.getElementById('bayQueue');queue.replaceChildren();
+ sheet.replaceChildren(pages);
+ document.getElementById('bayCount').textContent=countText(labels.length,'label');
+ document.getElementById('bayPageCount').textContent=countText(pageCount(),'page');
+ document.getElementById('bayQueueEmpty').hidden=labels.length>0;
+ document.getElementById('bayClear').disabled=labels.length===0;
+ const queue=document.getElementById('bayQueue'),scroll=queue.scrollTop;queue.replaceChildren();
  labels.forEach((entry,index)=>{
+  if(index%perPage===0){const heading=document.createElement('div');heading.className='bay-queue-page';heading.textContent='Page '+(Math.floor(index/perPage)+1)+' · '+countText(Math.min(perPage,labels.length-index),'label');queue.appendChild(heading);}
   const item=document.createElement('div');item.className='bay-queue-item';
   const name=document.createElement('span');name.textContent=(index+1)+'. '+entry.area+' '+entry.value;
   const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+entry.area+' '+entry.value);
   remove.addEventListener('click',()=>{labels.splice(index,1);saveBayLabels();render();msg.textContent='Label removed.'});
   item.append(name,remove);queue.appendChild(item);
  });
- fitBayPreview();
+ queue.scrollTop=scroll;showPreview();
 }
 function add(single){
  const entries=readEntries(single);if(!entries)return;
- labels.push(...entries);saveBayLabels();render();msg.textContent=entries.length+' label'+(entries.length===1?'':'s')+' added. '+labels.length+' of 20 spaces used.';
+ labels.push(...entries);saveBayLabels();render();msg.textContent=countText(entries.length,'label')+' added. '+countText(labels.length,'label')+' across '+countText(pageCount(),'page')+'.';
 }
+document.getElementById('bayPrevPage').addEventListener('click',()=>{currentPage--;showPreview()});
+document.getElementById('bayNextPage').addEventListener('click',()=>{currentPage++;showPreview()});
 window.openBayLabelsPage=function(){
  for(const id of ['stockCountPage','handoverPage','settingsPage','taskDatabasePage']){const e=document.getElementById(id);if(e)e.hidden=true}
  const main=document.querySelector('body > main');if(main){main.hidden=true;main.style.removeProperty('display')}
@@ -12159,7 +12186,7 @@ window.openBayLabelsPage=function(){
 };
 document.getElementById('bayGenerate').addEventListener('click',()=>add(false));
 document.getElementById('baySingle').addEventListener('click',()=>add(true));
-document.getElementById('bayClear').addEventListener('click',()=>{labels.length=0;saveBayLabels();render();msg.textContent='Sheet cleared.';window.ppActionMotion?.('bayClear','clear')});
+document.getElementById('bayClear').addEventListener('click',()=>{labels.length=0;saveBayLabels();render();msg.textContent='All labels cleared.';window.ppActionMotion?.('bayClear','clear')});
 document.getElementById('bayPrint').addEventListener('click',()=>{if(!labels.length){msg.textContent='Add at least one label before printing.';return}document.body.classList.add('bay-print-mode');window.print()});
 window.addEventListener('afterprint',()=>{document.body.classList.remove('bay-print-mode');fitBayPreview()});
 // Restore the main document before any other navigation handler runs.
@@ -13984,12 +14011,12 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  html body.v3-app #settingsPage:has(#basketStorageCard:not([hidden])) > .pp-admin-group-title,
  html body.v3-app #settingsPage:has(#ppIssueAdmin:not([hidden])) > .pp-admin-group-title{display:block!important}
  html body.v3-app #settingsNavigationCard .settings-navigation-customisation{margin:0!important;display:grid;gap:10px}
- html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm) .pp-settings-disclosure{
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm,#bayLabelsPage) .pp-settings-disclosure{
    box-sizing:border-box!important;min-width:0!important;width:100%!important;border:1px solid var(--v3-line)!important;
    border-radius:13px!important;background:var(--v3-surface2)!important;color:var(--v3-text)!important;
    padding:0!important;margin:0!important;overflow:hidden;
  }
- html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm) .pp-settings-disclosure > summary{
+ html body.v3-app :is(#settingsNavigationCard,#basketPanel,#otherForm,#bayLabelsPage) .pp-settings-disclosure > summary{
    box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;
    padding:12px 14px;list-style:none;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
    font:750 13px/1.35 var(--v3-font);letter-spacing:.025em;text-transform:uppercase;color:var(--v3-text);
@@ -14253,6 +14280,31 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 #bayPrintSheet .bay-label .bay-title{left:1mm!important;top:1mm!important;width:calc(100% - 35.3mm)!important;}
 #bayPrintSheet .bay-label .bay-number{left:1mm!important;top:6mm!important;width:calc(100% - 35.3mm)!important;height:calc(100% - 7mm)!important;}
 #bayPrintSheet .bay-label .bay-qr{left:auto!important;right:.3mm!important;top:50%!important;transform:translateY(-50%)!important;width:33.4mm!important;height:33.4mm!important;}
+</style>
+
+<style id="bay-multipage-v412">
+#bayPrintSheet > .bay-sheet{position:relative;box-sizing:border-box;width:297mm;height:210mm;overflow:hidden;background:#fff;color:#000;}
+@media screen{
+ #bayPrintSheet > .bay-sheet:not(.is-current){display:none!important;}
+ html body.v3-app #bayLabelsPage #bayQueueCard{margin:20px 0 0!important;}
+ #bayQueueCard .pp-history-title{flex-wrap:wrap;gap:6px!important;}
+ #bayQueueCard .pp-history-count{white-space:nowrap;text-transform:none;letter-spacing:normal;}
+ #bayQueueCard .bay-queue-head{margin:0 0 10px;}
+ #bayQueueCard .bay-queue-head p{margin:0;}
+ #bayQueueCard .bay-queue{grid-template-columns:minmax(0,1fr);max-height:min(360px,52vh);overscroll-behavior-y:contain;}
+ #bayQueueCard .bay-queue .bay-queue-page{background:transparent!important;color:var(--v3-muted)!important;border:0!important;font-size:12px;font-weight:700;text-transform:uppercase;padding:8px 0 2px;}
+ #bayQueueCard [hidden],#bayPreviewNav[hidden]{display:none!important;}
+ #bayPreviewNav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 8px;font-size:13px;font-weight:700;}
+ html body.v3-app #bayLabelsPage #bayPreviewNav button{background:var(--v3-surface2)!important;color:var(--v3-text)!important;border:1px solid var(--v3-line)!important;border-radius:10px!important;width:44px;min-height:40px!important;padding:0!important;font-size:24px!important;}
+ #bayPreviewNav button:disabled{opacity:.35;}
+}
+@media print{
+ html:has(body.bay-print-mode),body.bay-print-mode{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+ body.bay-print-mode #bayLabelsPage,body.bay-print-mode #bayLabelsPage .bay-ui,body.bay-print-mode #bayLabelsPage .bay-preview-wrap{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;position:static!important;transform:none!important;border:0!important;border-radius:0!important;}
+ body.bay-print-mode #bayPrintSheet{position:static!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;transform:none!important;}
+ body.bay-print-mode #bayPrintSheet > .bay-sheet{display:block!important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;}
+ body.bay-print-mode #bayPrintSheet > .bay-sheet:last-child{break-after:auto;page-break-after:auto;}
+}
 </style>
 </body>
 </html>
