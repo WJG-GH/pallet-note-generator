@@ -5852,7 +5852,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div class="pp-stat-grid" aria-label="Database usage"><div class="combined-storage-total"><strong id="combinedStorageBytes">—</strong><span>Total database storage / 500 MB reference</span><div aria-label="Database usage relative to 500 MB reference" aria-valuemax="100" aria-valuemin="0" class="basket-storage-meter" id="basketStorageMeter" role="progressbar"><div id="basketStorageMeterFill"></div></div><small id="ppStoragePercent">Not measured</small></div></div>
 <p class="hint" id="ppStorageExplanation">Includes tables, indexes and internal PostgreSQL data. The reference is not a verified account quota. Table allocations may not shrink immediately after deleting records.</p>
 <div class="pp-stat-grid" id="ppStorageTables" aria-label="Stored data by category"></div>
-<p class="hint" id="ppStorageTableNote">Table sizes include indexes and allocated space. Shared handover storage includes presence tracking; session counts are estimates. Expired records may be included until cleanup.</p>
+<p class="hint" id="ppStorageTableNote">Counters show estimated record sizes, excluding indexes and unused table space. Product requests include pending requests only. Shared handover sizes include presence tracking; expired records may remain until cleanup. The total above includes reviewed requests and all database overhead.</p>
 <p aria-live="polite" id="basketStorageStatus" role="status">Open Settings or refresh to load storage.</p>
 <div class="pp-storage-actions">
 <button class="action" id="basketStorageRefresh" type="button">Refresh storage</button>
@@ -5871,7 +5871,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div>
 <h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.15.3</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.15.6</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -8984,15 +8984,16 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
    const sessionKey='handover_collab_private.sessions',presenceKey='handover_collab_private.presence';
    const sessions=byKey.get(sessionKey),presence=byKey.get(presenceKey);
    if(presence){
-     const complete=validNumber(sessions?.bytes)&&validNumber(presence.bytes);
-     byKey.set(sessionKey,{...sessions,bytes:complete?sessions.bytes+presence.bytes:null,storageIncomplete:!complete});
+     const complete=validNumber(sessions?.record_bytes)&&validNumber(presence.record_bytes);
+     byKey.set(sessionKey,{...sessions,record_bytes:complete?sessions.record_bytes+presence.record_bytes:null,storageIncomplete:!complete});
      byKey.delete(presenceKey);
    }
    const order=[...STORAGE_LABELS.keys(),...Array.from(byKey.keys()).filter(k=>!STORAGE_LABELS.has(k))];
    tables.replaceChildren(...order.map(key=>{
      const row=byKey.get(key),name=STORAGE_LABELS.get(key)||(key==='public.other_app_storage'?'Other app storage':key.replaceAll('_',' '));
      const value=validNumber(row?.count)?(row.estimated?'≈ ':'')+row.count.toLocaleString():'—';
-     return tile(value,name,row?(row.storageIncomplete?'Storage incomplete':readable(row.bytes))+(row.estimated?' · est. count':''):'Not measured');
+     const detail=validNumber(row?.record_bytes)?readable(row.record_bytes):'Record size unavailable';
+     return tile(value,name,row?detail+(row.estimated?' · est. count':''):'Not measured');
    }));
    combinedBytes.textContent=readable(data.database_bytes)+' / 500 MB';
    const percent=data.database_bytes/REFERENCE_DATABASE_BYTES*100;
@@ -12848,7 +12849,15 @@ html body.v3-app #v3PagePill > span{
  border-radius:var(--pp-nav-inner-radius)!important;text-align:center!important;
  font:800 clamp(14px,3.5vw,18px)/1.2 var(--v3-font)!important;letter-spacing:.025em!important;
  text-transform:uppercase!important;white-space:nowrap!important;
+ gap:8px!important;
 }
+/* Icons inherit the heading's existing contrast-aware foreground on the accent background. */
+html body.v3-app #v3PageName .pp-page-heading-icon{
+ display:block!important;width:1.25em!important;height:1.25em!important;flex:0 0 1.25em!important;color:inherit!important;
+ /* Optical alignment: uppercase glyphs sit slightly above the line-box centre. */
+ align-self:center!important;position:relative!important;top:-0.055em!important;margin:0!important;
+}
+html body.v3-app #v3PageName #v3PageLabel{min-width:0;white-space:nowrap;display:block!important;align-self:center!important;font:inherit!important;line-height:1.2!important;margin:0!important;padding:0!important;}
 html body.v3-app #v3MenuWrap{position:relative!important;min-width:50px!important;}
 html body.v3-app #v3MenuButton{padding:0!important;width:50px!important;cursor:pointer!important;transition:border-color .16s,transform .16s,background .16s!important;}
 html body.v3-app #v3MenuButton .v3-bars{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;height:25px;width:24px}
@@ -13049,14 +13058,24 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
  // New v3 visual shell is real markup, not an extra layer of CSS on the old header/menu.
  const header=document.createElement('header');header.id='v3SiteHeader';header.textContent='PALLET NOTE GENERATOR';
  const top=document.createElement('div');top.id='v3Topbar';top.innerHTML=`
-   <div id="v3PagePill"><span id="v3PageName">PALLET NOTE</span></div>
+   <div id="v3PagePill"><span id="v3PageName"><svg class="pp-page-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"></svg><span id="v3PageLabel">PALLET NOTE</span></span></div>
    <div id="v3MenuWrap"><button id="v3MenuButton" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="v3Menu"><span class="v3-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
    <nav id="v3Menu" aria-label="Main navigation" hidden></nav></div>`;
  const originalHeader=document.querySelector('body > header');
  originalHeader?.insertAdjacentElement('afterend',header);
  header.insertAdjacentElement('afterend',top);
  const pages=[['PALLET NOTE','Pallet Note Generator'],['EQUIPMENT COUNT','Equipment Count Generator'],['HANDOVER','Handover Generator'],['LOCATION STICKER','Location Sticker Generator'],['SETTINGS','Settings']];
+ // Shared outline icons for the five page headings. Keep paths local: no external icon dependency.
+ const headingIcons=[
+   '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M9 12h7M9 16h7M7 12h.01M7 16h.01"/>',
+   '<path d="M12 22V12M3.5 7l8.5 5 8.5-5M7.5 4.5l9 5"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>',
+   '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m0 10 3 3 5-6"/>',
+   '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h3v3h3v3h-6v-3m6-3v.01M12 3v3M3 12h3m6 0h3m6 0h-3m-6 3v6"/>',
+   '<path d="M12 2h1a2 2 0 0 1 2 2v.2a2 2 0 0 0 1 1.7l.4.2a2 2 0 0 0 2 0l.2-.1a2 2 0 0 1 2.7.7l.5.9a2 2 0 0 1-.7 2.7l-.2.1a2 2 0 0 0-1 1.7v.5a2 2 0 0 0 1 1.7l.2.1a2 2 0 0 1 .7 2.7l-.5.9a2 2 0 0 1-2.7.7l-.2-.1a2 2 0 0 0-2 0l-.4.2a2 2 0 0 0-1 1.7v.2a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-.2a2 2 0 0 0-1-1.7l-.4-.2a2 2 0 0 0-2 0l-.2.1a2 2 0 0 1-2.7-.7l-.5-.9a2 2 0 0 1 .7-2.7l.2-.1a2 2 0 0 0 1-1.7v-.5a2 2 0 0 0-1-1.7l-.2-.1a2 2 0 0 1-.7-2.7l.5-.9a2 2 0 0 1 2.7-.7l.2.1a2 2 0 0 0 2 0l.4-.2a2 2 0 0 0 1-1.7V4a2 2 0 0 1 2-2Z"/><circle cx="12.5" cy="12" r="3"/>'
+ ];
  const menu=top.querySelector('#v3Menu'),trigger=top.querySelector('#v3MenuButton'),pageName=top.querySelector('#v3PageName');
+ const pageLabel=pageName.querySelector('#v3PageLabel'),pageIcon=pageName.querySelector('.pp-page-heading-icon');
+ let displayedHeading=-1;
  menu.innerHTML=pages.map(([short,long],i)=>`<button type="button" data-page="${i}"><span>${long.toUpperCase()}</span><span class="v3-check" aria-hidden="true"></span></button>`).join('');
  function currentPage(){
    const cls=body.classList;
@@ -13068,7 +13087,12 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
  }
  function setMenu(open){menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));trigger.setAttribute('aria-label',open?'Close navigation':'Open navigation')}
  function sync(){
-  const idx=currentPage();pageName.textContent=pages[idx][0];
+  const idx=currentPage();
+  if(displayedHeading!==idx){
+   pageLabel.textContent=pages[idx][0];
+   pageIcon.innerHTML=headingIcons[idx];
+   displayedHeading=idx;
+  }
   menu.querySelectorAll('button').forEach((btn,i)=>{
    btn.setAttribute('aria-current',i===idx?'page':'false');
    btn.querySelector('.v3-check').textContent=i===idx?'✓':'';
@@ -14100,7 +14124,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.15.3';
+ const version='4.15.6';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
