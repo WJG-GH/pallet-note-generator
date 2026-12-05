@@ -14423,7 +14423,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.24';
+ const version='4.24.25';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -15190,7 +15190,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function releaseWake(){wakeEpoch++;const lock=wakeLock;wakeLock=null;if(lock)void lock.release().catch(()=>{});wakeStatus('');}
  async function keepAwake(){if(!open||!hosting||!running||document.hidden||!$('ppMusicWake').checked||wakeLock||wakePending)return;if(!navigator.wakeLock?.request){wakeStatus('Unavailable · Keep screen on manually');return;}wakePending=true;const epoch=wakeEpoch;try{const lock=await navigator.wakeLock.request('screen');if(epoch!==wakeEpoch||!open||!hosting||!running||document.hidden||!$('ppMusicWake').checked){await lock.release();return;}wakeLock=lock;wakeStatus('Active');lock.addEventListener('release',()=>{if(wakeLock===lock){wakeLock=null;wakeStatus('Released · Keep screen on');}});}catch(_){wakeStatus('Unavailable · Check device settings');}finally{wakePending=false;}}
  $('ppMusicWake').addEventListener('change',()=>{if($('ppMusicWake').checked)void keepAwake();else releaseWake();});
- function resetTrack(){mixRestore();mixStopBridge();djStop(false);playerEpoch++;clearTimeout(autoplayTimer);clearTimeout(readyTimer);clearTimeout(transitionTimer);clearInterval(endWatch);autoplayTimer=readyTimer=endWatch=transitionTimer=0;currentWidgetId=null;trackFailed=false;finishSent=false;playback=null;hint('');}
+ function resetTrack(keepBridge=false){mixRestore();if(!keepBridge)mixStopBridge();djStop(false);playerEpoch++;clearTimeout(autoplayTimer);clearTimeout(readyTimer);clearTimeout(transitionTimer);clearInterval(endWatch);autoplayTimer=readyTimer=endWatch=transitionTimer=0;currentWidgetId=null;trackFailed=false;finishSent=false;playback=null;hint('');}
  function clearPlayer(){resetTrack();releaseWake();const old=widget;widget=null;widgetReady=false;loadedVideos=[];if(old)try{old.destroy();}catch(_){}player.replaceChildren();player.hidden=true;}
  function idlePlayer(){resetTrack();loadedVideos=[];if(widget&&!widgetReady){clearPlayer();return;}if(widget)try{widget.stopVideo();}catch(_){}player.hidden=true;}
  function loseHost(reason){running=false;hosting=false;voiceReset();hostToken=null;clearPlayer();if(reason)message(reason,true);render();}
@@ -15211,55 +15211,62 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
 
  // Auto Mix is deliberately a single-player handoff, not a two-video crossfade.
  const mixKey='png-music-auto-mix-v1';
- let mixSettings={enabled:true,mode:'radio'},mixFade=null,mixContext=null,mixBridgeNodes=[];
+ let mixSettings={enabled:true,mode:'radio'},mixFade=null,mixContext=null,mixBridgeNodes=[],mixBridgeUntil=0;
  try{const saved=JSON.parse(localStorage.getItem(mixKey)||'null');if(saved&&typeof saved==='object'){mixSettings.enabled=saved.enabled!==false;if(['smooth','radio','instant'].includes(saved.mode))mixSettings.mode=saved.mode;}}catch(_){}
  function mixSave(){try{localStorage.setItem(mixKey,JSON.stringify(mixSettings));}catch(_){}}
  function mixRender(){const enabled=$('ppMusicMixEnabled'),style=$('ppMusicMixMode');enabled.checked=mixSettings.enabled;enabled.disabled=!hosting;style.value=mixSettings.mode;style.disabled=!hosting||!mixSettings.enabled;$('ppMusicMixOptions').hidden=!mixSettings.enabled;}
  function mixUnlock(){if(!hosting||!mixSettings.enabled||mixSettings.mode!=='radio')return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!mixContext||mixContext.state==='closed')mixContext=new C();if(mixContext.state==='suspended'||mixContext.state==='interrupted')void mixContext.resume().catch(()=>{});}catch(_){}}
- function mixStopBridge(){const nodes=mixBridgeNodes;mixBridgeNodes=[];for(const n of nodes){try{n.stop();}catch(_){}try{n.disconnect();}catch(_){}}}
+ function mixStopBridge(){const nodes=mixBridgeNodes;mixBridgeNodes=[];mixBridgeUntil=0;for(const n of nodes){try{n.stop();}catch(_){}try{n.disconnect();}catch(_){}}}
  function mixRestore(){const f=mixFade;mixFade=null;if(!f)return;try{const current=Number(f.player.getVolume());if(Number.isFinite(current)&&Math.abs(current-f.last)>4&&Math.abs(current-f.original)>4)return;f.player.setVolume(f.original);}catch(_){}}
  function mixNextCandidate(p){const queue=state?.queue||[];if(queue.length)return queue[0];if(state?.auto_dj===false)return null;const next=preferredNext(p);return (state?.playlist||[]).find(t=>t.url===next&&videoId(t.url)!==p.video)||(state?.playlist||[]).find(t=>videoId(t.url)&&videoId(t.url)!==p.video)||null;}
  function mixBusy(){return !!(djActive||voicePlaying||voicePending||voiceActionBusy||voiceNotes.length||document.hidden||busy||trackFailed);}
  function mixFadeTick(p){
-  if(!mixSettings.enabled||mixSettings.mode==='instant'||djIOS||!activePlayback(p)||!running||mixBusy()||playerStateValue()!==1||actualVideo()!==p.video||!mixNextCandidate(p)||p.mixFadeSuppressed||!Number.isFinite(p.duration)||p.duration<20||p.progress<p.duration*.8||p.duration-p.lastPos>2.4||p.duration-p.lastPos<0){mixRestore();return;}
+  if(!mixSettings.enabled||mixSettings.mode!=='smooth'||djIOS||!activePlayback(p)||!running||mixBusy()||playerStateValue()!==1||actualVideo()!==p.video||!mixNextCandidate(p)||p.mixFadeSuppressed||!Number.isFinite(p.duration)||p.duration<20||p.progress<p.duration*.8||p.duration-p.lastPos>2.4||p.duration-p.lastPos<0){mixRestore();return;}
   try{if(!mixFade){const volume=Number(widget.getVolume());if(!Number.isFinite(volume)||volume<8||volume>100||widget.isMuted?.()||typeof widget.setVolume!=='function'){p.mixFadeSuppressed=true;return;}mixFade={player:widget,p,original:volume,last:volume,updated:0};}
    const f=mixFade;if(f.p!==p){mixRestore();return;}const current=Number(f.player.getVolume());if(Date.now()-f.updated>650&&Math.abs(current-f.last)>4){mixFade=null;p.mixFadeSuppressed=true;return;}const remaining=Math.max(0,p.duration-p.lastPos);const target=Math.round(f.original*(.35+.65*Math.min(1,remaining/2.4)));if(Math.abs(target-f.last)>=2){f.player.setVolume(target);f.last=target;f.updated=Date.now();}
   }catch(_){mixRestore();p.mixFadeSuppressed=true;}
  }
- function mixScheduledIntro(next){if(!djSettings.enabled||!djSupported)return false;if(next?.source==='request'&&next.dedication)return true;const f=djSettings.frequency;return f==='every'||f==='random'||(f==='three'&&(djSongCount+1)%3===0)||(f==='requests'&&(next?.source==='request'||!!state?.queue?.length));}
  function mixBridge(p){
-  const next=mixNextCandidate(p);if(!mixSettings.enabled||mixSettings.mode!=='radio'||!activePlayback(p)||!running||mixBusy()||playerStateValue()!==0||actualVideo()!==p.video||!next||mixScheduledIntro(next)||!mixContext||mixContext.state!=='running')return;
-  // A short original three-note radio sting, only during an ended-video gap.
-  // Never delay the next video waiting for this sound; cancel on playback or speech.
-  try{mixStopBridge();const ctx=mixContext,start=ctx.currentTime+.015;for(const [i,hz] of [523.25,659.25,783.99].entries()){const o=ctx.createOscillator(),g=ctx.createGain(),t=start+i*.14;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.27);o.connect(g);g.connect(ctx.destination);mixBridgeNodes.push(o);o.onended=()=>{try{o.disconnect();g.disconnect();}catch(_){}mixBridgeNodes=mixBridgeNodes.filter(n=>n!==o);};o.start(t);o.stop(t+.28);}}
+  const next=mixNextCandidate(p);if(!mixSettings.enabled||mixSettings.mode!=='radio'||!activePlayback(p)||!running||document.hidden||djActive||voicePlaying||voicePending||trackFailed||playerStateValue()!==0||actualVideo()!==p.video||!next||!mixContext||mixContext.state!=='running'||p.mixBridgeStarted)return;
+  // Original, quiet radio bed: cover the actual network/buffering gap, not just ENDED.
+  // Never hold up a video, play a second YouTube stream, or loop indefinitely.
+  p.mixBridgeStarted=true;
+  try{mixStopBridge();const ctx=mixContext,start=ctx.currentTime+.015,volume=Number(widget.getVolume());if(widget.isMuted?.()||volume===0)return;const level=.055*(Number.isFinite(volume)?Math.max(0,Math.min(100,volume))/100:1);mixBridgeUntil=Date.now()+8000;
+   const notes=[261.63,329.63,392,523.25,392,329.63,293.66,349.23,440,523.25,440,349.23,261.63,329.63,392,523.25];
+   for(const [i,hz] of notes.entries()){const o=ctx.createOscillator(),g=ctx.createGain(),t=start+i*.48;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.035);g.gain.exponentialRampToValueAtTime(Math.max(.0001,level*.012),t+.55);o.connect(g);g.connect(ctx.destination);mixBridgeNodes.push(o);o.onended=()=>{try{o.disconnect();g.disconnect();}catch(_){}mixBridgeNodes=mixBridgeNodes.filter(n=>n!==o);if(!mixBridgeNodes.length)mixBridgeUntil=0;};o.start(t);o.stop(t+.56);}}
   catch(_){mixStopBridge();}
  }
  $('ppMusicMixEnabled').addEventListener('change',()=>{if(!hosting){mixRender();return;}mixSettings.enabled=$('ppMusicMixEnabled').checked;mixRestore();mixStopBridge();mixSave();mixRender();if(mixSettings.enabled){mixUnlock();bounceMusic($('ppMusicMixOptions'));}});
  $('ppMusicMixMode').addEventListener('change',()=>{if(!hosting||!mixSettings.enabled){mixRender();return;}const m=$('ppMusicMixMode').value;if(!['smooth','radio','instant'].includes(m))return;mixSettings.mode=m;mixRestore();mixStopBridge();mixSave();mixUnlock();mixRender();});
  function failPlayback(p,text){if(!activePlayback(p))return;mixRestore();mixStopBridge();trackFailed=true;clearTimeout(autoplayTimer);clearTimeout(readyTimer);hint(text);render();}
- function playbackDeadline(p){clearTimeout(autoplayTimer);if(running&&!p.played)autoplayTimer=setTimeout(()=>{if(activePlayback(p)&&running&&!p.played&&!trackFailed)hint('Playback blocked? Tap Resume or the video.');},12000);}
- function startVideo(p){if(djActive||voicePlaying||!activePlayback(p)||!widgetReady||document.hidden)return;mixStopBridge();try{widget.playVideo();if(!p.played)hint('Starting YouTube…');playbackDeadline(p);}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');}}
+ function playbackDeadline(p){clearTimeout(autoplayTimer);if(running&&!p.played)autoplayTimer=setTimeout(()=>{if(activePlayback(p)&&running&&!p.played&&!trackFailed){mixStopBridge();hint('Playback blocked? Tap Resume or the video.');}},12000);}
+ function startVideo(p){if(djActive||voicePlaying||!activePlayback(p)||!widgetReady||document.hidden)return;try{widget.playVideo();if(!p.played)hint('Starting YouTube…');playbackDeadline(p);}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');}}
  function selectPlaylist(p){if(!activePlayback(p)||!widgetReady)return;const list=upcomingVideos(state.current);if(!list.length){failPlayback(p,'No valid YouTube videos in queue.');return;}loadedVideos=list;p.awaiting=true;try{widget.setLoop(false);widget.setShuffle(false);}catch(_){}try{if(running&&!document.hidden){widget.loadPlaylist(list,0,0);hint('Loading upcoming playlist…');playbackDeadline(p);}else{widget.cuePlaylist(list,0,0);hint('Ready to play');} }catch(_){failPlayback(p,'Could not load YouTube playlist. Select Resume playback or Skip.');}}
  function syncMetadata(p){if(p.metadata)return;let info={};try{info=widget.getVideoData?.()||{};}catch(_){}if(!info.title)return;p.metadata=true;serial(async()=>{if(!activePlayback(p))return;try{accept(await request('metadata',{id:p.id,title:String(info.title).slice(0,160),artist:String(info.author||state.current?.artist||'').slice(0,100)}));}catch(_){}});}
  function finishPlayback(p,completed){if(!activePlayback(p)||!running||finishSent||trackFailed)return;mixRestore();finishSent=true;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);const preferred=preferredNext(p);void advance(completed,p.id,preferred);}
- function detectState(){const mixState=playerStateValue();if(mixState!==0)mixStopBridge();if(mixState!==1||document.hidden||djActive||voicePlaying||actualVideo()!==playback?.video)mixRestore();renderPlaybackAppearance();const p=playback;if(djActive&&!djActive.preview&&!djActive.intercom&&djActive.id!==state?.current?.id)djStop(false);if(djActive?.ducked&&widgetReady&&(playerStateValue()===0||(djActive.p&&actualVideo()&&actualVideo()!==djActive.p.video)))djStop(false);if(voicePlaying||(djActive&&!djActive.ducked)){if(widgetReady&&playerStateValue()===1)try{if(djActive&&activePlayback(p)){djActive.resume=true;djActive.p=p;djActive.id=p.id;}widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
+ function detectState(){const mixState=playerStateValue();if(mixState===1||mixState===2||document.hidden||!running||voicePlaying||djActive?.started||Date.now()>mixBridgeUntil)mixStopBridge();if(mixState!==1||document.hidden||djActive||voicePlaying||actualVideo()!==playback?.video)mixRestore();renderPlaybackAppearance();const p=playback;if(djActive&&!djActive.preview&&!djActive.intercom&&djActive.id!==state?.current?.id)djStop(false);if(djActive?.ducked&&widgetReady&&(playerStateValue()===0||(djActive.p&&actualVideo()&&actualVideo()!==djActive.p.video)))djStop(false);if(djActive?.waitingForVoice){if(playerStateValue()===0||(actualVideo()&&actualVideo()!==djActive.p?.video))djStop(false);else return;}if(voicePlaying||(djActive&&!djActive.ducked)){if(widgetReady&&playerStateValue()===1)try{if(djActive&&activePlayback(p)){djActive.resume=true;djActive.p=p;djActive.id=p.id;}widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
    if(v&&v!==p.video){if(!p.awaiting&&p.played&&(st===1||st===3||st===5)){const complete=p.duration>0&&p.progress>=p.duration*.85&&p.lastPos>=p.duration-4;finishPlayback(p,complete);}return;}
    if(v!==p.video)return;
    if(st===1){p.awaiting=false;if(!running){running=true;void keepAwake();render();}if(!p.played){p.played=true;hint('');clearTimeout(autoplayTimer);syncMetadata(p);}else if(!p.ended){hint('');}if(!p.ended&&djConsider(p)&&!djActive?.ducked)return;let pos=0;try{pos=Number(widget.getCurrentTime());p.duration=Number(widget.getDuration())||p.duration;}catch(_){}const now=Date.now();if(Number.isFinite(pos)){if(p.lastAt&&pos>=p.lastPos){const elapsed=(now-p.lastAt)/1000,delta=pos-p.lastPos;if(elapsed<5&&delta<=elapsed+1)p.progress+=Math.min(delta,elapsed+.25);}p.lastAt=now;p.lastPos=pos;}if(!p.ended){djConsiderRequestReminder(p,now);mixFadeTick(p);}}
-   else if(st===0&&p.played&&!p.ended){p.ended=true;const complete=p.duration>0&&p.progress>=p.duration*.85;if(mixSettings.enabled){if(complete)mixBridge(p);finishPlayback(p,complete);}else transitionTimer=setTimeout(()=>finishPlayback(p,complete),1100);}
+   else if(st===0&&p.played&&!p.ended){p.ended=true;const complete=p.duration>0&&p.progress>=p.duration*.85;if(mixSettings.enabled){mixBridge(p);finishPlayback(p,complete);}else transitionTimer=setTimeout(()=>finishPlayback(p,complete),1100);}
    else if(st===2){p.lastAt=0;if(p.played&&!p.ended)hint('Paused');}
    else if(st===5){p.awaiting=false;if(!running)hint('Ready to play');}
  }
  function playerState(e){if(e.target===widget)detectState();}
- function playerBlocked(e){const p=playback;if(e.target!==widget||!activePlayback(p))return;clearTimeout(autoplayTimer);hint('Autoplay blocked. Tap Resume or the video.');}
+ function playerBlocked(e){const p=playback;if(e.target!==widget||!activePlayback(p))return;clearTimeout(autoplayTimer);mixStopBridge();hint('Autoplay blocked. Tap Resume or the video.');}
  function playerError(e){const p=playback;if(e.target!==widget||!activePlayback(p)||finishSent)return;const descriptions={2:'Invalid YouTube video.',5:'YouTube could not play this video.',100:'This video is unavailable or private.',101:'This video does not permit embedding.',150:'This video does not permit embedding.',153:'YouTube needs a valid website referrer. Open the hosted HTTPS version of this app.'};failPlayback(p,(descriptions[e.data]||'YouTube playback error ('+e.data+').')+' Select Resume playback or Skip.');}
  async function loadTrack(item){
    if(!open||!hosting||!item||item.id===currentWidgetId)return;
-   const old=playback, oldVideo=old?.video; if(widget&&!widgetReady)clearPlayer();else resetTrack();const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0,awaiting:true,ended:false};playback=p;hint('Preparing YouTube playlist…');
+   const old=playback, oldVideo=old?.video,keepBridge=!!(old?.ended&&mixBridgeUntil>Date.now()&&running&&mixSettings.enabled&&mixSettings.mode==='radio'); if(widget&&!widgetReady)clearPlayer();else resetTrack(keepBridge);const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0,awaiting:true,ended:false};playback=p;hint('Preparing YouTube playlist…');
    try{if(!video)throw Error('Invalid YouTube link. Skip to continue.');if(!/^https?:$/.test(location.protocol))throw Error('Open the hosted HTTPS website to use YouTube playback (error 153 on local files).');await ensureWidget();if(!activePlayback(p))return;player.hidden=false;
      if(widget&&widgetReady){const idx=loadedVideos.indexOf(video),actual=actualVideo(),st=playerStateValue();
-       if(oldVideo!==video&&idx>=0&&actual===video&&[1,3].includes(st)){p.awaiting=false;detectState();}
-       else if(idx>=0&&oldVideo!==video&&running&&!document.hidden){try{widget.playVideoAt(idx);hint('Selecting queued video…');playbackDeadline(p);}catch(_){selectPlaylist(p);}}
+       if(oldVideo!==video&&idx>=0&&actual===video&&[1,3,-1,5].includes(st)){p.awaiting=false;if(st===1)detectState();else{hint('Preparing next video…');playbackDeadline(p);if(st===5)startVideo(p);}}
+       else if(idx>=0&&oldVideo!==video&&running&&!document.hidden){
+        // YouTube may already be advancing in the playlist while its video ID is stale.
+        // Allow a short grace only when its current index confirms the expected next song.
+        if(mixSettings.enabled&&old?.ended&&playerIndex()===idx&&st===3){p.awaiting=false;hint('Buffering next video…');playbackDeadline(p);}
+        else{try{widget.playVideoAt(idx);hint('Selecting queued video…');playbackDeadline(p);}catch(_){selectPlaylist(p);}}
+       }
        else {selectPlaylist(p);}
      }else{
        const frame=document.createElement('iframe');frame.title='YouTube video player';frame.allow='autoplay; encrypted-media; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';const params=new URLSearchParams({enablejsapi:'1',playsinline:'1',autoplay:'0',controls:'1',rel:'0',origin:location.origin});frame.src='https://www.youtube.com/embed/'+video+'?'+params.toString();player.replaceChildren(frame);
@@ -15276,7 +15283,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    return serial(async()=>{if(!open||!hosting||!running||voicePlaying||gen!==generation||token!==hostToken)return;if((state?.current?.id||null)!==id){await reconcile();return;}busy=true;render();try{const data=await request('next',{id,completed,preferred_url:preferred},token);if(gen!==generation)return;accept(data);await reconcile();}catch(e){if(gen===generation){if(e.message==='Track has changed.'){try{accept(await request('state',{},token));await reconcile();}catch(err){message(err.message,true);running=false;clearPlayer();}}else{message(e.message,true);running=false;clearPlayer();}render();}}finally{busy=false;render();}});
  }
  function refresh(){
-   if(!open||refreshing)return Promise.resolve();refreshing=true;const gen=generation;
+   if(!open||refreshing||(hosting&&finishSent&&running&&playback?.ended))return Promise.resolve();refreshing=true;const gen=generation;
    return serial(async()=>{try{
      if(!open||gen!==generation)return;
      if(!room){const data=await request('list',{},null,null);if(open&&gen===generation&&!room)renderRooms(data.rooms||[]);return;}
@@ -15608,16 +15615,17 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    if(v)u.voice=v;u.lang=v?.lang||'en-GB';u.rate=djIOS?1:1.04;u.pitch=1;u.volume=1;
    a.utterance=u;djActive=a;djNotice='';
    if(p)p.lastAt=0;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);
-   if(a.resume&&widgetReady&&!djDuck(a))widget.pauseVideo();
-   u.onstart=()=>{if(djActive!==a)return;a.started=true;djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Voice timed out · Test DJ voice'),a.intercom?35000:25000);djRender();bounceMusic($('ppRadioSpeaking'));};
+   a.waitingForVoice=!!(a.resume&&!djIOS&&!intercom&&!preview&&!reminder&&mixSettings.enabled&&mixSettings.mode==='radio');
+   if(a.resume&&widgetReady&&!a.waitingForVoice&&!djDuck(a))widget.pauseVideo();
+   u.onstart=()=>{if(djActive!==a)return;if(a.waitingForVoice){a.waitingForVoice=false;if(!activePlayback(a.p)||actualVideo()!==a.p.video||!running||document.hidden){djStop(false);return;}if(playerStateValue()===1&&!djDuck(a))try{widget.pauseVideo();}catch(_){}}a.started=true;djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Voice timed out · Test DJ voice'),a.intercom?35000:25000);djRender();bounceMusic($('ppRadioSpeaking'));};
    u.onend=()=>djComplete(a,a.started?'':'Voice did not start · Test DJ voice');
    u.onerror=e=>djComplete(a,(e.error==='not-allowed'?'Voice blocked · Tap Test DJ voice':e.error==='voice-unavailable'||e.error==='language-unavailable'?'Select another DJ voice':'DJ error: '+(e.error||'unknown')+' · Test DJ voice'));
-   a.timer=setTimeout(()=>djComplete(a,'Voice did not start · Test DJ voice'),7000);
+   a.timer=setTimeout(()=>djComplete(a,'Voice did not start · Test DJ voice'),a.waitingForVoice?4000:7000);
    djRender();voiceRender();renderPlaybackAppearance();
    const launch=()=>{if(djActive!==a)return;try{if(djIOS){djAudioSession(a);if(djSynth.speaking||djSynth.pending)djSynth.cancel();}if(djSynth.paused)djSynth.resume();djSynth.speak(u);}catch(_){djComplete(a,'Speech unavailable · Test DJ voice');}};
    // Activation must happen synchronously inside a real tap. Later announcements
    // allow the player a moment to pause and release the audio output.
-   if(preview||manual)launch();else a.launch=setTimeout(launch,a.ducked?500:djIOS?650:350);
+   if(preview||manual||a.waitingForVoice)launch();else a.launch=setTimeout(launch,a.ducked?500:djIOS?650:350);
    return true;
   }catch(_){if(djActive===a)djComplete(a,'Speech unavailable · Test DJ voice');else{djNotice='Speech unavailable · Test DJ voice';djRender();}return false;}
  }
