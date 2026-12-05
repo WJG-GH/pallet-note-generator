@@ -5961,6 +5961,16 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   </div>
   <p id="ppMusicNotice" role="status" aria-live="polite"></p>
  </div>
+ <div class="pp-music-card pp-music-lobby-card">
+  <h2>Add music</h2>
+  <form id="ppMusicLobbyAddForm" class="pp-music-form">
+   <label for="ppMusicLobbyUrl">YouTube or YouTube Music link</label><input type="url" id="ppMusicLobbyUrl" placeholder="Paste a YouTube link" autocomplete="off" maxlength="700" required>
+   <label for="ppMusicLobbyInitials">Initials</label><input id="ppMusicLobbyInitials" placeholder="e.g. WG" maxlength="12" autocomplete="off" autocapitalize="characters" required>
+   <button class="pp-music-primary" id="ppMusicLobbyAdd" type="submit">+ Add to Staff Playlist</button>
+  </form>
+  <p class="pp-music-muted">Add songs without joining a room. Saved songs are available for Auto DJ and future requests. Your initials are visible to other Music users.</p>
+  <p id="ppMusicLobbyAddStatus" class="pp-music-muted" role="status" aria-live="polite" hidden></p>
+ </div>
  <div class="pp-music-card">
   <div class="pp-music-heading"><h2>Now playing</h2><span id="ppMusicConnection" class="pp-music-status"><i></i><span>Connecting…</span></span></div>
   <div class="pp-music-now">
@@ -14918,7 +14928,9 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 #ppMusicPage #ppMusicAdminError{color:var(--error-color,#c94343)}
 
 #ppMusicPage .pp-music-room-card{grid-column:1/-1}
-#ppMusicPage:not(.pp-music-joined)>.pp-music-card:not(.pp-music-room-card){display:none!important}
+#ppMusicPage:not(.pp-music-joined)>.pp-music-card:not(.pp-music-room-card):not(.pp-music-lobby-card){display:none!important}
+#ppMusicPage.pp-music-joined>.pp-music-lobby-card{display:none!important}
+#ppMusicPage .pp-music-lobby-card{grid-column:1/-1}
 #ppMusicPage [hidden]{display:none!important}
 #ppMusicPage .pp-music-room-list-heading{margin-top:15px}
 #ppMusicPage .pp-music-room-row{display:flex;flex-direction:column;gap:9px;padding:12px 0;border-bottom:1px solid var(--border-color,rgba(128,128,128,.22))}
@@ -14946,7 +14958,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function status(message,live=false){const n=$('ppMusicConnection');n.classList.toggle('live',live);n.lastElementChild.textContent=message;}
  function message(text,error=false){notice.textContent=text;notice.classList.toggle('error',error);}
  function hint(text){const n=$('ppMusicPlayerHint');n.textContent=text;n.hidden=!text;}
- let playlistPassword='', roomAdminPassword='', roomAdminBusy=false, lobbyRooms=[], pendingDisband=null;
+ let playlistPassword='', roomAdminPassword='', roomAdminBusy=false, lobbyRooms=[], pendingDisband=null,lobbyAdding=false;
  function roomAdminError(text=''){const el=$('ppMusicRoomAdminError');el.textContent=text;el.hidden=!text;}
  function renderRoomAdmin(){ $('ppMusicRoomManage').textContent=roomAdminPassword?'Lock room management':'Manage rooms';$('ppMusicRoomManage').disabled=roomAdminBusy;$('ppMusicRoomUnlock').disabled=roomAdminBusy;$('ppMusicRoomAdminCancel').disabled=roomAdminBusy;$('ppMusicRoomAdminStatus').hidden=!roomAdminPassword; }
  function lockRoomAdmin(){pendingDisband=null;roomAdminPassword='';$('ppMusicRoomAdminPassword').value='';$('ppMusicRoomAdminForm').hidden=true;roomAdminError();roomsSignature='';renderRoomAdmin();}
@@ -14967,6 +14979,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function renderRoom(){
    voiceRender();
    page.classList.toggle('pp-music-joined',!!room);$('ppMusicLobby').hidden=!!room;$('ppMusicJoined').hidden=!room;
+   if(!room&&!lobbyAdding&&!$('ppMusicLobbyInitials').value)$('ppMusicLobbyInitials').value=$('ppMusicInitials').value;
    if(room){$('ppMusicJoinedName').textContent=room.name||'Music room';$('ppMusicJoinedInfo').textContent=(state?.connected??1)+' connected · '+(state?.host_active?'Host online':'No host online');$('ppMusicRole').textContent=room.owner?'Creator':'Guest';$('ppMusicChangePin').hidden=!room.owner;$('ppMusicLeave').textContent=room.owner?'Close room':'Leave room';$('ppMusicLeave').disabled=busy;roomStatus(state?'Live session':'Connecting…',!!state);}
    $('ppMusicCreate').disabled=busy||roomAdminBusy;renderRoomAdmin();
  }
@@ -15135,6 +15148,24 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    const gen=generation;busy=true;render();try{const data=await serial(()=>request('request',{url,requested_by:name}));if(gen!==generation)return;accept(data);$('ppMusicUrl').value='';try{localStorage.setItem('png-music-initials-v1',name);}catch(_){}message('Song added to the shared queue and Staff Playlist.');}
    catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;render();}
  }
+ const lobbyInitials=$('ppMusicLobbyInitials'),lobbyUrl=$('ppMusicLobbyUrl'),lobbyAdd=$('ppMusicLobbyAdd'),lobbyAddStatus=$('ppMusicLobbyAddStatus');
+ lobbyInitials.value=$('ppMusicInitials').value;
+ lobbyInitials.addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase();});
+ function lobbyMessage(text,error=false){lobbyAddStatus.textContent=text;lobbyAddStatus.hidden=!text;lobbyAddStatus.classList.toggle('error',error);lobbyAddStatus.style.color=error?'var(--error-color,#c94343)':'';}
+ $('ppMusicLobbyAddForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(!open||room||lobbyAdding)return;
+   const name=lobbyInitials.value.trim(),url=lobbyUrl.value.trim();
+   if(!/^[A-Za-z0-9 ._-]{1,12}$/.test(name)){lobbyMessage('Enter valid initials.',true);lobbyInitials.focus();return;}
+   lobbyAdding=true;lobbyAdd.disabled=true;lobbyUrl.disabled=true;lobbyInitials.disabled=true;lobbyAdd.textContent='Adding…';lobbyMessage('');
+   try{
+    const data=await request('lobby_add',{url,requested_by:name},null,null);
+    try{localStorage.setItem('png-music-initials-v1',name);}catch(_){}
+    $('ppMusicInitials').value=name;lobbyUrl.value='';
+    lobbyMessage(data.duplicate?'Already in Staff Playlist: '+data.title:'Added to Staff Playlist: '+data.title);
+    if(open&&room)void refresh();
+   }catch(err){lobbyMessage(err.message,true);}
+   finally{lobbyAdding=false;lobbyAdd.disabled=false;lobbyUrl.disabled=false;lobbyInitials.disabled=false;lobbyAdd.textContent='+ Add to Staff Playlist';}
+ });
  $('ppMusicRequestForm').addEventListener('submit',e=>{e.preventDefault();void enqueue($('ppMusicUrl').value.trim());});
  $('ppMusicHostForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!open||!room?.owner||!$('ppMusicPermission').checked)return;const gen=generation,token=room.token,roomId=room.room;busy=true;render();try{const data=await serial(()=>request('claim',{authorised:true},token,roomId));if(gen!==generation){void serial(()=>request('release',{},token,roomId)).catch(()=>{});return;}hostToken=token;hosting=true;running=false;heartbeatAt=Date.now();$('ppMusicPermission').checked=false;accept(data);message('This device is the host. Wait for the playlist to prepare, then select Start playback.');if(state.current)await reconcile();else if(state.queue?.length||(state.auto_dj!==false&&state.playlist?.length)){const next=await serial(()=>request('next',{id:null,completed:false},token,roomId));if(gen===generation){accept(next);await reconcile();}}}
    catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});
