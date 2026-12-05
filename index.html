@@ -5916,7 +5916,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div>
 <h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.21</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.22.2</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5943,6 +5943,16 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
    </div></details>
    <div class="pp-music-heading pp-music-room-list-heading"><h2>Available rooms <span id="ppMusicRoomCount" class="pp-music-count">0</span></h2><button type="button" class="pp-music-refresh" id="ppMusicRoomRefresh" aria-label="Refresh rooms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.5 6M20 4v7h-7"/></svg></button></div>
    <div id="ppMusicRooms" class="pp-music-list"><p class="pp-music-muted">Looking for rooms…</p></div>
+   <div id="ppMusicRoomAdmin" class="pp-music-admin">
+    <button id="ppMusicRoomManage" type="button">Manage rooms</button>
+    <form id="ppMusicRoomAdminForm" class="pp-music-form" hidden>
+     <label for="ppMusicRoomAdminPassword">Administrator password</label>
+     <input id="ppMusicRoomAdminPassword" type="password" autocomplete="off" maxlength="256" required placeholder="Enter administrator password">
+     <div class="pp-music-admin-buttons"><button id="ppMusicRoomUnlock" type="submit" class="pp-music-primary">Unlock</button><button id="ppMusicRoomAdminCancel" type="button">Cancel</button></div>
+    </form>
+    <p id="ppMusicRoomAdminStatus" class="pp-music-muted" hidden>Room management unlocked. Disbanding a room disconnects everyone but keeps the Staff Playlist.</p>
+    <p id="ppMusicRoomAdminError" class="pp-music-muted" role="status" hidden></p>
+   </div>
   </div>
   <div id="ppMusicJoined" hidden>
    <div class="pp-music-now"><div class="pp-music-info"><strong id="ppMusicJoinedName"></strong><span class="pp-music-muted" id="ppMusicJoinedInfo"></span></div><span id="ppMusicRole" class="pp-music-source"></span></div>
@@ -5966,6 +5976,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   <div id="ppMusicHostControls" hidden>
    <div class="pp-music-actions"><button type="button" class="pp-music-primary" id="ppMusicStart">Start playback</button><button type="button" id="ppMusicSkip">Skip</button></div>
    <div class="pp-music-feedback"><div><strong>Auto DJ</strong><p>Play from the Staff Playlist when the request queue is empty.</p></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Auto DJ" id="ppMusicAuto"><span></span></label></div>
+   <div class="pp-music-feedback"><div><strong>Keep screen awake</strong><p id="ppMusicWakeStatus">Keeps the host screen on while playback is active.</p></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Keep screen awake" id="ppMusicWake" checked><span></span></label></div>
    <button type="button" id="ppMusicRelease">Stop hosting</button>
   </div>
   <details id="ppMusicHostLogin" class="pp-music-disclosure"><summary>Host playback</summary><div class="pp-music-detail">
@@ -5976,16 +5987,17 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
    </form>
    <p class="pp-music-muted">Use only tracks and playback methods you are authorised to use. <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube terms</a> · <a href="https://pplprs.co.uk/themusiclicence/sectors/offices-workplaces/" target="_blank" rel="noopener noreferrer">Workplace licensing</a></p>
   </div></details>
-  <p class="pp-music-credit">Playback provided by YouTube's official embedded player.</p>
+  <p class="pp-music-credit">Playback provided by YouTube's official visible playlist player. Adverts may play.</p>
+  <p class="pp-music-muted" id="ppMusicMobileHostHelp">Keep the host phone unlocked and the video player visible. Screen wake lock helps prevent automatic locking. Opening a local HTML file may cause YouTube error 153.</p>
  </div>
  <div class="pp-music-card">
   <h2>Request a song</h2>
   <form id="ppMusicRequestForm" class="pp-music-form">
-   <label for="ppMusicUrl">YouTube or YouTube Music link</label><input type="url" id="ppMusicUrl" placeholder="https://youtu.be/VIDEO_ID" autocomplete="off" maxlength="700" required>
+   <label for="ppMusicUrl">YouTube or YouTube Music link</label><input type="url" id="ppMusicUrl" placeholder="Paste a YouTube link" autocomplete="off" maxlength="700" required>
    <label for="ppMusicInitials">Initials</label><input id="ppMusicInitials" placeholder="e.g. WG" maxlength="12" autocomplete="off" autocapitalize="characters" required>
    <button class="pp-music-primary" id="ppMusicRequest" type="submit">+ Add to queue</button>
   </form>
-  <p class="pp-music-muted">Use a full track link rather than a shortened share link. Initials are visible to everyone using Music.</p>
+  <p class="pp-music-muted">YouTube, YouTube Music and youtu.be share links are supported. Initials are visible to everyone using Music.</p>
  </div>
  <div class="pp-music-card">
   <div class="pp-music-heading"><h2>Up next <span id="ppMusicQueueCount" class="pp-music-count">0</span></h2><button type="button" class="pp-music-refresh" id="ppMusicRefresh" aria-label="Refresh music queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.5 6M20 4v7h-7"/></svg></button></div>
@@ -5993,7 +6005,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
  </div>
  <div class="pp-music-card">
   <details id="ppMusicLibrary" class="pp-music-disclosure pp-music-library" open><summary>Staff Playlist <span id="ppMusicPlaylistCount" class="pp-music-count">0</span></summary><div class="pp-music-detail">
-   <p class="pp-music-muted">Successfully played requests build the playlist automatically. Auto DJ uses this library, with recent tracks avoided when possible.</p>
+   <p class="pp-music-muted">Accepted song requests build the playlist automatically. Auto DJ uses this library, with recent tracks avoided when possible.</p>
    <label class="pp-music-search-label" for="ppMusicSearch">Search playlist</label><input id="ppMusicSearch" type="search" placeholder="Search songs or artists" autocomplete="off">
    <div id="ppMusicPlaylistAdmin" class="pp-music-admin">
     <button id="ppMusicManage" type="button">Manage playlist</button>
@@ -14361,7 +14373,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.21';
+ const version='4.22.2';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -14830,6 +14842,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  #ppMusicPage button.pp-music-primary{background:var(--v3-accent)!important;color:var(--v3-accent-text)!important;border-color:var(--v3-accent)!important}
  #ppMusicPage button:disabled{opacity:.45!important;cursor:default}
  #ppMusicPage .pp-music-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:10px 0}
+ #ppMusicJoined>.pp-music-actions>button[hidden]+button:not([hidden]){grid-column:1/-1!important}
  #ppMusicPage #ppMusicRelease{margin-top:10px!important}
  #ppMusicPage .pp-music-feedback{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--v3-line);border-bottom:1px solid var(--v3-line)}
  #ppMusicPage .pp-music-feedback strong{font-size:14px}
@@ -14842,7 +14855,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  #ppMusicPage .pp-music-switch input:checked+span:after{transform:translateX(20px)}
  #ppMusicPage .pp-music-switch input:focus-visible+span{outline:2px solid var(--v3-accent);outline-offset:3px}
  #ppMusicPage #ppMusicPlayer{border-radius:10px;overflow:hidden;min-width:0;margin:8px 0;background:var(--v3-field)}
- #ppMusicPage #ppMusicPlayer iframe{display:block;width:100%!important;border:0;height:auto;aspect-ratio:16/9;min-height:200px;background:transparent}
+ #ppMusicPage #ppMusicPlayer iframe{display:block;width:100%!important;border:0;height:auto;aspect-ratio:16/9;min-height:200px;background:#000}
  #ppMusicPage .pp-music-disclosure{border:1px solid var(--v3-line);border-radius:12px;margin:12px 0 0;background:var(--v3-surface2)}
  #ppMusicPage .pp-music-disclosure>summary{display:flex;align-items:center;gap:5px;padding:13px;font-size:13px!important;cursor:pointer;list-style:none}
  #ppMusicPage .pp-music-disclosure>summary::-webkit-details-marker{display:none}
@@ -14898,6 +14911,14 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 #ppMusicPage .pp-music-room-join{display:flex;flex-direction:column;gap:8px}
 #ppMusicPage .pp-music-room-row button{width:100%}
 #ppMusicPage #ppMusicPinForm{margin-top:12px}
+#ppMusicPage #ppMusicRoomAdmin{margin-top:12px}
+#ppMusicPage #ppMusicRoomAdminError{color:var(--error-color,#c94343)!important}
+html body.v3-app #ppMusicPage button.pp-music-disband{color:#c73535!important;border-color:#c73535!important;background:transparent!important}
+html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!important;border-color:#a94a4a!important}
+#ppMusicPage .pp-music-disband-confirm{border:1px solid var(--v3-line);background:var(--v3-surface2);border-radius:12px;padding:12px;min-width:0;}
+#ppMusicPage .pp-music-disband-confirm .pp-music-admin-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#ppMusicPage .pp-music-disband-confirm p.pp-music-muted{margin:0 0 10px!important;}
+
 </style>
 <script id="pp-music-v420">
 (function(){
@@ -14905,11 +14926,14 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  const $=id=>document.getElementById(id), page=$('ppMusicPage');if(!page)return;
  const endpoint=PALLET_SUPABASE_URL+'/functions/v1/pallet-music';
  const notice=$('ppMusicNotice'), player=$('ppMusicPlayer');
- let room=null, roomsSignature='', joiningRoom=null, open=false, generation=0, polling=0, state=null, hostToken=null, hosting=false, running=false, busy=false, refreshing=false, widget=null, currentWidgetId=null, playerEpoch=0, heartbeatAt=0, nextAttemptAt=0, apiPromise=null, commandTail=Promise.resolve(), lastSignature='', trackProgress=0, lastProgressAt=0, lastPosition=0, trackDuration=0, originalDuration=0, finishSent=false, trackFailed=false, autoplayTimer=0, endWatch=0, readyTimer=0, readyProbe=0, resumeWidget=null, previousSoundUrl=null, previousRequestUrl=null;
+ let room=null, roomsSignature='', joiningRoom=null, open=false, generation=0, polling=0, state=null, hostToken=null, hosting=false, running=false, busy=false, refreshing=false, widget=null, currentWidgetId=null, playerEpoch=0, heartbeatAt=0, nextAttemptAt=0, apiPromise=null, commandTail=Promise.resolve(), lastSignature='', finishSent=false, trackFailed=false, autoplayTimer=0, endWatch=0, readyTimer=0;
  function status(message,live=false){const n=$('ppMusicConnection');n.classList.toggle('live',live);n.lastElementChild.textContent=message;}
  function message(text,error=false){notice.textContent=text;notice.classList.toggle('error',error);}
  function hint(text){const n=$('ppMusicPlayerHint');n.textContent=text;n.hidden=!text;}
- let playlistPassword='';
+ let playlistPassword='', roomAdminPassword='', roomAdminBusy=false, lobbyRooms=[], pendingDisband=null;
+ function roomAdminError(text=''){const el=$('ppMusicRoomAdminError');el.textContent=text;el.hidden=!text;}
+ function renderRoomAdmin(){ $('ppMusicRoomManage').textContent=roomAdminPassword?'Lock room management':'Manage rooms';$('ppMusicRoomManage').disabled=roomAdminBusy;$('ppMusicRoomUnlock').disabled=roomAdminBusy;$('ppMusicRoomAdminCancel').disabled=roomAdminBusy;$('ppMusicRoomAdminStatus').hidden=!roomAdminPassword; }
+ function lockRoomAdmin(){pendingDisband=null;roomAdminPassword='';$('ppMusicRoomAdminPassword').value='';$('ppMusicRoomAdminForm').hidden=true;roomAdminError();roomsSignature='';renderRoomAdmin();}
  const roomKey='png-music-room-v2';
  function adminStatus(text=''){const el=$('ppMusicAdminError');el.textContent=text;el.hidden=!text;}
  function lockPlaylist(){playlistPassword='';$('ppMusicAdminPassword').value='';$('ppMusicAdminForm').hidden=true;adminStatus();lastSignature='';}
@@ -14927,23 +14951,38 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  function renderRoom(){
    page.classList.toggle('pp-music-joined',!!room);$('ppMusicLobby').hidden=!!room;$('ppMusicJoined').hidden=!room;
    if(room){$('ppMusicJoinedName').textContent=room.name||'Music room';$('ppMusicJoinedInfo').textContent=(state?.connected??1)+' connected · '+(state?.host_active?'Host online':'No host online');$('ppMusicRole').textContent=room.owner?'Creator':'Guest';$('ppMusicChangePin').hidden=!room.owner;$('ppMusicLeave').textContent=room.owner?'Close room':'Leave room';$('ppMusicLeave').disabled=busy;roomStatus(state?'Live session':'Connecting…',!!state);}
-   $('ppMusicCreate').disabled=busy;
+   $('ppMusicCreate').disabled=busy||roomAdminBusy;renderRoomAdmin();
  }
  function renderRooms(rooms){
-   $('ppMusicRoomCount').textContent=String(rooms.length);roomStatus('Live rooms',true);
-   const sig=JSON.stringify(rooms.map(x=>[x.id,x.name,x.connected,x.host_active]));
+   lobbyRooms=rooms;if(pendingDisband&&!rooms.some(x=>x.id===pendingDisband))pendingDisband=null;renderRoomAdmin();$('ppMusicRoomCount').textContent=String(rooms.length);roomStatus('Live rooms',true);
+   const sig=JSON.stringify([!!roomAdminPassword,roomAdminBusy,pendingDisband,rooms.map(x=>[x.id,x.name,x.connected,x.host_active])]);
    if(sig===roomsSignature)return;roomsSignature=sig;
    const list=$('ppMusicRooms'), existing=list.querySelector('form[data-room-id]'), draft=existing?.querySelector('input')?.value||'';const focus=existing?.contains(document.activeElement);
    const frag=document.createDocumentFragment();if(!rooms.length){const p=document.createElement('p');p.className='pp-music-muted';p.textContent='No live music rooms. Start one to get going.';frag.append(p);}
    for(const entry of rooms){const item=document.createElement('div');item.className='pp-music-room-row';const meta=document.createElement('div');meta.className='pp-music-room-meta';const info=document.createElement('div');info.className='pp-music-info';const name=document.createElement('strong');name.textContent=entry.name;const sub=document.createElement('span');sub.className='pp-music-muted';sub.textContent=entry.connected+' connected · '+(entry.host_active?'Host online':'No host online');info.append(name,sub);const lock=document.createElement('span');lock.textContent='PIN';lock.className='pp-music-source';meta.append(info,lock);item.append(meta);
-    if(joiningRoom===entry.id){const form=document.createElement('form');form.className='pp-music-room-join';form.dataset.roomId=entry.id;const input=document.createElement('input');input.type='password';input.inputMode='numeric';input.pattern='[0-9]{6}';input.maxLength=6;input.required=true;input.autocomplete='off';input.placeholder='Enter six-digit PIN';input.setAttribute('aria-label','Room PIN');if(existing?.dataset.roomId===entry.id)input.value=draft;const join=document.createElement('button');join.type='submit';join.className='pp-music-primary';join.textContent='Join room';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>{joiningRoom=null;roomsSignature='';renderRooms(rooms);};form.append(input,join,cancel);form.onsubmit=e=>{e.preventDefault();void enterRoom('join',{pin:input.value},entry.id);};item.append(form);}
+    if(roomAdminPassword){
+     if(pendingDisband===entry.id){
+      const panel=document.createElement('div');panel.className='pp-music-disband-confirm';
+      const prompt=document.createElement('p');prompt.className='pp-music-muted';prompt.textContent=roomAdminBusy?'Disbanding room…':'Disband '+entry.name+'? Everyone will be disconnected and its queue removed. The Staff Playlist will be kept.';prompt.setAttribute('role','status');
+      const actions=document.createElement('div');actions.className='pp-music-admin-buttons';
+      const confirmButton=document.createElement('button');confirmButton.type='button';confirmButton.className='pp-music-disband';confirmButton.textContent=roomAdminBusy?'Disbanding…':'Confirm disband';confirmButton.disabled=roomAdminBusy;confirmButton.onclick=()=>void disbandRoom(entry);
+      const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.disabled=roomAdminBusy;cancel.onclick=()=>{pendingDisband=null;roomAdminError();renderRooms(lobbyRooms);};
+      actions.append(confirmButton,cancel);panel.append(prompt,actions);item.append(panel);
+     }else{const disband=document.createElement('button');disband.type='button';disband.className='pp-music-disband';disband.textContent='Disband room';disband.disabled=roomAdminBusy;disband.onclick=()=>{if(!open||room||busy||roomAdminBusy||!roomAdminPassword)return;pendingDisband=entry.id;roomAdminError();message('');renderRooms(lobbyRooms);};item.append(disband);}
+    }
+    else if(joiningRoom===entry.id){const form=document.createElement('form');form.className='pp-music-room-join';form.dataset.roomId=entry.id;const input=document.createElement('input');input.type='password';input.inputMode='numeric';input.pattern='[0-9]{6}';input.maxLength=6;input.required=true;input.autocomplete='off';input.placeholder='Enter six-digit PIN';input.setAttribute('aria-label','Room PIN');if(existing?.dataset.roomId===entry.id)input.value=draft;const join=document.createElement('button');join.type='submit';join.className='pp-music-primary';join.textContent='Join room';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>{joiningRoom=null;roomsSignature='';renderRooms(rooms);};form.append(input,join,cancel);form.onsubmit=e=>{e.preventDefault();void enterRoom('join',{pin:input.value},entry.id);};item.append(form);}
     else{const join=document.createElement('button');join.type='button';join.textContent='Join room';join.onclick=()=>{joiningRoom=entry.id;roomsSignature='';renderRooms(rooms);list.querySelector('input')?.focus();};item.append(join);}frag.append(item);}
    list.replaceChildren(frag);if(focus)list.querySelector('input')?.focus();
  }
- async function enterRoom(action,extra,id=null){if(!open||busy||room)return;const gen=generation;busy=true;renderRoom();try{const data=await serial(()=>request(action,extra,null,id));if(gen!==generation||!open){saveRoom(data);return;}saveRoom({room:data.room,token:data.token,name:data.name,owner:data.owner});joiningRoom=null;roomsSignature='';$('ppMusicRoomPin').value='';$('ppMusicCreateDetails').open=false;state=null;message(action==='create'?'Room started. Set up host playback when ready.':'Joined shared music room.');renderRoom();}catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;renderRoom();if(open&&room)void refresh();}}
- function resetRoom(reason){lockPlaylist();loseHost();saveRoom(null);state=null;lastSignature='';roomsSignature='';joiningRoom=null;$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';renderRoom();if(reason)message(reason,true);}
+ async function enterRoom(action,extra,id=null){if(!open||busy||room||roomAdminBusy)return;lockRoomAdmin();const gen=generation;busy=true;renderRoom();try{const data=await serial(()=>request(action,extra,null,id));if(gen!==generation||!open){saveRoom(data);return;}saveRoom({room:data.room,token:data.token,name:data.name,owner:data.owner});joiningRoom=null;roomsSignature='';$('ppMusicRoomPin').value='';$('ppMusicCreateDetails').open=false;state=null;message(action==='create'?'Room started. Set up host playback when ready.':'Joined shared music room.');renderRoom();}catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;renderRoom();if(open&&room)void refresh();}}
+ function resetRoom(reason){lockPlaylist();lockRoomAdmin();loseHost();saveRoom(null);state=null;lastSignature='';roomsSignature='';joiningRoom=null;$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';renderRoom();if(reason)message(reason,true);}
  $('ppMusicCreateForm').addEventListener('submit',e=>{e.preventDefault();void enterRoom('create',{name:$('ppMusicRoomName').value.trim(),pin:$('ppMusicRoomPin').value});});
  $('ppMusicRoomRefresh').addEventListener('click',()=>{roomsSignature='';void refresh();});
+ $('ppMusicRoomManage').addEventListener('click',()=>{if(!open||room||busy||roomAdminBusy)return;if(roomAdminPassword){lockRoomAdmin();renderRooms(lobbyRooms);return;}roomAdminError();$('ppMusicRoomAdminForm').hidden=!$('ppMusicRoomAdminForm').hidden;if(!$('ppMusicRoomAdminForm').hidden)$('ppMusicRoomAdminPassword').focus();});
+ $('ppMusicRoomAdminCancel').addEventListener('click',()=>{if(!roomAdminBusy)lockRoomAdmin();});
+ $('ppMusicRoomAdminForm').addEventListener('submit',async e=>{e.preventDefault();if(!open||room||busy||roomAdminBusy)return;const gen=generation,password=$('ppMusicRoomAdminPassword').value;roomAdminBusy=true;roomAdminError();renderRoom();try{await serial(()=>request('room_admin_unlock',{},null,null,password));if(!open||gen!==generation||room)return;roomAdminPassword=password;joiningRoom=null;$('ppMusicRoomAdminPassword').value='';$('ppMusicRoomAdminForm').hidden=true;}catch(err){if(open&&gen===generation){$('ppMusicRoomAdminPassword').value='';roomAdminError(err.message);}}finally{roomAdminBusy=false;if(open&&gen===generation&&!room){roomsSignature='';renderRoom();renderRooms(lobbyRooms);}}});
+ async function disbandRoom(entry){if(!open||room||busy||roomAdminBusy||!roomAdminPassword||pendingDisband!==entry.id)return;const gen=generation,password=roomAdminPassword;roomAdminBusy=true;roomAdminError();renderRoom();renderRooms(lobbyRooms);try{await serial(()=>request('room_admin_disband',{},null,entry.id,password));if(!open||gen!==generation||room)return;pendingDisband=null;lobbyRooms=lobbyRooms.filter(x=>x.id!==entry.id);message('Room disbanded.');}catch(err){if(open&&gen===generation){if(err.reason==='admin_required')lockRoomAdmin();if(err.reason==='expired')lobbyRooms=lobbyRooms.filter(x=>x.id!==entry.id);roomAdminError(err.message);}}finally{roomAdminBusy=false;if(open&&gen===generation&&!room){roomsSignature='';renderRoom();renderRooms(lobbyRooms);void refresh();}}}
+
  $('ppMusicChangePin').addEventListener('click',()=>{$('ppMusicPinForm').hidden=false;$('ppMusicNewPin').focus();});
  $('ppMusicCancelPin').addEventListener('click',()=>{$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';});
  $('ppMusicPinForm').addEventListener('submit',async e=>{e.preventDefault();if(!room?.owner||busy)return;const gen=generation;busy=true;try{await serial(()=>request('pin',{pin:$('ppMusicNewPin').value}));if(gen===generation){$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';message('Room PIN updated. Existing members stay connected.');}}catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;renderRoom();}});
@@ -14962,7 +15001,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    $('ppMusicSkip').disabled=!item||busy||!hosting;
    const votePanel=$('ppMusicVotePanel'),voteButton=$('ppMusicVoteSkip'),voted=!!state?.skip_voted,votes=Number(state?.skip_votes)||0,needed=Number(state?.skip_needed)||1,connected=Number(state?.connected)||1;
    votePanel.hidden=!item;voteButton.disabled=!item||busy||!state?.host_active;voteButton.setAttribute('aria-pressed',String(voted));voteButton.querySelector('span').textContent=voted?'Withdraw skip vote':'Vote to skip';$('ppMusicVoteCount').textContent=votes+' / '+needed;$('ppMusicVoteHint').textContent=state?.host_active?('Requires '+needed+' of '+connected+' connected '+(connected===1?'device':'devices')+' · '+(voted?'You voted':'Majority vote')):'Waiting for host';
-   $('ppMusicStart').disabled=busy||!hosting;
+   $('ppMusicStart').disabled=busy||!hosting||!!(item&&!widgetReady&&!trackFailed);
    $('ppMusicClaim').disabled=busy;
    $('ppMusicRequest').disabled=busy;
    $('ppMusicRelease').disabled=busy;
@@ -14986,11 +15025,15 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    parent.replaceChildren(frag);
  }
  function accept(data){state=data;if(room&&data.owner!==undefined){room.name=data.name||room.name;room.owner=!!data.owner;}if(hosting&&!data.is_host){loseHost('Host session expired. Playback stopped.');}status(hosting?'Host device':data.host_active?'Host connected':'No host online',!!data.host_active);render();}
- function videoId(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.youtube.com'&&u.pathname==='/watch'&&/^[A-Za-z0-9_-]{11}$/.test(u.searchParams.get('v')||'')?u.searchParams.get('v'):null;}catch(_){return null;}}
- let widgetReady=false, playback=null;
- function resetTrack(){playerEpoch++;clearTimeout(autoplayTimer);clearTimeout(readyTimer);clearInterval(endWatch);autoplayTimer=readyTimer=endWatch=0;currentWidgetId=null;trackFailed=false;finishSent=false;playback=null;hint('');}
- function clearPlayer(){resetTrack();const old=widget;widget=null;widgetReady=false;if(old)try{old.destroy();}catch(_){}player.replaceChildren();player.hidden=true;}
- function idlePlayer(){resetTrack();if(widget&&!widgetReady){clearPlayer();return;}if(widget)try{widget.pauseVideo();}catch(_){}player.hidden=true;}
+ function videoId(value){try{const u=new URL(value);return u.protocol==='https:'&&['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)&&u.pathname==='/watch'&&/^[A-Za-z0-9_-]{11}$/.test(u.searchParams.get('v')||'')?u.searchParams.get('v'):null;}catch(_){return null;}}
+ let widgetReady=false, playback=null, loadedVideos=[], wakeLock=null, wakePending=false, wakeEpoch=0, transitionTimer=0;
+ function wakeStatus(t){$('ppMusicWakeStatus').textContent=t;}
+ function releaseWake(){wakeEpoch++;const lock=wakeLock;wakeLock=null;if(lock)void lock.release().catch(()=>{});wakeStatus('Keeps the host screen on while playback is active.');}
+ async function keepAwake(){if(!open||!hosting||!running||document.hidden||!$('ppMusicWake').checked||wakeLock||wakePending)return;if(!navigator.wakeLock?.request){wakeStatus('Screen wake lock unavailable. Keep your phone awake manually.');return;}wakePending=true;const epoch=wakeEpoch;try{const lock=await navigator.wakeLock.request('screen');if(epoch!==wakeEpoch||!open||!hosting||!running||document.hidden||!$('ppMusicWake').checked){await lock.release();return;}wakeLock=lock;wakeStatus('Screen awake while Music is open.');lock.addEventListener('release',()=>{if(wakeLock===lock){wakeLock=null;wakeStatus('Screen wake lock released. Keep this page visible.');}});}catch(_){wakeStatus('Could not keep screen awake. Check your device settings.');}finally{wakePending=false;}}
+ $('ppMusicWake').addEventListener('change',()=>{if($('ppMusicWake').checked)void keepAwake();else releaseWake();});
+ function resetTrack(){playerEpoch++;clearTimeout(autoplayTimer);clearTimeout(readyTimer);clearTimeout(transitionTimer);clearInterval(endWatch);autoplayTimer=readyTimer=endWatch=transitionTimer=0;currentWidgetId=null;trackFailed=false;finishSent=false;playback=null;hint('');}
+ function clearPlayer(){resetTrack();releaseWake();const old=widget;widget=null;widgetReady=false;loadedVideos=[];if(old)try{old.destroy();}catch(_){}player.replaceChildren();player.hidden=true;}
+ function idlePlayer(){resetTrack();loadedVideos=[];if(widget&&!widgetReady){clearPlayer();return;}if(widget)try{widget.stopVideo();}catch(_){}player.hidden=true;}
  function loseHost(reason){running=false;hosting=false;hostToken=null;clearPlayer();if(reason)message(reason,true);render();}
  function ensureWidget(){
    if(window.YT?.Player)return Promise.resolve();if(apiPromise)return apiPromise;
@@ -14999,39 +15042,50 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
      const ready=()=>{try{if(typeof prior==='function')prior();}catch(_){}finish(!!window.YT?.Player);};window.onYouTubeIframeAPIReady=ready;const timer=setTimeout(()=>finish(false),15000);s.onerror=()=>finish(false);document.head.append(s);
    });return apiPromise;
  }
- function activePlayback(p){return !!p&&p===playback&&p.epoch===playerEpoch&&open&&hosting&&running&&state?.current?.id===p.id;}
- function matchesVideo(p){try{return videoId(widget.getVideoUrl())===p.video;}catch(_){return false;}}
- function failPlayback(p,text){if(!activePlayback(p))return;trackFailed=true;clearTimeout(autoplayTimer);clearTimeout(readyTimer);clearInterval(endWatch);hint(text);}
- function startVideo(p,reload=false){if(!activePlayback(p)||!widgetReady)return;if(document.hidden){hint('Return to this page and select Resume playback.');return;}
-   try{if(reload)widget.loadVideoById({videoId:p.video,startSeconds:0});else widget.playVideo();}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');return;}
-   if(!p.played)hint('Starting YouTube…');clearTimeout(autoplayTimer);autoplayTimer=setTimeout(()=>{if(activePlayback(p)&&!p.played&&!trackFailed)hint('YouTube has not started playback. Press play inside the video or select Resume playback.');},12000);
+ function activePlayback(p){return !!p&&p===playback&&p.epoch===playerEpoch&&open&&hosting&&state?.current?.id===p.id;}
+ function actualVideo(){try{return videoId(widget.getVideoUrl());}catch(_){return null;}}
+ function playerIndex(){try{const i=widget.getPlaylistIndex();return Number.isInteger(i)&&i>=0?i:-1;}catch(_){return -1;}}
+ function playerStateValue(){try{return widget.getPlayerState();}catch(_){return -1;}}
+ function upcomingVideos(item){const queue=state?.queue||[],library=state?.auto_dj===false?[]:(state?.playlist||[]).slice().sort((a,b)=>(a.last_played||'').localeCompare(b.last_played||''));return [...new Set([item,...queue,...library].map(t=>videoId(t?.url)).filter(Boolean))].slice(0,100);}
+ function preferredNext(p){const i=loadedVideos.indexOf(p?.video);return i>=0&&loadedVideos[i+1]?'https://www.youtube.com/watch?v='+loadedVideos[i+1]:null;}
+ function failPlayback(p,text){if(!activePlayback(p))return;trackFailed=true;clearTimeout(autoplayTimer);clearTimeout(readyTimer);hint(text);render();}
+ function playbackDeadline(p){clearTimeout(autoplayTimer);if(running&&!p.played)autoplayTimer=setTimeout(()=>{if(activePlayback(p)&&running&&!p.played&&!trackFailed)hint('YouTube has not started playback. Select Resume playback or play inside the video.');},12000);}
+ function startVideo(p){if(!activePlayback(p)||!widgetReady||document.hidden)return;try{widget.playVideo();if(!p.played)hint('Starting YouTube…');playbackDeadline(p);}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');}}
+ function selectPlaylist(p){if(!activePlayback(p)||!widgetReady)return;const list=upcomingVideos(state.current);if(!list.length){failPlayback(p,'No valid YouTube videos in queue.');return;}loadedVideos=list;p.awaiting=true;try{widget.setLoop(false);widget.setShuffle(false);}catch(_){}try{if(running&&!document.hidden){widget.loadPlaylist(list,0,0);hint('Loading upcoming playlist…');playbackDeadline(p);}else{widget.cuePlaylist(list,0,0);hint('Playlist ready — select Start playback once.');} }catch(_){failPlayback(p,'Could not load YouTube playlist. Select Resume playback or Skip.');}}
+ function syncMetadata(p){if(p.metadata)return;let info={};try{info=widget.getVideoData?.()||{};}catch(_){}if(!info.title)return;p.metadata=true;serial(async()=>{if(!activePlayback(p))return;try{accept(await request('metadata',{id:p.id,title:String(info.title).slice(0,160),artist:String(info.author||state.current?.artist||'').slice(0,100)}));}catch(_){}});}
+ function finishPlayback(p,completed){if(!activePlayback(p)||!running||finishSent||trackFailed)return;finishSent=true;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);const preferred=preferredNext(p);void advance(completed,p.id,preferred);}
+ function detectState(){const p=playback;if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
+   if(v&&v!==p.video){if(!p.awaiting&&p.played&&(st===1||st===3||st===5)){const complete=p.duration>0&&p.progress>=p.duration*.85&&p.lastPos>=p.duration-4;finishPlayback(p,complete);}return;}
+   if(v!==p.video)return;
+   if(st===1){p.awaiting=false;if(!running){running=true;void keepAwake();render();}if(!p.played){p.played=true;hint('');clearTimeout(autoplayTimer);syncMetadata(p);}else if(!p.ended){hint('');}let pos=0;try{pos=Number(widget.getCurrentTime());p.duration=Number(widget.getDuration())||p.duration;}catch(_){}const now=Date.now();if(Number.isFinite(pos)){if(p.lastAt&&pos>=p.lastPos){const elapsed=(now-p.lastAt)/1000,delta=pos-p.lastPos;if(elapsed<5&&delta<=elapsed+1)p.progress+=Math.min(delta,elapsed+.25);}p.lastAt=now;p.lastPos=pos;}}
+   else if(st===0&&p.played&&!p.ended){p.ended=true;const complete=p.duration>0&&p.progress>=p.duration*.85;transitionTimer=setTimeout(()=>finishPlayback(p,complete),1100);}
+   else if(st===2){p.lastAt=0;if(p.played&&!p.ended)hint('Playback paused. Select Resume playback when ready.');}
+   else if(st===5){p.awaiting=false;if(!running)hint('Playlist ready — select Start playback once.');}
  }
- function playerState(e){const p=playback;if(e.target!==widget||!activePlayback(p)||trackFailed||!matchesVideo(p))return;
-   if(e.data===1){if(document.hidden){try{widget.pauseVideo();}catch(_){}hint('Return to this page and select Resume playback.');return;}p.played=true;clearTimeout(autoplayTimer);hint('');
-     if(!p.metadata){p.metadata=true;let info={};try{info=widget.getVideoData?.()||{};}catch(_){}if(info.title){serial(async()=>{if(!activePlayback(p))return;try{accept(await request('metadata',{id:p.id,title:String(info.title).slice(0,160),artist:String(info.author||state.current?.artist||'').slice(0,100)}));}catch(_){}});}}
-   }else if(e.data===0&&p.played&&!finishSent){finishSent=true;clearTimeout(autoplayTimer);clearInterval(endWatch);let d=p.duration;try{d=Number(widget.getDuration())||d;}catch(_){}const completed=d>0&&p.progress>=d*.85;void advance(completed,p.id);}
-   else if(e.data===2){p.lastAt=0;clearTimeout(autoplayTimer);if(p.played)hint('Playback paused.');}
- }
- function playerBlocked(e){const p=playback;if(e.target!==widget||!activePlayback(p))return;clearTimeout(autoplayTimer);hint('YouTube reports that autoplay is blocked. Press play inside the video or select Resume playback.');}
- function playerError(e){const p=playback;if(e.target!==widget||!activePlayback(p))return;const descriptions={2:'Invalid YouTube video.',5:'YouTube could not play this video.',100:'This video is unavailable or private.',101:'This video does not permit embedding.',150:'This video does not permit embedding.',153:'YouTube requires a valid website referrer. Open the hosted HTTPS version of this app.'};failPlayback(p,(descriptions[e.data]||'YouTube playback error ('+e.data+').')+' Select Resume playback or Skip.');}
+ function playerState(e){if(e.target===widget)detectState();}
+ function playerBlocked(e){const p=playback;if(e.target!==widget||!activePlayback(p))return;clearTimeout(autoplayTimer);hint('YouTube reports autoplay was blocked. Select Resume playback or press play inside the video.');}
+ function playerError(e){const p=playback;if(e.target!==widget||!activePlayback(p)||finishSent)return;const descriptions={2:'Invalid YouTube video.',5:'YouTube could not play this video.',100:'This video is unavailable or private.',101:'This video does not permit embedding.',150:'This video does not permit embedding.',153:'YouTube needs a valid website referrer. Open the hosted HTTPS version of this app.'};failPlayback(p,(descriptions[e.data]||'YouTube playback error ('+e.data+').')+' Select Resume playback or Skip.');}
  async function loadTrack(item){
-   if(!open||!hosting||!running||!item||item.id===currentWidgetId)return;
-   if(widget&&!widgetReady)clearPlayer();else resetTrack();const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0};playback=p;hint('Loading YouTube player…');
-   try{if(!video)throw Error('Invalid YouTube link. Skip to continue.');await ensureWidget();if(!activePlayback(p))return;
-     player.hidden=false;
-     if(widget&&widgetReady){startVideo(p,true);}else{
-       const frame=document.createElement('iframe');frame.title='YouTube video player';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';const params=new URLSearchParams({enablejsapi:'1',playsinline:'1',autoplay:'0',controls:'1',rel:'0'});if(/^https?:$/.test(location.protocol))params.set('origin',location.origin);frame.src='https://www.youtube.com/embed/'+video+'?'+params.toString();player.replaceChildren(frame);
-       widget=new YT.Player(frame,{events:{onReady:e=>{if(e.target!==widget||!activePlayback(p))return;widgetReady=true;clearTimeout(readyTimer);startVideo(p,false);},onStateChange:playerState,onAutoplayBlocked:playerBlocked,onError:playerError}});
-       readyTimer=setTimeout(()=>{if(activePlayback(p)&&!widgetReady)failPlayback(p,'YouTube player did not initialise. Check your connection or select Resume playback.');},18000);
+   if(!open||!hosting||!item||item.id===currentWidgetId)return;
+   const old=playback, oldVideo=old?.video; if(widget&&!widgetReady)clearPlayer();else resetTrack();const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0,awaiting:true,ended:false};playback=p;hint('Preparing YouTube playlist…');
+   try{if(!video)throw Error('Invalid YouTube link. Skip to continue.');if(!/^https?:$/.test(location.protocol))throw Error('Open the hosted HTTPS website to use YouTube playback (error 153 on local files).');await ensureWidget();if(!activePlayback(p))return;player.hidden=false;
+     if(widget&&widgetReady){const idx=loadedVideos.indexOf(video),actual=actualVideo(),st=playerStateValue();
+       if(oldVideo!==video&&idx>=0&&actual===video&&[1,3].includes(st)){p.awaiting=false;detectState();}
+       else if(idx>=0&&oldVideo!==video&&running&&!document.hidden){try{widget.playVideoAt(idx);hint('Selecting queued video…');playbackDeadline(p);}catch(_){selectPlaylist(p);}}
+       else {selectPlaylist(p);}
+     }else{
+       const frame=document.createElement('iframe');frame.title='YouTube video player';frame.allow='autoplay; encrypted-media; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';const params=new URLSearchParams({enablejsapi:'1',playsinline:'1',autoplay:'0',controls:'1',rel:'0',origin:location.origin});frame.src='https://www.youtube.com/embed/'+video+'?'+params.toString();player.replaceChildren(frame);
+       widget=new YT.Player(frame,{events:{onReady:e=>{if(e.target!==widget||!activePlayback(p))return;widgetReady=true;clearTimeout(readyTimer);selectPlaylist(p);render();},onStateChange:playerState,onAutoplayBlocked:playerBlocked,onError:playerError}});
+       readyTimer=setTimeout(()=>{if(activePlayback(p)&&!widgetReady)failPlayback(p,'YouTube player did not initialise. Select Resume playback to retry.');},18000);
      }
-     endWatch=setInterval(()=>{if(!activePlayback(p)||!widgetReady||trackFailed||finishSent||!matchesVideo(p))return;try{const status=widget.getPlayerState(),pos=Number(widget.getCurrentTime()),now=Date.now();p.duration=Number(widget.getDuration())||p.duration;if(status===1&&Number.isFinite(pos)){if(p.lastAt&&pos>=p.lastPos){const elapsed=(now-p.lastAt)/1000,delta=pos-p.lastPos;if(elapsed<4&&delta<=elapsed+1)p.progress+=Math.min(delta,elapsed+.25);}p.lastAt=now;p.lastPos=pos;if(!p.played)playerState({target:widget,data:1});}else{p.lastAt=0;if(status===0&&p.played)playerState({target:widget,data:0});}}catch(_){}},1000);
-   }catch(e){failPlayback(p,e.message||'YouTube player unavailable.');}
+     endWatch=setInterval(detectState,500);
+   }catch(e){failPlayback(p,e.message||'YouTube player unavailable.');}finally{render();}
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&widget&&widgetReady&&hosting){try{widget.pauseVideo();}catch(_){}if(playback)playback.lastAt=0;hint('Return to this page and select Resume playback.');}});
- async function reconcile(){if(!open||!hosting||!running)return;if(state?.current){await loadTrack(state.current);}else{idlePlayer();hint('Waiting for requests or available Staff Playlist tracks.');}}
- function advance(completed=false,id=state?.current?.id||null){
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseWake();if(widget&&widgetReady&&hosting){try{widget.pauseVideo();}catch(_){}if(playback)playback.lastAt=0;hint('Return to this page and select Resume playback.');}}else if(running&&hosting)void keepAwake();});
+ async function reconcile(){if(!open||!hosting)return;if(state?.current){await loadTrack(state.current);}else{idlePlayer();hint('Waiting for requests or available Staff Playlist tracks.');}}
+ function advance(completed=false,id=state?.current?.id||null,preferred=null){
    const token=hostToken,gen=generation;
-   return serial(async()=>{if(!open||!hosting||!running||gen!==generation||token!==hostToken)return;if((state?.current?.id||null)!==id){await reconcile();return;}busy=true;render();try{const data=await request('next',{id,completed},token);if(gen!==generation)return;accept(data);await reconcile();}catch(e){if(gen===generation){if(e.message==='Track has changed.'){try{accept(await request('state',{},token));await reconcile();}catch(err){message(err.message,true);running=false;clearPlayer();}}else{message(e.message,true);running=false;clearPlayer();}render();}}finally{busy=false;render();}});
+   return serial(async()=>{if(!open||!hosting||!running||gen!==generation||token!==hostToken)return;if((state?.current?.id||null)!==id){await reconcile();return;}busy=true;render();try{const data=await request('next',{id,completed,preferred_url:preferred},token);if(gen!==generation)return;accept(data);await reconcile();}catch(e){if(gen===generation){if(e.message==='Track has changed.'){try{accept(await request('state',{},token));await reconcile();}catch(err){message(err.message,true);running=false;clearPlayer();}}else{message(e.message,true);running=false;clearPlayer();}render();}}finally{busy=false;render();}});
  }
  function refresh(){
    if(!open||refreshing)return Promise.resolve();refreshing=true;const gen=generation;
@@ -15040,12 +15094,12 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
      if(!room){const data=await request('list',{},null,null);if(open&&gen===generation&&!room)renderRooms(data.rooms||[]);return;}
      const heartbeat=hosting&&Date.now()-heartbeatAt>10000;
      const data=await request(heartbeat?'heartbeat':'state');if(!open||gen!==generation)return;if(heartbeat)heartbeatAt=Date.now();accept(data);
-     if(hosting&&running){if(state.current){await reconcile();}else if(Date.now()>nextAttemptAt){nextAttemptAt=Date.now()+10000;const next=await request('next',{id:null,completed:false});if(gen===generation){accept(next);await reconcile();}}}
+     if(hosting){if(state.current){await reconcile();}else if((running||state.queue?.length|| (state.auto_dj!==false&&state.playlist?.length))&&Date.now()>nextAttemptAt){nextAttemptAt=Date.now()+10000;const next=await request('next',{id:null,completed:false});if(gen===generation){accept(next);await reconcile();}}}
    }catch(e){if(open&&gen===generation){if(e.reason==='expired'||e.reason==='unauthorized'){resetRoom(e.message);return;}roomStatus('Connection unavailable');status('Connection unavailable');if(hosting)loseHost('Connection lost. Playback stopped; become host again to continue.');else message('Unable to refresh music. Try again.',true);}}
    finally{refreshing=false;}});
  }
  function hide(){
-   lockPlaylist();open=false;generation++;clearInterval(polling);polling=0;const token=hostToken,roomId=room?.room;hosting=false;running=false;hostToken=null;clearPlayer();state=null;lastSignature='';roomsSignature='';$('ppMusicPermission').checked=false;$('ppMusicRoomPin').value='';$('ppMusicNewPin').value='';$('ppMusicPinForm').hidden=true;
+   lockPlaylist();lockRoomAdmin();open=false;generation++;clearInterval(polling);polling=0;const token=hostToken,roomId=room?.room;hosting=false;running=false;hostToken=null;clearPlayer();state=null;lastSignature='';roomsSignature='';$('ppMusicPermission').checked=false;$('ppMusicRoomPin').value='';$('ppMusicNewPin').value='';$('ppMusicPinForm').hidden=true;
    if(token)void serial(()=>request('release',{},token,roomId)).catch(()=>{});
  }
  function show(){if(open)return;open=true;generation++;room=readRoom();state=null;lastSignature='';roomsSignature='';status('Connecting…');message('');render();void refresh();polling=setInterval(()=>void refresh(),6000);}
@@ -15064,10 +15118,10 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;render();}
  }
  $('ppMusicRequestForm').addEventListener('submit',e=>{e.preventDefault();void enqueue($('ppMusicUrl').value.trim());});
- $('ppMusicHostForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!open||!room?.owner||!$('ppMusicPermission').checked)return;const gen=generation,token=room.token,roomId=room.room;busy=true;render();try{const data=await serial(()=>request('claim',{authorised:true},token,roomId));if(gen!==generation){void serial(()=>request('release',{},token,roomId)).catch(()=>{});return;}hostToken=token;hosting=true;running=false;heartbeatAt=Date.now();$('ppMusicPermission').checked=false;accept(data);message('This device is the host. Select Start playback when ready.');}
+ $('ppMusicHostForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!open||!room?.owner||!$('ppMusicPermission').checked)return;const gen=generation,token=room.token,roomId=room.room;busy=true;render();try{const data=await serial(()=>request('claim',{authorised:true},token,roomId));if(gen!==generation){void serial(()=>request('release',{},token,roomId)).catch(()=>{});return;}hostToken=token;hosting=true;running=false;heartbeatAt=Date.now();$('ppMusicPermission').checked=false;accept(data);message('This device is the host. Wait for the playlist to prepare, then select Start playback.');if(state.current)await reconcile();else if(state.queue?.length||(state.auto_dj!==false&&state.playlist?.length)){const next=await serial(()=>request('next',{id:null,completed:false},token,roomId));if(gen===generation){accept(next);await reconcile();}}}
    catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});
- $('ppMusicStart').addEventListener('click',()=>{if(!hosting||busy)return;running=true;message('');if(widget&&state?.current?.id===currentWidgetId&&!trackFailed){if(widgetReady&&playback)startVideo(playback);else{clearPlayer();void reconcile();}render();return;}if(trackFailed){clearPlayer();}if(state?.current){void reconcile();}else void advance(false,null);render();});
- $('ppMusicSkip').addEventListener('click',()=>{if(!hosting||busy||!state?.current)return;running=true;idlePlayer();void advance(false,state.current.id);});
+ $('ppMusicStart').addEventListener('click',()=>{if(!hosting||busy)return;running=true;message('');void keepAwake();if(widget&&widgetReady&&state?.current?.id===currentWidgetId&&!trackFailed){startVideo(playback);render();return;}if(trackFailed){clearPlayer();void keepAwake();}if(state?.current){void reconcile();}else void advance(false,null);render();});
+ $('ppMusicSkip').addEventListener('click',()=>{if(!hosting||busy||!state?.current)return;running=true;const p=playback;if(p){finishSent=true;clearTimeout(transitionTimer);try{widget?.pauseVideo();}catch(_){}}void advance(false,state.current.id,preferredNext(p));});
  $('ppMusicVoteSkip').addEventListener('click',()=>{if(!open||!room||busy||!state?.current||!state?.host_active)return;const id=state.current.id,gen=generation;busy=true;render();void serial(async()=>{try{if(gen!==generation||state?.current?.id!==id)return;const data=await request('vote_skip',{id});if(gen!==generation)return;accept(data);message(data.vote_skipped?'Song skipped by majority vote.':data.skip_voted?'Skip vote added.':'Skip vote withdrawn.');await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
  $('ppMusicAuto').addEventListener('change',e=>{if(!hosting||busy)return;const gen=generation,enabled=e.target.checked;busy=true;render();void serial(async()=>{try{if(gen===generation)accept(await request('auto',{enabled}));}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
  $('ppMusicRelease').addEventListener('click',()=>{const token=hostToken,roomId=room?.room;if(!token)return;running=false;hosting=false;hostToken=null;clearPlayer();render();void serial(async()=>{try{const data=await request('release',{},token,roomId);if(open&&room?.room===roomId)accept(data);}catch(_){if(open)message('Host stopped on this device. The shared lease expires automatically.',true);}});});
@@ -15076,7 +15130,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    if(!window.confirm(action==='playlist_block'?'Block this song from requests and Auto DJ in every music room?':'Remove this song from the shared Staff Playlist? It can be added again if requested.'))return;
    const gen=generation,token=room.token,roomId=room.room,password=playlistPassword;busy=true;adminStatus();render();void serial(async()=>{try{if(gen!==generation||room?.room!==roomId||!playlistPassword)return;await request(action,{url},token,roomId,password);if(gen!==generation)return;accept(await request('state',{},token,roomId));adminStatus(action==='playlist_block'?'Track blocked across all rooms.':'Track removed from the Staff Playlist.');await reconcile();}catch(err){if(gen===generation){if(err.reason==='admin_required')lockPlaylist();adminStatus(err.message);}}finally{busy=false;render();}});return;
    }if(!hosting||busy||action!=='remove')return;const gen=generation;busy=true;render();void serial(async()=>{try{if(gen!==generation)return;const oldId=state?.current?.id;accept(await request(action,{url}));if(oldId&&!state.current)idlePlayer();await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
- window.addEventListener('pagehide',()=>{lockPlaylist();if(hostToken){try{fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'release',token:hostToken,room:room?.room}),keepalive:true}).catch(()=>{});}catch(_){}running=false;hosting=false;hostToken=null;clearPlayer();}});
+ window.addEventListener('pagehide',()=>{lockPlaylist();lockRoomAdmin();if(hostToken){try{fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'release',token:hostToken,room:room?.room}),keepalive:true}).catch(()=>{});}catch(_){}running=false;hosting=false;hostToken=null;clearPlayer();}});
  window.addEventListener('pageshow',()=>{if(open)void refresh();});
  if(!page.hidden)show();
 })();
