@@ -5916,7 +5916,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div>
 <h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.20</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.20.2</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -5991,6 +5991,16 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   <details id="ppMusicLibrary" class="pp-music-disclosure pp-music-library" open><summary>Staff Playlist <span id="ppMusicPlaylistCount" class="pp-music-count">0</span></summary><div class="pp-music-detail">
    <p class="pp-music-muted">Successfully played requests build the playlist automatically. Auto DJ uses this library, with recent tracks avoided when possible.</p>
    <label class="pp-music-search-label" for="ppMusicSearch">Search playlist</label><input id="ppMusicSearch" type="search" placeholder="Search songs or artists" autocomplete="off">
+   <div id="ppMusicPlaylistAdmin" class="pp-music-admin">
+    <button id="ppMusicManage" type="button">Manage playlist</button>
+    <form id="ppMusicAdminForm" class="pp-music-form" hidden>
+     <label for="ppMusicAdminPassword">Administrator password</label>
+     <input id="ppMusicAdminPassword" type="password" autocomplete="off" maxlength="256" required placeholder="Enter administrator password">
+     <div class="pp-music-admin-buttons"><button id="ppMusicUnlock" class="pp-music-primary" type="submit">Unlock</button><button id="ppMusicAdminCancel" type="button">Cancel</button></div>
+    </form>
+    <p id="ppMusicAdminStatus" class="pp-music-muted" hidden>Playlist management unlocked. Changes apply to all music rooms.</p>
+    <p id="ppMusicAdminError" class="pp-music-muted" role="status" hidden></p>
+   </div>
    <div id="ppMusicPlaylist" class="pp-music-list"><p class="pp-music-muted">Your playlist grows as songs finish playing.</p></div>
   </div></details>
  </div>
@@ -14347,7 +14357,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.20';
+ const version='4.20.2';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -14863,6 +14873,11 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 </style>
 
 <style id="pp-music-room-style">
+#ppMusicPage .pp-music-admin{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+#ppMusicPage .pp-music-admin-buttons{display:flex;gap:8px}
+#ppMusicPage .pp-music-admin-buttons>button{flex:1;min-width:0}
+#ppMusicPage #ppMusicAdminError{color:var(--error-color,#c94343)}
+
 #ppMusicPage .pp-music-room-card{grid-column:1/-1}
 #ppMusicPage:not(.pp-music-joined)>.pp-music-card:not(.pp-music-room-card){display:none!important}
 #ppMusicPage [hidden]{display:none!important}
@@ -14880,16 +14895,21 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  const $=id=>document.getElementById(id), page=$('ppMusicPage');if(!page)return;
  const endpoint=PALLET_SUPABASE_URL+'/functions/v1/pallet-music';
  const notice=$('ppMusicNotice'), player=$('ppMusicPlayer');
- let room=null, roomsSignature='', joiningRoom=null, open=false, generation=0, polling=0, state=null, hostToken=null, hosting=false, running=false, busy=false, refreshing=false, widget=null, currentWidgetId=null, playerEpoch=0, heartbeatAt=0, nextAttemptAt=0, apiPromise=null, commandTail=Promise.resolve(), lastSignature='', trackProgress=0, lastProgressAt=0, lastPosition=0, trackDuration=0, originalDuration=0, finishSent=false, trackFailed=false;
+ let room=null, roomsSignature='', joiningRoom=null, open=false, generation=0, polling=0, state=null, hostToken=null, hosting=false, running=false, busy=false, refreshing=false, widget=null, currentWidgetId=null, playerEpoch=0, heartbeatAt=0, nextAttemptAt=0, apiPromise=null, commandTail=Promise.resolve(), lastSignature='', trackProgress=0, lastProgressAt=0, lastPosition=0, trackDuration=0, originalDuration=0, finishSent=false, trackFailed=false, autoplayTimer=0;
  function status(message,live=false){const n=$('ppMusicConnection');n.classList.toggle('live',live);n.lastElementChild.textContent=message;}
  function message(text,error=false){notice.textContent=text;notice.classList.toggle('error',error);}
  function hint(text){const n=$('ppMusicPlayerHint');n.textContent=text;n.hidden=!text;}
+ let playlistPassword='';
  const roomKey='png-music-room-v2';
+ function adminStatus(text=''){const el=$('ppMusicAdminError');el.textContent=text;el.hidden=!text;}
+ function lockPlaylist(){playlistPassword='';$('ppMusicAdminPassword').value='';$('ppMusicAdminForm').hidden=true;adminStatus();lastSignature='';}
+ function renderAdmin(){const unlocked=!!playlistPassword;$('ppMusicManage').textContent=unlocked?'Lock playlist':'Manage playlist';$('ppMusicManage').disabled=busy;$('ppMusicUnlock').disabled=busy;$('ppMusicAdminStatus').hidden=!unlocked;}
+
  function readRoom(){try{const v=JSON.parse(localStorage.getItem(roomKey)||'null');return v&&typeof v.room==='string'&&typeof v.token==='string'?v:null;}catch(_){return null;}}
  function saveRoom(value){room=value;try{if(value)localStorage.setItem(roomKey,JSON.stringify(value));else localStorage.removeItem(roomKey);}catch(_){}}
- async function request(action,extra={},token=room?.token||null,roomId=room?.room||null){
+ async function request(action,extra={},token=room?.token||null,roomId=room?.room||null,password=''){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
-   try{const r=await fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,token,room:roomId,...extra}),cache:'no-store',signal:controller.signal});
+   try{const r=await fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json',...(password?{'x-admin-password':password}:{})},body:JSON.stringify({action,token,room:roomId,...extra}),cache:'no-store',signal:controller.signal});
      const data=await r.json().catch(()=>null);if(!r.ok||!data?.ok){const err=Error(data?.error||'Music service unavailable.');err.reason=data?.reason;throw err;}return data;
    }finally{clearTimeout(timer);}
  }
@@ -14911,7 +14931,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    list.replaceChildren(frag);if(focus)list.querySelector('input')?.focus();
  }
  async function enterRoom(action,extra,id=null){if(!open||busy||room)return;const gen=generation;busy=true;renderRoom();try{const data=await serial(()=>request(action,extra,null,id));if(gen!==generation||!open){saveRoom(data);return;}saveRoom({room:data.room,token:data.token,name:data.name,owner:data.owner});joiningRoom=null;roomsSignature='';$('ppMusicRoomPin').value='';$('ppMusicCreateDetails').open=false;state=null;message(action==='create'?'Room started. Set up host playback when ready.':'Joined shared music room.');renderRoom();}catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;renderRoom();if(open&&room)void refresh();}}
- function resetRoom(reason){loseHost();saveRoom(null);state=null;lastSignature='';roomsSignature='';joiningRoom=null;$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';renderRoom();if(reason)message(reason,true);}
+ function resetRoom(reason){lockPlaylist();loseHost();saveRoom(null);state=null;lastSignature='';roomsSignature='';joiningRoom=null;$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';renderRoom();if(reason)message(reason,true);}
  $('ppMusicCreateForm').addEventListener('submit',e=>{e.preventDefault();void enterRoom('create',{name:$('ppMusicRoomName').value.trim(),pin:$('ppMusicRoomPin').value});});
  $('ppMusicRoomRefresh').addEventListener('click',()=>{roomsSignature='';void refresh();});
  $('ppMusicChangePin').addEventListener('click',()=>{$('ppMusicPinForm').hidden=false;$('ppMusicNewPin').focus();});
@@ -14920,7 +14940,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  $('ppMusicLeave').addEventListener('click',async()=>{if(!room||busy)return;if(room.owner&&!window.confirm('Close this room for everyone? The Staff Playlist will be kept.'))return;const gen=generation;busy=true;renderRoom();try{await serial(()=>request('leave'));if(gen===generation){resetRoom();message('Room left.');}}catch(e){if(gen===generation){if(e.reason==='expired'||e.reason==='unauthorized')resetRoom();else message(e.message,true);}}finally{busy=false;renderRoom();if(open)void refresh();}});
  function serial(fn){const result=commandTail.then(fn,fn);commandTail=result.catch(()=>{});return result;}
  function render(){
-   if(!open)return;renderRoom();if(!room)return;
+   if(!open)return;renderRoom();if(!room)return;renderAdmin();
    const item=state?.current;
    $('ppMusicTrack').textContent=item?.title||'Nothing selected';
    $('ppMusicArtist').textContent=item?.artist||(state?.queue?.length?'Waiting for the host to start playback.':'Request a song to get started.');
@@ -14936,7 +14956,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    $('ppMusicRelease').disabled=busy;
    $('ppMusicAuto').disabled=busy||!hosting;
    const query=$('ppMusicSearch').value.trim().toLowerCase();
-   const signature=JSON.stringify([state?.queue,state?.playlist,hosting,query]);
+   const signature=JSON.stringify([state?.queue,state?.playlist,hosting,!!playlistPassword,query]);
    if(signature!==lastSignature){lastSignature=signature;renderList($('ppMusicQueue'),state?.queue||[],false,'No songs requested yet.');renderList($('ppMusicPlaylist'),(state?.playlist||[]).filter(t=>[t.title,t.artist,t.requested_by].join(' ').toLowerCase().includes(query)).slice().sort((a,b)=>(b.last_played||'').localeCompare(a.last_played||'')),true,query?'No matching songs.':'Your playlist grows as songs finish playing.');}
  }
  function renderList(parent,items,library,empty){
@@ -14948,13 +14968,17 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
      const info=document.createElement('div');info.className='pp-music-info';const title=document.createElement('strong');title.textContent=item.title||'SoundCloud track';const subtitle=document.createElement('span');subtitle.className='pp-music-muted';subtitle.textContent=[item.artist,library?((item.plays||0)+' plays · First requested by '+(item.requested_by||'Staff')):'Requested by '+(item.requested_by||'Staff')].filter(Boolean).join(' · ');info.append(title,subtitle);row.append(icon,info);
      const buttons=document.createElement('div');buttons.className='pp-music-row-actions';
      const add=(text,action)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.dataset.musicAction=action;btn.dataset.url=item.url;buttons.append(btn);};
-     if(library)add('Request','request');if(hosting){if(!library)add('Remove','remove');add('Block','block');}
+     if(library){add('Request','request');if(playlistPassword){add('Remove','playlist_remove');add('Block','playlist_block');}}else if(hosting){add('Remove','remove');if(playlistPassword)add('Block','playlist_block');}
      if(buttons.childNodes.length)row.append(buttons);frag.append(row);
    }
    parent.replaceChildren(frag);
  }
  function accept(data){state=data;if(room&&data.owner!==undefined){room.name=data.name||room.name;room.owner=!!data.owner;}if(hosting&&!data.is_host){loseHost('Host session expired. Playback stopped.');}status(hosting?'Host device':data.host_active?'Host connected':'No host online',!!data.host_active);render();}
- function clearPlayer(){playerEpoch++;if(widget){try{widget.pause();}catch(_){}widget=null;}player.replaceChildren();player.hidden=true;currentWidgetId=null;trackProgress=0;lastProgressAt=0;lastPosition=0;trackDuration=0;originalDuration=0;finishSent=false;trackFailed=false;hint('');}
+ function resetTrack(){playerEpoch++;clearTimeout(autoplayTimer);autoplayTimer=0;currentWidgetId=null;trackProgress=0;lastProgressAt=0;lastPosition=0;trackDuration=0;originalDuration=0;finishSent=false;trackFailed=false;hint('');}
+ function unbindTrack(w){if(!w||!window.SC?.Widget)return;const E=SC.Widget.Events;for(const key of ['READY','PLAY','PAUSE','PLAY_PROGRESS','FINISH','ERROR'])if(E[key])try{w.unbind(E[key]);}catch(_){}}
+ function clearPlayer(){resetTrack();if(widget){unbindTrack(widget);try{widget.pause();}catch(_){}widget=null;}player.replaceChildren();player.hidden=true;}
+ function idlePlayer(){if(currentWidgetId!==null){resetTrack();unbindTrack(widget);if(widget)try{widget.pause();}catch(_){}}player.hidden=true;}
+
  function loseHost(reason){running=false;hosting=false;hostToken=null;clearPlayer();if(reason)message(reason,true);render();}
  function ensureWidget(){
    if(window.SC?.Widget)return Promise.resolve();
@@ -14962,28 +14986,36 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    apiPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://w.soundcloud.com/player/api.js';s.async=true;let done=false;const fail=()=>{if(done)return;done=true;clearTimeout(timer);s.remove();apiPromise=null;reject(Error('SoundCloud player could not load. Check your connection.'));};const timer=setTimeout(fail,15000);s.onload=()=>{if(done)return;if(!window.SC?.Widget){fail();return;}done=true;clearTimeout(timer);resolve();};s.onerror=fail;document.head.append(s);});return apiPromise;
  }
  async function loadTrack(item){
-   if(!open||!hosting||!running||!item)return;
-   if(item.id===currentWidgetId)return;
-   clearPlayer();const epoch=playerEpoch,id=item.id;currentWidgetId=id;hint('Loading SoundCloud player…');
+   if(!open||!hosting||!running||!item||item.id===currentWidgetId)return;
+   resetTrack();const epoch=playerEpoch,id=item.id;currentWidgetId=id;hint('Loading SoundCloud player…');
    try{
      await ensureWidget();if(epoch!==playerEpoch||!open||!hosting||!running||state?.current?.id!==id)return;
      const url=new URL(item.url);if(url.protocol!=='https:'||url.hostname!=='soundcloud.com'||!/^\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(url.pathname))throw Error('Invalid track link. Skip to continue.');
-     const iframe=document.createElement('iframe');iframe.title='SoundCloud player';iframe.allow='autoplay';iframe.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(item.url)+'&auto_play=true&visual=false&show_artwork=true&show_comments=false&show_reposts=false&show_teaser=false';iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');player.append(iframe);player.hidden=false;
-     widget=SC.Widget(iframe);const w=widget, E=SC.Widget.Events;const active=()=>open&&hosting&&running&&epoch===playerEpoch&&currentWidgetId===id;
-     w.bind(E.READY,()=>{if(!active())return;hint('Press play in the SoundCloud player if playback does not start automatically.');w.getDuration(d=>{if(active()&&Number.isFinite(d))trackDuration=d;});w.getCurrentSound(sound=>{if(!active()||!sound)return;originalDuration=Number(sound.full_duration||sound.duration||0);const title=String(sound.title||item.title||'').slice(0,160),artist=String(sound.user?.username||sound.publisher_metadata?.artist||item.artist||'').slice(0,100);serial(async()=>{if(!active())return;try{accept(await request('metadata',{id,title,artist}));}catch(_){}});});});
-     w.bind(E.PLAY,()=>{if(active()){hint('');lastProgressAt=0;}});
+     const reuse=!!widget,options={auto_play:true,visual:false,show_artwork:true,show_comments:false,show_reposts:false,show_teaser:false};
+     if(!reuse){const iframe=document.createElement('iframe');iframe.title='SoundCloud player';iframe.allow='autoplay';iframe.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(item.url)+'&auto_play=true&visual=false&show_artwork=true&show_comments=false&show_reposts=false&show_teaser=false';iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');player.append(iframe);widget=SC.Widget(iframe);}
+     player.hidden=false;
+     const w=widget,E=SC.Widget.Events;const active=()=>open&&hosting&&running&&epoch===playerEpoch&&currentWidgetId===id&&widget===w;
+     unbindTrack(w);let ready=false,played=false;
+     const started=()=>{if(!active())return;played=true;clearTimeout(autoplayTimer);autoplayTimer=0;hint('');};
+     const onReady=()=>{if(!active()||ready)return;ready=true;
+       w.getDuration(d=>{if(active()&&Number.isFinite(d))trackDuration=d;});
+       w.getCurrentSound(sound=>{if(!active()||!sound)return;originalDuration=Number(sound.full_duration||sound.duration||0);const title=String(sound.title||item.title||'').slice(0,160),artist=String(sound.user?.username||sound.publisher_metadata?.artist||item.artist||'').slice(0,100);serial(async()=>{if(!active())return;try{accept(await request('metadata',{id,title,artist}));}catch(_){}});});
+       // Explicitly start each newly loaded track in the same iframe. Never restart a manual pause after PLAY.
+       if(!played){try{w.play();}catch(_){}if(!played){autoplayTimer=setTimeout(()=>{if(!active()||played||trackFailed||finishSent)return;try{w.isPaused(paused=>{if(!active()||played||trackFailed||finishSent)return;if(paused){try{w.play();}catch(_){}if(!played)autoplayTimer=setTimeout(()=>{if(active()&&!played&&!trackFailed&&!finishSent)hint('Autoplay was blocked. Press play in the SoundCloud player to continue.');},2000);}});}catch(_){if(active()&&!played)hint('Press play in the SoundCloud player to continue.');}},1500);}}
+     };
+     w.bind(E.PLAY,()=>{if(active()&&(ready||!reuse)){started();lastProgressAt=0;}});
      w.bind(E.PAUSE,()=>{if(active())lastProgressAt=0;});
-     w.bind(E.PLAY_PROGRESS,e=>{if(!active())return;const pos=Number(e.currentPosition),now=Date.now();if(!Number.isFinite(pos))return;if(lastProgressAt&&pos>=lastPosition){const elapsed=now-lastProgressAt,delta=pos-lastPosition;if(elapsed<3000&&delta<elapsed+1500)trackProgress+=Math.min(delta,elapsed+250);}lastProgressAt=now;lastPosition=pos;});
-     w.bind(E.FINISH,()=>{if(!active()||finishSent||trackFailed)return;finishSent=true;
-       // Conservative: a short preview, seek or incomplete play must not enter the Staff Playlist.
+     w.bind(E.PLAY_PROGRESS,e=>{if(!active()||!ready)return;const pos=Number(e.currentPosition),now=Date.now();if(!Number.isFinite(pos))return;if(pos>0&&!played)started();if(lastProgressAt&&pos>=lastPosition){const elapsed=now-lastProgressAt,delta=pos-lastPosition;if(elapsed<3000&&delta<elapsed+1500)trackProgress+=Math.min(delta,elapsed+250);}lastProgressAt=now;lastPosition=pos;});
+     w.bind(E.FINISH,()=>{if(!active()||!ready||!played||finishSent||trackFailed)return;finishSent=true;clearTimeout(autoplayTimer);
        const expected=Math.max(trackDuration,originalDuration);const completed=expected>=35000&&trackProgress>=expected*.85&&lastPosition>=expected-5000;
        if(!completed)message('Track ended without verified full playback. It was not saved to the Staff Playlist.');
        void advance(completed,id);
      });
-     if(E.ERROR)w.bind(E.ERROR,()=>{if(!active())return;trackFailed=true;hint('This track cannot be played. Skip to continue.');});
+     if(E.ERROR)w.bind(E.ERROR,()=>{if(!active())return;trackFailed=true;clearTimeout(autoplayTimer);hint('This track cannot be played. Skip to continue.');});
+     if(reuse)w.load(item.url,{...options,callback:onReady});else w.bind(E.READY,onReady);
    }catch(error){if(epoch!==playerEpoch)return;trackFailed=true;hint(error.message||'Player unavailable. Skip or try again.');}
  }
- async function reconcile(){if(!open||!hosting||!running)return;if(state?.current){await loadTrack(state.current);}else{clearPlayer();hint('Waiting for requests or available Staff Playlist tracks.');}}
+ async function reconcile(){if(!open||!hosting||!running)return;if(state?.current){await loadTrack(state.current);}else{idlePlayer();hint('Waiting for requests or available Staff Playlist tracks.');}}
  function advance(completed=false,id=state?.current?.id||null){
    const token=hostToken,gen=generation;
    return serial(async()=>{if(!open||!hosting||!running||gen!==generation||token!==hostToken)return;busy=true;render();try{const data=await request('next',{id,completed},token);if(gen!==generation)return;accept(data);await reconcile();}catch(e){if(gen===generation){message(e.message,true);running=false;clearPlayer();render();}}finally{busy=false;render();}});
@@ -15000,13 +15032,17 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    finally{refreshing=false;}});
  }
  function hide(){
-   open=false;generation++;clearInterval(polling);polling=0;const token=hostToken,roomId=room?.room;hosting=false;running=false;hostToken=null;clearPlayer();state=null;lastSignature='';roomsSignature='';$('ppMusicPermission').checked=false;$('ppMusicRoomPin').value='';$('ppMusicNewPin').value='';$('ppMusicPinForm').hidden=true;
+   lockPlaylist();open=false;generation++;clearInterval(polling);polling=0;const token=hostToken,roomId=room?.room;hosting=false;running=false;hostToken=null;clearPlayer();state=null;lastSignature='';roomsSignature='';$('ppMusicPermission').checked=false;$('ppMusicRoomPin').value='';$('ppMusicNewPin').value='';$('ppMusicPinForm').hidden=true;
    if(token)void serial(()=>request('release',{},token,roomId)).catch(()=>{});
  }
  function show(){if(open)return;open=true;generation++;room=readRoom();state=null;lastSignature='';roomsSignature='';status('Connecting…');message('');render();void refresh();polling=setInterval(()=>void refresh(),6000);}
  window.addEventListener('pp:music-visibility',e=>e.detail?.open?show():hide());
  $('ppMusicRefresh').addEventListener('click',()=>void refresh());
  $('ppMusicSearch').addEventListener('input',render);
+ $('ppMusicManage').addEventListener('click',()=>{if(!room||busy)return;if(playlistPassword){lockPlaylist();render();return;}adminStatus();$('ppMusicAdminForm').hidden=!$('ppMusicAdminForm').hidden;if(!$('ppMusicAdminForm').hidden)$('ppMusicAdminPassword').focus();});
+ $('ppMusicAdminCancel').addEventListener('click',()=>{lockPlaylist();render();});
+ $('ppMusicAdminForm').addEventListener('submit',async e=>{e.preventDefault();if(!room||busy)return;const gen=generation,password=$('ppMusicAdminPassword').value,token=room.token,roomId=room.room;busy=true;adminStatus();render();try{await serial(()=>request('playlist_unlock',{},token,roomId,password));if(gen!==generation||room?.room!==roomId)return;playlistPassword=password;$('ppMusicAdminPassword').value='';$('ppMusicAdminForm').hidden=true;lastSignature='';}catch(err){if(gen===generation){$('ppMusicAdminPassword').value='';adminStatus(err.message);}}finally{busy=false;render();}});
+
  $('ppMusicInitials').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase();});
  try{$('ppMusicInitials').value=localStorage.getItem('png-music-initials-v1')||'';}catch(_){}
  async function enqueue(url){
@@ -15017,12 +15053,16 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  $('ppMusicRequestForm').addEventListener('submit',e=>{e.preventDefault();void enqueue($('ppMusicUrl').value.trim());});
  $('ppMusicHostForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!open||!room?.owner||!$('ppMusicPermission').checked)return;const gen=generation,token=room.token,roomId=room.room;busy=true;render();try{const data=await serial(()=>request('claim',{authorised:true},token,roomId));if(gen!==generation){void serial(()=>request('release',{},token,roomId)).catch(()=>{});return;}hostToken=token;hosting=true;running=false;heartbeatAt=Date.now();$('ppMusicPermission').checked=false;accept(data);message('This device is the host. Select Start playback when ready.');}
    catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});
- $('ppMusicStart').addEventListener('click',()=>{if(!hosting||busy)return;running=true;message('');if(widget&&state?.current?.id===currentWidgetId&&!trackFailed){try{widget.play();}catch(_){}render();return;}if(trackFailed)clearPlayer();if(state?.current){void reconcile();}else void advance(false,null);render();});
- $('ppMusicSkip').addEventListener('click',()=>{if(!hosting||busy||!state?.current)return;running=true;clearPlayer();void advance(false,state.current.id);});
+ $('ppMusicStart').addEventListener('click',()=>{if(!hosting||busy)return;running=true;message('');if(widget&&state?.current?.id===currentWidgetId&&!trackFailed){try{widget.play();}catch(_){}render();return;}if(trackFailed){idlePlayer();}if(state?.current){void reconcile();}else void advance(false,null);render();});
+ $('ppMusicSkip').addEventListener('click',()=>{if(!hosting||busy||!state?.current)return;running=true;idlePlayer();void advance(false,state.current.id);});
  $('ppMusicAuto').addEventListener('change',e=>{if(!hosting||busy)return;const gen=generation,enabled=e.target.checked;busy=true;render();void serial(async()=>{try{if(gen===generation)accept(await request('auto',{enabled}));}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
  $('ppMusicRelease').addEventListener('click',()=>{const token=hostToken,roomId=room?.room;if(!token)return;running=false;hosting=false;hostToken=null;clearPlayer();render();void serial(async()=>{try{const data=await request('release',{},token,roomId);if(open&&room?.room===roomId)accept(data);}catch(_){if(open)message('Host stopped on this device. The shared lease expires automatically.',true);}});});
- page.addEventListener('click',e=>{const btn=e.target.closest('button[data-music-action]');if(!btn)return;const action=btn.dataset.musicAction,url=btn.dataset.url;if(action==='request'){void enqueue(url);return;}if(!hosting||busy)return;if(action==='block'&&!window.confirm('Block this track from future requests and Auto DJ?'))return;const gen=generation;busy=true;render();void serial(async()=>{try{if(gen!==generation)return;const oldId=state?.current?.id;accept(await request(action,{url}));if(oldId&&!state.current)clearPlayer();await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
- window.addEventListener('pagehide',()=>{if(hostToken){try{fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'release',token:hostToken,room:room?.room}),keepalive:true}).catch(()=>{});}catch(_){}running=false;hosting=false;hostToken=null;clearPlayer();}});
+ page.addEventListener('click',e=>{const btn=e.target.closest('button[data-music-action]');if(!btn)return;const action=btn.dataset.musicAction,url=btn.dataset.url;if(action==='request'){void enqueue(url);return;}if(action==='playlist_remove'||action==='playlist_block'){
+   if(!playlistPassword||busy||!room)return;
+   if(!window.confirm(action==='playlist_block'?'Block this song from requests and Auto DJ in every music room?':'Remove this song from the shared Staff Playlist? It can be added again if requested and played.'))return;
+   const gen=generation,token=room.token,roomId=room.room,password=playlistPassword;busy=true;adminStatus();render();void serial(async()=>{try{if(gen!==generation||room?.room!==roomId||!playlistPassword)return;await request(action,{url},token,roomId,password);if(gen!==generation)return;accept(await request('state',{},token,roomId));adminStatus(action==='playlist_block'?'Track blocked across all rooms.':'Track removed from the Staff Playlist.');await reconcile();}catch(err){if(gen===generation){if(err.reason==='admin_required')lockPlaylist();adminStatus(err.message);}}finally{busy=false;render();}});return;
+   }if(!hosting||busy||action!=='remove')return;const gen=generation;busy=true;render();void serial(async()=>{try{if(gen!==generation)return;const oldId=state?.current?.id;accept(await request(action,{url}));if(oldId&&!state.current)idlePlayer();await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
+ window.addEventListener('pagehide',()=>{lockPlaylist();if(hostToken){try{fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'release',token:hostToken,room:room?.room}),keepalive:true}).catch(()=>{});}catch(_){}running=false;hosting=false;hostToken=null;clearPlayer();}});
  window.addEventListener('pageshow',()=>{if(open)void refresh();});
  if(!page.hidden)show();
 })();
