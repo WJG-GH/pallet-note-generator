@@ -5744,15 +5744,21 @@ html:has(body.theme-dark) body .desktop-page-menu .menu-separator {border-color:
 </style>
 <style id="pp-expiry-pill-v396">
 @media screen{
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-info{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;margin:5px 0 10px;}
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-info :is(.pp-recent-label-meta,.recent-basket-timestamp){margin:0!important;}
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill{display:inline-flex;align-items:center;gap:8px;min-height:26px;padding:4px 10px;border-radius:999px;background:var(--sh-live-bg,#203b28)!important;color:var(--sh-live-text,#65d47b)!important;border:0!important;font:700 13px/1.35 var(--v3-font,system-ui);letter-spacing:.01em;white-space:nowrap;box-sizing:border-box;}
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor;}
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="soon"]{background:#47391e!important;color:#f1c46b!important;}
-html body.v3-app.theme-light :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="soon"]{background:#fff0ce!important;color:#815000!important;}
-html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="expired"]{background:#462727!important;color:#ff9191!important;}
-html body.v3-app.theme-light :is(#recentLabelsCard,#recentBasketsCard) .pp-expiry-pill[data-state="expired"]{background:#fce5e5!important;color:#982e2e!important;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-info{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;margin:5px 0 10px;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-info :is(.pp-recent-label-meta,.recent-basket-timestamp){margin:0!important;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-pill{display:inline-flex;align-items:center;gap:8px;min-height:26px;padding:4px 10px;border-radius:999px;background:var(--sh-live-bg,#203b28)!important;color:var(--sh-live-text,#65d47b)!important;border:0!important;font:700 13px/1.35 var(--v3-font,system-ui);letter-spacing:.01em;white-space:nowrap;box-sizing:border-box;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-pill[data-state="soon"]{background:#47391e!important;color:#f1c46b!important;}
+html body.v3-app.theme-light :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-pill[data-state="soon"]{background:#fff0ce!important;color:#815000!important;}
+html body.v3-app :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-pill[data-state="expired"]{background:#462727!important;color:#ff9191!important;}
+html body.v3-app.theme-light :is(#recentLabelsCard,#recentBasketsCard,#productDbList) .pp-expiry-pill[data-state="expired"]{background:#fce5e5!important;color:#982e2e!important;}
 html body.v3-app #recentLabelsCard .pp-recent-label-actions>button:only-child{grid-column:1/-1;}
+html body.v3-app #productDbList .product-db-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;}
+html body.v3-app #productDbList .pp-product-retention{margin-left:auto;flex:0 0 auto;}
+html body.v3-app #productDbList .pp-expiry-pill{font-size:12px;gap:5px;padding:4px 8px;}
+html body.v3-app #productDbList .pp-expiry-pill .pp-expiry-text{-webkit-text-fill-color:currentColor!important;}
+html body.v3-app #productDbList .pp-expiry-pill[data-state="critical"]{background:#462727!important;color:#ff9191!important;}
+html body.v3-app.theme-light #productDbList .pp-expiry-pill[data-state="critical"]{background:#fce5e5!important;color:#982e2e!important;}
 }
 </style>
 <style id="pp-compact-history-v398">
@@ -5897,8 +5903,8 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <p class="hint">Storage on this browser only, separate from the online database.</p><div class="pp-stat-grid" id="ppDeviceStorageTiles"></div><div id="ppDeviceStorageBreakdown" class="pp-storage-list"></div><p class="hint" id="ppDeviceStorageStatus" role="status">Not measured</p>
 </div></details>
 <details class="pp-settings-disclosure pp-storage-disclosure"><summary>Data retention</summary><div class="pp-settings-disclosure-body">
-<div class="pp-storage-list"><div><span>Saved baskets</span><strong>7 days since update</strong></div><div><span>Recent custom labels</span><strong>30 days</strong></div><div><span>Shared handover access</span><strong>5 days</strong></div><div><span>Local basket recovery</span><strong>Up to 7 days</strong></div><div><span>Product database</span><strong>Until removed</strong></div><div><span>Device preferences</span><strong>Until reset</strong></div></div>
-<p class="hint">Scheduled basket and label deletion rules are configured. Handover expiry is an access limit; physical cleanup is separate. Other retention rules are not verified.</p>
+<div class="pp-storage-list"><div><span>Saved baskets</span><strong>7 days since update</strong></div><div><span>Recent custom labels</span><strong>30 days</strong></div><div><span>Shared handover access</span><strong>5 days</strong></div><div><span>Local basket recovery</span><strong>Up to 7 days</strong></div><div><span>Product database</span><strong>2 years since last use</strong></div><div><span>Expired product recovery</span><strong>30 days</strong></div><div><span>Device preferences</span><strong>Until reset</strong></div></div>
+<p class="hint">Scheduled basket, label and product cleanup is configured. Products are hidden after two years without recorded use, with a further 30 days to recover before daily cleanup. Handover expiry is an access limit; physical cleanup is separate.</p>
 </div></details>
 <details class="pp-settings-disclosure pp-storage-disclosure" id="ppStorageManagement" hidden><summary>Manage stored data</summary><div class="pp-settings-disclosure-body">
 <p class="hint">Use existing management controls for products, categories, labels, tasks, vendors and reported issues. Refresh storage after changes.</p>
@@ -5908,7 +5914,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div>
 <h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.17</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.18</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -6165,11 +6171,14 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <label>Quantity<input id="productDbQty" inputmode="numeric" maxlength="3" placeholder="QTY"/></label>
 <label class="expiry-toggle" style="grid-column:1/-1"><input id="productDbExpiryRequired" type="checkbox"/><span>EXPIRY DATE REQUIRED</span></label>
 </div>
+<p class="hint" id="ppProductRetentionEdit" hidden></p>
 <div class="actions product-db-save-actions" style="margin:12px 0"><button class="action primary" id="saveProductDb" type="button">Save product</button><button class="action" id="clearProductDb" type="button">Clear</button></div>
 </section>
 </div><p aria-live="polite" class="hint" id="productDbMessage" role="status"></p>
 <section aria-label="Product categories" class="database-subpanel database-list-panel">
 <h3>PRODUCT DATABASE</h3>
+<p class="hint">Product retention renews for two years when a valid barcode is used on a note. This is separate from stock expiry.</p>
+<p class="hint" id="ppProductUseStatus" role="status" aria-live="polite" hidden></p>
 <div id="productDbList"></div>
 </section>
 <section aria-label="Manage categories" class="database-subpanel admin-category-panel" id="categoryAdminPanel" hidden="">
@@ -6210,9 +6219,9 @@ function ppSetRecentLabelAdmin(password){
   ppRenderRecentLabels();
 }
 const ppBasketLifetime=7*24*60*60*1000;
-function ppExpiryPill(expiresAt){
+function ppExpiryPill(expiresAt,kind){
   const pill=document.createElement('span');pill.className='pp-expiry-pill';
-  pill.dataset.expiresAt=String(expiresAt);
+  pill.dataset.expiresAt=String(expiresAt);if(kind)pill.dataset.expiryKind=kind;
   const dot=document.createElement('span');dot.className='pp-expiry-dot';dot.setAttribute('aria-hidden','true');
   const text=document.createElement('span');text.className='pp-expiry-text';pill.append(dot,text);
   ppUpdateExpiryPill(pill);return pill;
@@ -6222,9 +6231,21 @@ function ppUpdateExpiryPill(pill){
   const remaining=expiresAt-Date.now();
   const mins=Math.max(0,Math.ceil(remaining/60000));
   const d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
-  const countdown=d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':Math.max(1,m)+'m';
+  let countdown=d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':Math.max(1,m)+'m';
+  const product=pill.dataset.expiryKind==='product';
+  if(product&&remaining>0){
+    // Calendar-based years/months, rounded up only for a near-complete year.
+    const now=new Date(),deadline=new Date(expiresAt),anchor=new Date(now);
+    function monthsFrom(date,n){const a=new Date(date);const day=a.getUTCDate();a.setUTCDate(1);a.setUTCMonth(a.getUTCMonth()+n);const last=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0)).getUTCDate();a.setUTCDate(Math.min(day,last));return a;}
+    let months=Math.max(0,(deadline.getUTCFullYear()-now.getUTCFullYear())*12+deadline.getUTCMonth()-now.getUTCMonth());
+    while(months>0&&monthsFrom(anchor,months)>deadline&&monthsFrom(anchor,months)-deadline>3600000)months--;
+    const years=Math.floor(months/12),rest=months%12;
+    if(years)countdown=years+'y'+(rest?' '+rest+'m':'');
+    else if(months){const days=Math.max(0,Math.floor((expiresAt-monthsFrom(anchor,months))/86400000));countdown=months+'m'+(days?' '+days+'d':'');}
+    else if(d>0)countdown=d+'d'+(d<7?' '+h+'h':'');
+  }
   const label=remaining<=0?'Expired':'Expires in '+countdown;
-  pill.dataset.state=remaining<=0?'expired':remaining<86400000?'soon':'active';
+  pill.dataset.state=remaining<=0?'expired':product?(remaining<=7*86400000?'critical':remaining<=30*86400000?'soon':'active'):(remaining<86400000?'soon':'active');
   pill.querySelector('.pp-expiry-text').textContent=label;
   const exact=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(expiresAt));
   pill.title='Expiry: '+exact;pill.setAttribute('aria-label',label+' · '+exact);
@@ -7287,6 +7308,35 @@ function cancelBasketEdit(){
   setEditingState(-1);
   updatePreview();
 }
+// Product lifecycle: persist only barcode and pending UTC day. No docket contents or personal details are sent.
+const ProductRetention=(()=>{
+ const key='pallet-note-product-use-v1';
+ const day=()=>new Date().toISOString().slice(0,10);
+ const valid=c=>/^\d{13}$/.test(c)&&!productBarcodeError(c);
+ let pending=new Map(),sent=new Map(),busy=false,retry=0;
+ try{const data=JSON.parse(localStorage.getItem(key)||'{}');for(const [code,d] of Object.entries(data.pending||{}))if(valid(code)&&/^\d{4}-\d{2}-\d{2}$/.test(d))pending.set(code,d);for(const [code,d] of Object.entries(data.sent||{}))if(valid(code)&&d===day())sent.set(code,d);}catch{}
+ function save(){try{localStorage.setItem(key,JSON.stringify({pending:Object.fromEntries(pending),sent:Object.fromEntries([...sent].filter(([,d])=>d===day()))}));}catch{} }
+ function status(message=''){const el=document.getElementById('ppProductUseStatus');if(el){el.textContent=message;el.hidden=!message;}}
+ function record(items){
+  const today=day();let changed=false;
+  for(const item of items){const values=item.values||{};for(const id of docketBarcodeIds(item.type,values.multiBarcodeCount)){const code=String(values[id]||'').trim();if(!valid(code)||sent.get(code)===today||pending.get(code)===today)continue;pending.set(code,today);changed=true;}}
+  if(changed){save();void flush();}
+ }
+ async function flush(){
+  if(busy||!pending.size||navigator.onLine===false||Date.now()<retry)return;
+  busy=true;
+  try{while(pending.size){const batch=[...pending.entries()].slice(0,100);const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);let result;
+    try{const response=await fetch(PALLET_SUPABASE_URL+'/functions/v1/product-database?resource=product-use',{method:'POST',cache:'no-store',signal:controller.signal,headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({barcodes:batch.map(([code])=>code)})});if(!response.ok)throw Error('Usage sync failed');result=await response.json();if(!Array.isArray(result.products))throw Error('Invalid usage response');}finally{clearTimeout(timer);}
+    for(const [code,d] of batch){if(pending.get(code)===d)pending.delete(code);sent.set(code,day());}save();
+    document.dispatchEvent(new CustomEvent('pp-product-retention-renewed',{detail:result.products}));
+  }retry=0;status();}catch{retry=Date.now()+30000;status('Product retention updates pending. They will retry when connected.');}finally{busy=false;}
+ }
+ function wake(){retry=0;void flush();}
+ window.addEventListener('online',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
+ setInterval(()=>{if(!document.hidden)void flush();},30000);setTimeout(()=>{if(pending.size)void flush();},1200);
+ return {record};
+})();
+
 function addToBasket(){
   if(BasketState.locked)return;
   if(editingBasketIndex<0&&docketBasket.length>=200){alert("Basket limit: 200 dockets.");return;}
@@ -7346,6 +7396,7 @@ function addToBasket(){
     docketBasket.push(item);
   }
   if(item.type==='other')ppRememberRecentLabel(item.values);
+  ProductRetention.record([item]);
   setEditingState(-1);
   document.getElementById('singleCopies').value='1';
   document.getElementById('otherCopies').value='1';
@@ -7967,6 +8018,7 @@ function prepareIsolatedPrintArea(){
 }
 async function printCurrentDocket(){
   const recentLabelValues=type==='other'?snapshotFields():null;
+  const retentionItem={type,values:{...snapshotFields(),multiBarcodeCount}};
   const errors=validateCurrentDocket();
   if(errors.length&&!await confirmPrintErrors([{label:'Current docket',errors}]))return;
   fitTextToBoxes();
@@ -8007,6 +8059,7 @@ async function printCurrentDocket(){
   enforcePrintedHeadingSizes();
   await Promise.all(Array.from(printArea.querySelectorAll('img.linear-ean13-image, img.location-linear-image')).map(img => img.decode().catch(()=>{})));
   if(recentLabelValues)ppRememberRecentLabel(recentLabelValues);
+  ProductRetention.record([retentionItem]);
   window.print();
 }
 // A scan sheet lists each distinct product barcode in the basket once.
@@ -8147,6 +8200,7 @@ async function printBasket(){
   printArea.querySelectorAll('.basket-other-sheet .other-sign-content.custom-sign-text').forEach(fitCustomSignText);
   enforcePrintedHeadingSizes();
   await Promise.all(Array.from(printArea.querySelectorAll('img.linear-ean13-image, img.location-linear-image')).map(img => img.decode().catch(()=>{})));
+  ProductRetention.record(snapshot);
   window.print();
   }catch(e){cloudStatus('Unable to prepare print: '+e.message);}
   finally{BasketState.setPrinting(false);}
@@ -8261,7 +8315,7 @@ window.addEventListener('afterprint', () => {
    return data;
  }
  function setAdmin(value){ppSetRecentLabelAdmin(value?password:'');byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
- function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';}
+ function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';byId('ppProductRetentionEdit').hidden=true;byId('ppProductRetentionEdit').textContent='';}
  function refresh(){
    const list=byId('savedProductDescriptions');list.replaceChildren();
    const picker=byId('singleProductPicker');
@@ -8317,9 +8371,12 @@ window.addEventListener('afterprint', () => {
      const meta=document.createElement('div');meta.className='hint product-db-meta';
      const categoryLabel=document.createElement('div');categoryLabel.textContent='Category: '+(p.category||'Other');
      const expiryLabel=document.createElement('div');expiryLabel.textContent='Expiry: '+(p.expiry_required?'Yes':'No');
-     meta.append(categoryLabel,expiryLabel);name.append(strong,details,qty,meta);item.append(name);
+     const metadata=document.createElement('div');metadata.append(categoryLabel,expiryLabel);meta.append(metadata);
+     const retention=Date.parse(p.retention_until||'');
+     if(Number.isFinite(retention)){const pill=ppExpiryPill(retention,'product');pill.classList.add('pp-product-retention');pill.dataset.productBarcode=String(p.barcode);meta.append(pill);}
+     name.append(strong,details,qty,meta);item.append(name);
      if(password){
-       const edit=document.createElement('button');edit.type='button';edit.className='action';edit.textContent='Edit';edit.onclick=()=>{editingId=p.id;byId('productDbDescription').value=p.description;byId('productDbBarcode').value=p.barcode;byId('productDbQty').value=p.quantity;byId('productDbExpiryRequired').checked=p.expiry_required===true;byId('productDbCategory').value=p.category||'Other';byId('productDbDescription').focus();};
+       const edit=document.createElement('button');edit.type='button';edit.className='action';edit.textContent='Edit';edit.onclick=()=>{editingId=p.id;byId('productDbDescription').value=p.description;byId('productDbBarcode').value=p.barcode;byId('productDbQty').value=p.quantity;byId('productDbExpiryRequired').checked=p.expiry_required===true;byId('productDbCategory').value=p.category||'Other';const info=byId('ppProductRetentionEdit');const date=v=>Number.isFinite(Date.parse(v||''))?new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not yet recorded';info.textContent='Last used: '+date(p.last_used_at)+' · Database retention until: '+date(p.retention_until);info.hidden=false;byId('productDbDescription').focus();};
        const remove=document.createElement('button');remove.type='button';remove.className='action';remove.textContent='Remove';remove.onclick=async()=>{if(!confirm('Remove '+p.description+'?'))return;try{await request('DELETE',{id:p.id});await load();status('Product removed.');}catch(e){status(e.message);}};
        item.append(edit,remove);
      }
@@ -8337,6 +8394,17 @@ window.addEventListener('afterprint', () => {
  }
  async function load(){try{const data=await request();products=data.products||[];window.sharedProductsForScanSheet=products;refresh();if(typeof window.updateSingleDocketCategory==='function')window.updateSingleDocketCategory();renderBasket();}catch(e){status('Cannot load shared products: '+e.message);}}
  window.reloadProductDatabase=load;
+ document.addEventListener('pp-product-retention-renewed',event=>{
+   const rows=Array.isArray(event.detail)?event.detail:[];
+   let reload=false;
+   for(const row of rows){const code=String(row.barcode||''),expiry=Date.parse(row.retention_until||'');if(!Number.isFinite(expiry))continue;
+     const matches=products.filter(p=>String(p.barcode)===code);if(!matches.length){reload=true;continue;}
+     for(const p of matches){p.last_used_at=row.last_used_at;p.retention_until=row.retention_until;}
+     for(const pill of byId('productDbList').querySelectorAll('.pp-product-retention'))if(pill.dataset.productBarcode===code){pill.dataset.expiresAt=String(expiry);ppUpdateExpiryPill(pill);}
+   }
+   // Reload recovered archived products on the next normal database refresh; avoid rebuilding the basket during print.
+   if(reload)byId('productDbMessage').textContent='Product retention renewed. Reopen the app to refresh recovered products.';
+ });
  document.addEventListener('shared-product-categories-updated',refresh);
  byId('singleProductPicker').addEventListener('change',function(){
    if(!this.value)return;
@@ -14192,7 +14260,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.17';
+ const version='4.18';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
