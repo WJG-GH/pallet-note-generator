@@ -5916,7 +5916,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div>
 <h2 class="pp-settings-group-title pp-admin-group-title">Administration</h2>
 <div class="settings-card" id="ppIssueAdmin" hidden><h3>Reported issues</h3><p class="pp-feedback-help">Administrator only. Review reports submitted by users.</p><button type="button" class="action" id="ppIssueRefresh">Refresh</button><div id="ppIssueList"></div><div class="pp-issue-actions" id="ppIssuePager" hidden><button type="button" class="action" id="ppIssuePrev">Previous</button><button type="button" class="action" id="ppIssueNext">Next</button></div><p id="ppIssueAdminStatus" class="pp-feedback-help" role="status" aria-live="polite"></p></div>
-<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.20.3</strong></p></div>
+<div class="settings-card"><h3>About</h3><p>Pallet Note Generator · Version <strong>4.20.4</strong></p></div>
 </section>
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
@@ -14361,7 +14361,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Composed clicks reach the document from the embedded tools' open shadow roots.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.20.3';
+ const version='4.20.4';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -14905,7 +14905,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  const $=id=>document.getElementById(id), page=$('ppMusicPage');if(!page)return;
  const endpoint=PALLET_SUPABASE_URL+'/functions/v1/pallet-music';
  const notice=$('ppMusicNotice'), player=$('ppMusicPlayer');
- let room=null, roomsSignature='', joiningRoom=null, open=false, generation=0, polling=0, state=null, hostToken=null, hosting=false, running=false, busy=false, refreshing=false, widget=null, currentWidgetId=null, playerEpoch=0, heartbeatAt=0, nextAttemptAt=0, apiPromise=null, commandTail=Promise.resolve(), lastSignature='', trackProgress=0, lastProgressAt=0, lastPosition=0, trackDuration=0, originalDuration=0, finishSent=false, trackFailed=false, autoplayTimer=0;
+ let room=null, roomsSignature='', joiningRoom=null, open=false, generation=0, polling=0, state=null, hostToken=null, hosting=false, running=false, busy=false, refreshing=false, widget=null, currentWidgetId=null, playerEpoch=0, heartbeatAt=0, nextAttemptAt=0, apiPromise=null, commandTail=Promise.resolve(), lastSignature='', trackProgress=0, lastProgressAt=0, lastPosition=0, trackDuration=0, originalDuration=0, finishSent=false, trackFailed=false, autoplayTimer=0, endWatch=0;
  function status(message,live=false){const n=$('ppMusicConnection');n.classList.toggle('live',live);n.lastElementChild.textContent=message;}
  function message(text,error=false){notice.textContent=text;notice.classList.toggle('error',error);}
  function hint(text){const n=$('ppMusicPlayerHint');n.textContent=text;n.hidden=!text;}
@@ -14986,8 +14986,8 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
    parent.replaceChildren(frag);
  }
  function accept(data){state=data;if(room&&data.owner!==undefined){room.name=data.name||room.name;room.owner=!!data.owner;}if(hosting&&!data.is_host){loseHost('Host session expired. Playback stopped.');}status(hosting?'Host device':data.host_active?'Host connected':'No host online',!!data.host_active);render();}
- function resetTrack(){playerEpoch++;clearTimeout(autoplayTimer);autoplayTimer=0;currentWidgetId=null;trackProgress=0;lastProgressAt=0;lastPosition=0;trackDuration=0;originalDuration=0;finishSent=false;trackFailed=false;hint('');}
- function unbindTrack(w){if(!w||!window.SC?.Widget)return;const E=SC.Widget.Events;for(const key of ['READY','PLAY','PAUSE','PLAY_PROGRESS','FINISH','ERROR'])if(E[key])try{w.unbind(E[key]);}catch(_){}}
+ function resetTrack(){playerEpoch++;clearTimeout(autoplayTimer);clearInterval(endWatch);endWatch=0;autoplayTimer=0;currentWidgetId=null;trackProgress=0;lastProgressAt=0;lastPosition=0;trackDuration=0;originalDuration=0;finishSent=false;trackFailed=false;hint('');}
+ function unbindTrack(w){if(!w||!window.SC?.Widget)return;const E=SC.Widget.Events;for(const key of ['READY','PLAY','PAUSE','PLAY_PROGRESS','FINISH','ERROR','OPEN_SHARE_PANEL'])if(E[key])try{w.unbind(E[key]);}catch(_){}}
  function clearPlayer(){resetTrack();if(widget){unbindTrack(widget);try{widget.pause();}catch(_){}widget=null;}player.replaceChildren();player.hidden=true;}
  function idlePlayer(){if(currentWidgetId!==null){resetTrack();unbindTrack(widget);if(widget)try{widget.pause();}catch(_){}}player.hidden=true;}
 
@@ -15007,24 +15007,44 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
      if(!reuse){const iframe=document.createElement('iframe');iframe.title='SoundCloud player';iframe.allow='autoplay';iframe.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(item.url)+'&auto_play=true&visual=false&show_artwork=true&show_comments=false&show_reposts=false&show_teaser=false';iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');player.append(iframe);widget=SC.Widget(iframe);}
      player.hidden=false;
      const w=widget,E=SC.Widget.Events;const active=()=>open&&hosting&&running&&epoch===playerEpoch&&currentWidgetId===id&&widget===w;
-     unbindTrack(w);let ready=false,played=false;
+     unbindTrack(w);let ready=false,played=false,nearEnd=false,checkingEnd=false;
      const started=()=>{if(!active())return;played=true;clearTimeout(autoplayTimer);autoplayTimer=0;hint('');};
      const onReady=()=>{if(!active()||ready)return;ready=true;
        w.getDuration(d=>{if(active()&&Number.isFinite(d))trackDuration=d;});
+       w.isPaused(paused=>{if(active()&&!paused)w.getPosition(pos=>{if(active()&&Number.isFinite(pos)&&pos>0)started();});});
        w.getCurrentSound(sound=>{if(!active()||!sound)return;originalDuration=Number(sound.full_duration||sound.duration||0);const title=String(sound.title||item.title||'').slice(0,160),artist=String(sound.user?.username||sound.publisher_metadata?.artist||item.artist||'').slice(0,100);serial(async()=>{if(!active())return;try{accept(await request('metadata',{id,title,artist}));}catch(_){}});});
        // Explicitly start each newly loaded track in the same iframe. Never restart a manual pause after PLAY.
-       if(!played){try{w.play();}catch(_){}if(!played){autoplayTimer=setTimeout(()=>{if(!active()||played||trackFailed||finishSent)return;try{w.isPaused(paused=>{if(!active()||played||trackFailed||finishSent)return;if(paused){try{w.play();}catch(_){}if(!played)autoplayTimer=setTimeout(()=>{if(active()&&!played&&!trackFailed&&!finishSent)hint('Autoplay was blocked. Press play in the SoundCloud player to continue.');},2000);}});}catch(_){if(active()&&!played)hint('Press play in the SoundCloud player to continue.');}},1500);}}
+       if(!played){try{w.play();}catch(_){}if(!played){autoplayTimer=setTimeout(()=>{if(!active()||played||trackFailed||finishSent)return;try{w.isPaused(paused=>{if(!active()||played||trackFailed||finishSent)return;if(paused){try{w.play();}catch(_){}if(!played)autoplayTimer=setTimeout(()=>{if(active()&&!played&&!trackFailed&&!finishSent)hint('Playback did not start. Press play in the SoundCloud player. If this repeats, check the host browser’s media autoplay permissions.');},2000);}});}catch(_){if(active()&&!played)hint('Press play in the SoundCloud player to continue.');}},1500);}}
      };
-     w.bind(E.PLAY,()=>{if(active()&&(ready||!reuse)){started();lastProgressAt=0;}});
-     w.bind(E.PAUSE,()=>{if(active())lastProgressAt=0;});
-     w.bind(E.PLAY_PROGRESS,e=>{if(!active()||!ready)return;const pos=Number(e.currentPosition),now=Date.now();if(!Number.isFinite(pos))return;if(pos>0&&!played)started();if(lastProgressAt&&pos>=lastPosition){const elapsed=now-lastProgressAt,delta=pos-lastPosition;if(elapsed<3000&&delta<elapsed+1500)trackProgress+=Math.min(delta,elapsed+250);}lastProgressAt=now;lastPosition=pos;});
-     w.bind(E.FINISH,()=>{if(!active()||!ready||!played||finishSent||trackFailed)return;finishSent=true;clearTimeout(autoplayTimer);
+     // Completion must be idempotent even if SoundCloud sends multiple end signals.
+     const finishTrack=()=>{if(!active()||!ready||!played||finishSent||trackFailed)return;finishSent=true;clearTimeout(autoplayTimer);clearInterval(endWatch);endWatch=0;
        const expected=Math.max(trackDuration,originalDuration);const completed=expected>=35000&&trackProgress>=expected*.85&&lastPosition>=expected-5000;
        if(!completed)message('Track ended without verified full playback. Play count was not increased.');
        void advance(completed,id);
+     };
+     const checkEnd=()=>{if(!active()||!ready||!played||finishSent||trackFailed||!nearEnd||checkingEnd)return;
+       checkingEnd=true;try{w.isPaused(paused=>{checkingEnd=false;if(!active()||!paused||finishSent||!nearEnd)return;
+         w.getPosition(pos=>{if(!active()||finishSent||!nearEnd)return;const d=trackDuration||originalDuration;if(Number.isFinite(pos)&&d>0&&(pos>=d-800||pos<500))finishTrack();});
+       });}catch(_){checkingEnd=false;}
+     };
+     w.bind(E.PLAY,()=>{if(active()&&ready){started();lastProgressAt=0;}});
+     w.bind(E.PAUSE,()=>{if(active()){lastProgressAt=0;if(nearEnd)setTimeout(checkEnd,500);}});
+     w.bind(E.PLAY_PROGRESS,e=>{if(!active()||!ready)return;const pos=Number(e.currentPosition),now=Date.now();if(!Number.isFinite(pos))return;if(pos>0&&!played)started();
+       if(lastProgressAt&&pos>=lastPosition){const elapsed=now-lastProgressAt,delta=pos-lastPosition;if(elapsed<3000&&delta<elapsed+1500)trackProgress+=Math.min(delta,elapsed+250);}
+       const d=trackDuration||originalDuration;
+       // Only infer an end from observed playback close to the actual duration, not an ordinary pause.
+       if(d>0&&pos>=d-800&&played&&pos>=lastPosition&&lastProgressAt&&pos-lastPosition<3000)nearEnd=true;
+       if(nearEnd&&pos<500&&lastPosition>500){checkEnd();return;}
+       if(d>0&&pos<d-3000)nearEnd=false;
+       lastProgressAt=now;lastPosition=pos;
      });
+     w.bind(E.FINISH,finishTrack);
+     if(E.OPEN_SHARE_PANEL)w.bind(E.OPEN_SHARE_PANEL,()=>{if(nearEnd)checkEnd();});
+     // Some embeds show their end screen without delivering FINISH reliably.
+     endWatch=setInterval(checkEnd,1000);
      if(E.ERROR)w.bind(E.ERROR,()=>{if(!active())return;trackFailed=true;clearTimeout(autoplayTimer);hint('This track cannot be played. Skip to continue.');});
-     if(reuse)w.load(item.url,{...options,callback:onReady});else w.bind(E.READY,onReady);
+     w.bind(E.READY,onReady);
+     if(reuse)w.load(item.url,{...options,callback:onReady});
    }catch(error){if(epoch!==playerEpoch)return;trackFailed=true;hint(error.message||'Player unavailable. Skip or try again.');}
  }
  async function reconcile(){if(!open||!hosting||!running)return;if(state?.current){await loadTrack(state.current);}else{idlePlayer();hint('Waiting for requests or available Staff Playlist tracks.');}}
