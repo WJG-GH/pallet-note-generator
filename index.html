@@ -5990,6 +5990,22 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   <p class="pp-music-credit">Playback provided by YouTube's official visible playlist player. Adverts may play.</p>
   <p class="pp-music-muted" id="ppMusicMobileHostHelp">Keep the host phone unlocked and the video player visible. Screen wake lock helps prevent automatic locking. Opening a local HTML file may cause YouTube error 153.</p>
  </div>
+ <div class="pp-music-card" id="ppVoiceCard" hidden>
+  <div class="pp-music-heading"><h2>Intercom</h2><span class="pp-music-source">Voice notes</span></div>
+  <div class="pp-music-form">
+   <label for="ppVoiceInitials">Initials</label><input id="ppVoiceInitials" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="e.g. WG">
+   <button type="button" class="pp-music-primary" id="ppVoiceRecord"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg> Record voice note</button>
+   <button type="button" id="ppVoiceStop" hidden>Stop recording</button>
+   <div id="ppVoiceDraft" hidden><audio id="ppVoicePreview" controls preload="metadata" style="width:100%;margin:6px 0"></audio><div class="pp-music-actions"><button type="button" class="pp-music-primary" id="ppVoiceSend">Send to intercom</button><button type="button" id="ppVoiceDiscard">Discard</button></div></div>
+  </div>
+  <p class="pp-music-muted">Record up to 20 seconds. Only the active host can play your recording. Voice notes are removed after playback, dismissal or expiry (one hour); don't record confidential information or other people without permission.</p>
+  <div id="ppVoiceHost" hidden style="border-top:1px solid var(--v3-line);padding-top:14px;margin-top:14px">
+   <div class="pp-music-heading"><h2>Announcements <span class="pp-music-count" id="ppVoiceCount">0</span></h2></div><p id="ppVoiceNext" class="pp-music-muted">No pending announcements.</p>
+   <div class="pp-music-actions"><button type="button" class="pp-music-primary" id="ppVoicePlay" disabled>Play announcement</button><button type="button" id="ppVoiceDismiss" disabled>Dismiss</button></div>
+   <button type="button" id="ppVoiceCancelPlay" hidden>Stop announcement</button><audio id="ppVoiceAudio" preload="auto"></audio>
+   <p class="pp-music-muted">Music pauses during an announcement and attempts to resume afterwards. If autoplay is blocked, tap Resume playback.</p>
+  </div><p id="ppVoiceStatus" class="pp-music-muted" role="status" aria-live="polite">Record a short announcement for the host.</p>
+ </div>
  <div class="pp-music-card">
   <h2>Request a song</h2>
   <form id="ppMusicRequestForm" class="pp-music-form">
@@ -14949,6 +14965,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function roomStatus(text,live=false){const el=$('ppMusicRoomStatus');el.classList.toggle('live',live);el.lastElementChild.textContent=text;}
  function renderRoom(){
+   voiceRender();
    page.classList.toggle('pp-music-joined',!!room);$('ppMusicLobby').hidden=!!room;$('ppMusicJoined').hidden=!room;
    if(room){$('ppMusicJoinedName').textContent=room.name||'Music room';$('ppMusicJoinedInfo').textContent=(state?.connected??1)+' connected · '+(state?.host_active?'Host online':'No host online');$('ppMusicRole').textContent=room.owner?'Creator':'Guest';$('ppMusicChangePin').hidden=!room.owner;$('ppMusicLeave').textContent=room.owner?'Close room':'Leave room';$('ppMusicLeave').disabled=busy;roomStatus(state?'Live session':'Connecting…',!!state);}
    $('ppMusicCreate').disabled=busy||roomAdminBusy;renderRoomAdmin();
@@ -14975,7 +14992,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    list.replaceChildren(frag);if(focus)list.querySelector('input')?.focus();
  }
  async function enterRoom(action,extra,id=null){if(!open||busy||room||roomAdminBusy)return;lockRoomAdmin();const gen=generation;busy=true;renderRoom();try{const data=await serial(()=>request(action,extra,null,id));if(gen!==generation||!open){saveRoom(data);return;}saveRoom({room:data.room,token:data.token,name:data.name,owner:data.owner});joiningRoom=null;roomsSignature='';$('ppMusicRoomPin').value='';$('ppMusicCreateDetails').open=false;state=null;message(action==='create'?'Room started. Set up host playback when ready.':'Joined shared music room.');renderRoom();}catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;renderRoom();if(open&&room)void refresh();}}
- function resetRoom(reason){lockPlaylist();lockRoomAdmin();loseHost();saveRoom(null);state=null;lastSignature='';roomsSignature='';joiningRoom=null;$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';renderRoom();if(reason)message(reason,true);}
+ function resetRoom(reason){voiceReset();lockPlaylist();lockRoomAdmin();loseHost();saveRoom(null);state=null;lastSignature='';roomsSignature='';joiningRoom=null;$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';renderRoom();if(reason)message(reason,true);}
  $('ppMusicCreateForm').addEventListener('submit',e=>{e.preventDefault();void enterRoom('create',{name:$('ppMusicRoomName').value.trim(),pin:$('ppMusicRoomPin').value});});
  $('ppMusicRoomRefresh').addEventListener('click',()=>{roomsSignature='';void refresh();});
  $('ppMusicRoomManage').addEventListener('click',()=>{if(!open||room||busy||roomAdminBusy)return;if(roomAdminPassword){lockRoomAdmin();renderRooms(lobbyRooms);return;}roomAdminError();$('ppMusicRoomAdminForm').hidden=!$('ppMusicRoomAdminForm').hidden;if(!$('ppMusicRoomAdminForm').hidden)$('ppMusicRoomAdminPassword').focus();});
@@ -15006,6 +15023,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    $('ppMusicRequest').disabled=busy;
    $('ppMusicRelease').disabled=busy;
    $('ppMusicAuto').disabled=busy||!hosting;
+   voiceRender();
    const query=$('ppMusicSearch').value.trim().toLowerCase();
    const signature=JSON.stringify([state?.queue,state?.playlist,hosting,!!playlistPassword,query]);
    if(signature!==lastSignature){lastSignature=signature;renderList($('ppMusicQueue'),state?.queue||[],false,'No songs requested yet.');renderList($('ppMusicPlaylist'),(state?.playlist||[]).filter(t=>[t.title,t.artist,t.requested_by].join(' ').toLowerCase().includes(query)).slice().sort((a,b)=>(b.last_played||'').localeCompare(a.last_played||'')),true,query?'No matching songs.':'Your playlist grows as songs are requested.');}
@@ -15034,7 +15052,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function resetTrack(){playerEpoch++;clearTimeout(autoplayTimer);clearTimeout(readyTimer);clearTimeout(transitionTimer);clearInterval(endWatch);autoplayTimer=readyTimer=endWatch=transitionTimer=0;currentWidgetId=null;trackFailed=false;finishSent=false;playback=null;hint('');}
  function clearPlayer(){resetTrack();releaseWake();const old=widget;widget=null;widgetReady=false;loadedVideos=[];if(old)try{old.destroy();}catch(_){}player.replaceChildren();player.hidden=true;}
  function idlePlayer(){resetTrack();loadedVideos=[];if(widget&&!widgetReady){clearPlayer();return;}if(widget)try{widget.stopVideo();}catch(_){}player.hidden=true;}
- function loseHost(reason){running=false;hosting=false;hostToken=null;clearPlayer();if(reason)message(reason,true);render();}
+ function loseHost(reason){running=false;hosting=false;voiceReset();hostToken=null;clearPlayer();if(reason)message(reason,true);render();}
  function ensureWidget(){
    if(window.YT?.Player)return Promise.resolve();if(apiPromise)return apiPromise;
    apiPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;let done=false;const prior=window.onYouTubeIframeAPIReady;
@@ -15050,11 +15068,11 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function preferredNext(p){const i=loadedVideos.indexOf(p?.video);return i>=0&&loadedVideos[i+1]?'https://www.youtube.com/watch?v='+loadedVideos[i+1]:null;}
  function failPlayback(p,text){if(!activePlayback(p))return;trackFailed=true;clearTimeout(autoplayTimer);clearTimeout(readyTimer);hint(text);render();}
  function playbackDeadline(p){clearTimeout(autoplayTimer);if(running&&!p.played)autoplayTimer=setTimeout(()=>{if(activePlayback(p)&&running&&!p.played&&!trackFailed)hint('YouTube has not started playback. Select Resume playback or play inside the video.');},12000);}
- function startVideo(p){if(!activePlayback(p)||!widgetReady||document.hidden)return;try{widget.playVideo();if(!p.played)hint('Starting YouTube…');playbackDeadline(p);}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');}}
+ function startVideo(p){if(voicePlaying||!activePlayback(p)||!widgetReady||document.hidden)return;try{widget.playVideo();if(!p.played)hint('Starting YouTube…');playbackDeadline(p);}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');}}
  function selectPlaylist(p){if(!activePlayback(p)||!widgetReady)return;const list=upcomingVideos(state.current);if(!list.length){failPlayback(p,'No valid YouTube videos in queue.');return;}loadedVideos=list;p.awaiting=true;try{widget.setLoop(false);widget.setShuffle(false);}catch(_){}try{if(running&&!document.hidden){widget.loadPlaylist(list,0,0);hint('Loading upcoming playlist…');playbackDeadline(p);}else{widget.cuePlaylist(list,0,0);hint('Playlist ready — select Start playback once.');} }catch(_){failPlayback(p,'Could not load YouTube playlist. Select Resume playback or Skip.');}}
  function syncMetadata(p){if(p.metadata)return;let info={};try{info=widget.getVideoData?.()||{};}catch(_){}if(!info.title)return;p.metadata=true;serial(async()=>{if(!activePlayback(p))return;try{accept(await request('metadata',{id:p.id,title:String(info.title).slice(0,160),artist:String(info.author||state.current?.artist||'').slice(0,100)}));}catch(_){}});}
  function finishPlayback(p,completed){if(!activePlayback(p)||!running||finishSent||trackFailed)return;finishSent=true;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);const preferred=preferredNext(p);void advance(completed,p.id,preferred);}
- function detectState(){const p=playback;if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
+ function detectState(){const p=playback;if(voicePlaying){if(widgetReady&&playerStateValue()===1)try{widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
    if(v&&v!==p.video){if(!p.awaiting&&p.played&&(st===1||st===3||st===5)){const complete=p.duration>0&&p.progress>=p.duration*.85&&p.lastPos>=p.duration-4;finishPlayback(p,complete);}return;}
    if(v!==p.video)return;
    if(st===1){p.awaiting=false;if(!running){running=true;void keepAwake();render();}if(!p.played){p.played=true;hint('');clearTimeout(autoplayTimer);syncMetadata(p);}else if(!p.ended){hint('');}let pos=0;try{pos=Number(widget.getCurrentTime());p.duration=Number(widget.getDuration())||p.duration;}catch(_){}const now=Date.now();if(Number.isFinite(pos)){if(p.lastAt&&pos>=p.lastPos){const elapsed=(now-p.lastAt)/1000,delta=pos-p.lastPos;if(elapsed<5&&delta<=elapsed+1)p.progress+=Math.min(delta,elapsed+.25);}p.lastAt=now;p.lastPos=pos;}}
@@ -15082,10 +15100,10 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    }catch(e){failPlayback(p,e.message||'YouTube player unavailable.');}finally{render();}
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseWake();if(widget&&widgetReady&&hosting){try{widget.pauseVideo();}catch(_){}if(playback)playback.lastAt=0;hint('Return to this page and select Resume playback.');}}else if(running&&hosting)void keepAwake();});
- async function reconcile(){if(!open||!hosting)return;if(state?.current){await loadTrack(state.current);}else{idlePlayer();hint('Waiting for requests or available Staff Playlist tracks.');}}
+ async function reconcile(){if(!open||!hosting||voicePlaying)return;if(state?.current){await loadTrack(state.current);}else{idlePlayer();hint('Waiting for requests or available Staff Playlist tracks.');}}
  function advance(completed=false,id=state?.current?.id||null,preferred=null){
    const token=hostToken,gen=generation;
-   return serial(async()=>{if(!open||!hosting||!running||gen!==generation||token!==hostToken)return;if((state?.current?.id||null)!==id){await reconcile();return;}busy=true;render();try{const data=await request('next',{id,completed,preferred_url:preferred},token);if(gen!==generation)return;accept(data);await reconcile();}catch(e){if(gen===generation){if(e.message==='Track has changed.'){try{accept(await request('state',{},token));await reconcile();}catch(err){message(err.message,true);running=false;clearPlayer();}}else{message(e.message,true);running=false;clearPlayer();}render();}}finally{busy=false;render();}});
+   return serial(async()=>{if(!open||!hosting||!running||voicePlaying||gen!==generation||token!==hostToken)return;if((state?.current?.id||null)!==id){await reconcile();return;}busy=true;render();try{const data=await request('next',{id,completed,preferred_url:preferred},token);if(gen!==generation)return;accept(data);await reconcile();}catch(e){if(gen===generation){if(e.message==='Track has changed.'){try{accept(await request('state',{},token));await reconcile();}catch(err){message(err.message,true);running=false;clearPlayer();}}else{message(e.message,true);running=false;clearPlayer();}render();}}finally{busy=false;render();}});
  }
  function refresh(){
    if(!open||refreshing)return Promise.resolve();refreshing=true;const gen=generation;
@@ -15094,12 +15112,12 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
      if(!room){const data=await request('list',{},null,null);if(open&&gen===generation&&!room)renderRooms(data.rooms||[]);return;}
      const heartbeat=hosting&&Date.now()-heartbeatAt>10000;
      const data=await request(heartbeat?'heartbeat':'state');if(!open||gen!==generation)return;if(heartbeat)heartbeatAt=Date.now();accept(data);
-     if(hosting){if(state.current){await reconcile();}else if((running||state.queue?.length|| (state.auto_dj!==false&&state.playlist?.length))&&Date.now()>nextAttemptAt){nextAttemptAt=Date.now()+10000;const next=await request('next',{id:null,completed:false});if(gen===generation){accept(next);await reconcile();}}}
+     if(hosting){void voicePoll();if(voicePlaying)return;if(state.current){await reconcile();}else if((running||state.queue?.length|| (state.auto_dj!==false&&state.playlist?.length))&&Date.now()>nextAttemptAt){nextAttemptAt=Date.now()+10000;const next=await request('next',{id:null,completed:false});if(gen===generation){accept(next);await reconcile();}}}
    }catch(e){if(open&&gen===generation){if(e.reason==='expired'||e.reason==='unauthorized'){resetRoom(e.message);return;}roomStatus('Connection unavailable');status('Connection unavailable');if(hosting)loseHost('Connection lost. Playback stopped; become host again to continue.');else message('Unable to refresh music. Try again.',true);}}
    finally{refreshing=false;}});
  }
  function hide(){
-   lockPlaylist();lockRoomAdmin();open=false;generation++;clearInterval(polling);polling=0;const token=hostToken,roomId=room?.room;hosting=false;running=false;hostToken=null;clearPlayer();state=null;lastSignature='';roomsSignature='';$('ppMusicPermission').checked=false;$('ppMusicRoomPin').value='';$('ppMusicNewPin').value='';$('ppMusicPinForm').hidden=true;
+   voiceReset();lockPlaylist();lockRoomAdmin();open=false;generation++;clearInterval(polling);polling=0;const token=hostToken,roomId=room?.room;hosting=false;running=false;hostToken=null;clearPlayer();state=null;lastSignature='';roomsSignature='';$('ppMusicPermission').checked=false;$('ppMusicRoomPin').value='';$('ppMusicNewPin').value='';$('ppMusicPinForm').hidden=true;
    if(token)void serial(()=>request('release',{},token,roomId)).catch(()=>{});
  }
  function show(){if(open)return;open=true;generation++;room=readRoom();state=null;lastSignature='';roomsSignature='';status('Connecting…');message('');render();void refresh();polling=setInterval(()=>void refresh(),6000);}
@@ -15120,18 +15138,74 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  $('ppMusicRequestForm').addEventListener('submit',e=>{e.preventDefault();void enqueue($('ppMusicUrl').value.trim());});
  $('ppMusicHostForm').addEventListener('submit',async e=>{e.preventDefault();if(busy||!open||!room?.owner||!$('ppMusicPermission').checked)return;const gen=generation,token=room.token,roomId=room.room;busy=true;render();try{const data=await serial(()=>request('claim',{authorised:true},token,roomId));if(gen!==generation){void serial(()=>request('release',{},token,roomId)).catch(()=>{});return;}hostToken=token;hosting=true;running=false;heartbeatAt=Date.now();$('ppMusicPermission').checked=false;accept(data);message('This device is the host. Wait for the playlist to prepare, then select Start playback.');if(state.current)await reconcile();else if(state.queue?.length||(state.auto_dj!==false&&state.playlist?.length)){const next=await serial(()=>request('next',{id:null,completed:false},token,roomId));if(gen===generation){accept(next);await reconcile();}}}
    catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});
- $('ppMusicStart').addEventListener('click',()=>{if(!hosting||busy)return;running=true;message('');void keepAwake();if(widget&&widgetReady&&state?.current?.id===currentWidgetId&&!trackFailed){startVideo(playback);render();return;}if(trackFailed){clearPlayer();void keepAwake();}if(state?.current){void reconcile();}else void advance(false,null);render();});
- $('ppMusicSkip').addEventListener('click',()=>{if(!hosting||busy||!state?.current)return;running=true;const p=playback;if(p){finishSent=true;clearTimeout(transitionTimer);try{widget?.pauseVideo();}catch(_){}}void advance(false,state.current.id,preferredNext(p));});
+ $('ppMusicStart').addEventListener('click',()=>{if(!hosting||busy||voicePlaying)return;running=true;message('');void keepAwake();if(widget&&widgetReady&&state?.current?.id===currentWidgetId&&!trackFailed){startVideo(playback);render();return;}if(trackFailed){clearPlayer();void keepAwake();}if(state?.current){void reconcile();}else void advance(false,null);render();});
+ $('ppMusicSkip').addEventListener('click',()=>{if(!hosting||busy||voicePlaying||!state?.current)return;running=true;const p=playback;if(p){finishSent=true;clearTimeout(transitionTimer);try{widget?.pauseVideo();}catch(_){}}void advance(false,state.current.id,preferredNext(p));});
  $('ppMusicVoteSkip').addEventListener('click',()=>{if(!open||!room||busy||!state?.current||!state?.host_active)return;const id=state.current.id,gen=generation;busy=true;render();void serial(async()=>{try{if(gen!==generation||state?.current?.id!==id)return;const data=await request('vote_skip',{id});if(gen!==generation)return;accept(data);message(data.vote_skipped?'Song skipped by majority vote.':data.skip_voted?'Skip vote added.':'Skip vote withdrawn.');await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
  $('ppMusicAuto').addEventListener('change',e=>{if(!hosting||busy)return;const gen=generation,enabled=e.target.checked;busy=true;render();void serial(async()=>{try{if(gen===generation)accept(await request('auto',{enabled}));}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
- $('ppMusicRelease').addEventListener('click',()=>{const token=hostToken,roomId=room?.room;if(!token)return;running=false;hosting=false;hostToken=null;clearPlayer();render();void serial(async()=>{try{const data=await request('release',{},token,roomId);if(open&&room?.room===roomId)accept(data);}catch(_){if(open)message('Host stopped on this device. The shared lease expires automatically.',true);}});});
+ $('ppMusicRelease').addEventListener('click',()=>{const token=hostToken,roomId=room?.room;if(!token)return;running=false;hosting=false;hostToken=null;voiceReset();clearPlayer();render();void serial(async()=>{try{const data=await request('release',{},token,roomId);if(open&&room?.room===roomId)accept(data);}catch(_){if(open)message('Host stopped on this device. The shared lease expires automatically.',true);}});});
  page.addEventListener('click',e=>{const btn=e.target.closest('button[data-music-action]');if(!btn)return;const action=btn.dataset.musicAction,url=btn.dataset.url;if(action==='request'){void enqueue(url);return;}if(action==='playlist_remove'||action==='playlist_block'){
    if(!playlistPassword||busy||!room)return;
    if(!window.confirm(action==='playlist_block'?'Block this song from requests and Auto DJ in every music room?':'Remove this song from the shared Staff Playlist? It can be added again if requested.'))return;
    const gen=generation,token=room.token,roomId=room.room,password=playlistPassword;busy=true;adminStatus();render();void serial(async()=>{try{if(gen!==generation||room?.room!==roomId||!playlistPassword)return;await request(action,{url},token,roomId,password);if(gen!==generation)return;accept(await request('state',{},token,roomId));adminStatus(action==='playlist_block'?'Track blocked across all rooms.':'Track removed from the Staff Playlist.');await reconcile();}catch(err){if(gen===generation){if(err.reason==='admin_required')lockPlaylist();adminStatus(err.message);}}finally{busy=false;render();}});return;
    }if(!hosting||busy||action!=='remove')return;const gen=generation;busy=true;render();void serial(async()=>{try{if(gen!==generation)return;const oldId=state?.current?.id;accept(await request(action,{url}));if(oldId&&!state.current)idlePlayer();await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
- window.addEventListener('pagehide',()=>{lockPlaylist();lockRoomAdmin();if(hostToken){try{fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'release',token:hostToken,room:room?.room}),keepalive:true}).catch(()=>{});}catch(_){}running=false;hosting=false;hostToken=null;clearPlayer();}});
+ window.addEventListener('pagehide',()=>{voiceReset();lockPlaylist();lockRoomAdmin();if(hostToken){try{fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'release',token:hostToken,room:room?.room}),keepalive:true}).catch(()=>{});}catch(_){}running=false;hosting=false;hostToken=null;clearPlayer();}});
  window.addEventListener('pageshow',()=>{if(open)void refresh();});
+ // Room intercom: private, short, host-approved voice announcements.
+ const voiceAudio=$('ppVoiceAudio'), voicePreview=$('ppVoicePreview');
+ let voiceRecorder=null,voiceStream=null,voiceTimer=0,voiceStarted=0,voiceDraft=null,voiceDraftURL='',voicePending=false,voiceEpoch=0,voiceNotes=[],voiceLoaded=null,voiceURL='',voicePollBusy=false,voicePlaying=false,voiceResume=false,voiceOriginalId=null,voiceActionBusy=false,voicePreviewing=false;
+ const voiceStatus=t=>{$('ppVoiceStatus').textContent=t;};
+ function voiceContext(){return {room:room?.room,token:room?.token,epoch:voiceEpoch};}
+ function voiceValid(c){return open&&room?.room===c.room&&room?.token===c.token&&voiceEpoch===c.epoch;}
+ async function voiceRequest(action,extra={},c=voiceContext()){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/pallet-intercom',{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,room:c.room,token:c.token,...extra}),cache:'no-store',signal:controller.signal});const d=await r.json().catch(()=>null);if(!r.ok||!d?.ok)throw Error(d?.error||'Intercom unavailable.');return d;}finally{clearTimeout(timer);}
+ }
+ function voiceRender(){
+  const active=!!room&&open, host=active&&hosting, recording=!!voiceRecorder&&voiceRecorder.state==='recording';
+  $('ppVoiceCard').hidden=!active;$('ppVoiceHost').hidden=!host;
+  $('ppVoiceRecord').disabled=!active||!state?.host_active||voicePending||voiceActionBusy||voicePlaying||recording||!!voiceDraft;
+  $('ppVoiceStop').hidden=!recording;$('ppVoiceRecord').hidden=recording;
+  $('ppVoiceDraft').hidden=!voiceDraft;$('ppVoiceSend').disabled=voicePending||!state?.host_active;$('ppVoiceDiscard').disabled=voicePending;
+  $('ppVoiceCount').textContent=String(voiceNotes.length);const first=voiceNotes[0];
+  $('ppVoiceNext').textContent=first?'From '+first.initials+' · '+Math.ceil(first.duration_ms/1000)+' sec':'No pending announcements.';
+  $('ppVoicePlay').disabled=!host||busy||finishSent||!first||voiceLoaded!==first.id||voiceActionBusy||voicePlaying||voicePreviewing||document.hidden;
+  $('ppVoiceDismiss').disabled=!host||!first||voiceActionBusy||voicePlaying;
+  $('ppVoiceCancelPlay').hidden=!voicePlaying;
+  if(voicePlaying){$('ppMusicStart').disabled=true;$('ppMusicSkip').disabled=true;}
+ }
+ function voiceStopTracks(){voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;clearInterval(voiceTimer);voiceTimer=0;}
+ function voiceDiscard(){voicePreview.pause();voicePreview.removeAttribute('src');voicePreview.load();if(voiceDraftURL)URL.revokeObjectURL(voiceDraftURL);voiceDraftURL='';voiceDraft=null;voiceRender();}
+ function voiceClearLoaded(){voiceAudio.pause();voiceAudio.removeAttribute('src');voiceAudio.load();if(voiceURL)URL.revokeObjectURL(voiceURL);voiceURL='';voiceLoaded=null;}
+ function voiceReset(){voiceEpoch++;const rec=voiceRecorder;voiceRecorder=null;if(rec&&rec.state!=='inactive')try{rec.stop();}catch(_){}voiceStopTracks();voicePending=false;voiceActionBusy=false;voicePollBusy=false;voicePlaying=false;voicePreviewing=false;voiceResume=false;voiceOriginalId=null;voiceNotes=[];voiceClearLoaded();voiceDiscard();voiceStatus('Record a short announcement for the host.');voiceRender();}
+ function voiceStop(){if(voiceRecorder?.state==='recording')voiceRecorder.stop();clearInterval(voiceTimer);voiceTimer=0;}
+ $('ppVoiceRecord').onclick=async()=>{
+  if(!open||!room||voicePending||voiceDraft||voiceRecorder||!state?.host_active)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){voiceStatus('Microphone unavailable. Open the hosted HTTPS website in a supported browser.');return;}
+  const name=$('ppVoiceInitials').value.trim().toUpperCase();if(!/^[A-Z0-9 ._-]{1,12}$/.test(name)){voiceStatus('Enter your initials first.');$('ppVoiceInitials').focus();return;}
+  const c=voiceContext();voicePending=true;voiceStatus('Waiting for microphone permission…');voiceRender();
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});if(!voiceValid(c)||document.hidden){stream.getTracks().forEach(t=>t.stop());return;}voiceStream=stream;
+   const types=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];const mime=types.find(x=>MediaRecorder.isTypeSupported(x));const rec=new MediaRecorder(stream,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:64000});voiceRecorder=rec;const chunks=[];let bad=false;
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onerror=()=>{bad=true;if(voiceValid(c))voiceStatus('Recording failed. Try again.');};
+   rec.onstop=()=>{const elapsed=Math.round(performance.now()-voiceStarted);if(!voiceValid(c)||voiceRecorder!==rec)return;voiceRecorder=null;voiceStopTracks();const type=(rec.mimeType||chunks[0]?.type||'').split(';')[0];const blob=new Blob(chunks,{type});if(bad||blob.size>524288||!blob.size||elapsed<200||elapsed>21000||!['audio/mp4','audio/webm','audio/ogg'].includes(type)){voiceStatus('Recording unavailable or too large. Try a shorter voice note.');voiceRender();return;}voiceDraft={blob,duration_ms:elapsed,initials:name};voiceDraftURL=URL.createObjectURL(blob);voicePreview.src=voiceDraftURL;voiceStatus('Preview your voice note, then send it to the host.');voiceRender();};
+   voiceStarted=performance.now();rec.start();voiceStatus('Recording… 0 / 20 seconds');voiceTimer=setInterval(()=>{const sec=Math.floor((performance.now()-voiceStarted)/1000);voiceStatus('Recording… '+Math.min(sec,20)+' / 20 seconds');if(sec>=20)voiceStop();},200);
+  }catch(e){if(voiceValid(c)){voiceRecorder=null;voiceStopTracks();voiceStatus(e.name==='NotAllowedError'?'Microphone permission denied. Allow microphone access to record.':'Could not start recording: '+e.message);}}
+  finally{if(voiceValid(c)){voicePending=false;voiceRender();}}
+ };
+ $('ppVoiceStop').onclick=voiceStop;$('ppVoiceDiscard').onclick=()=>{voiceDiscard();voiceStatus('Recording discarded.');};
+ $('ppVoiceSend').onclick=async()=>{if(!voiceDraft||voicePending||!room)return;const c=voiceContext(),draft=voiceDraft;voicePending=true;voiceRender();voiceStatus('Sending voice note…');try{const audio=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(draft.blob);});if(!voiceValid(c))return;await voiceRequest('send',{audio,mime:draft.blob.type,duration_ms:draft.duration_ms,initials:draft.initials},c);if(!voiceValid(c))return;try{localStorage.setItem('png-music-initials-v1',draft.initials);}catch(_){}voiceDiscard();voiceStatus('Voice note sent. The host can play it through the speakers.');if(hosting)void voicePoll();}catch(e){if(voiceValid(c))voiceStatus(e.message||'Could not send recording.');}finally{if(voiceValid(c)){voicePending=false;voiceRender();}}};
+ function voicePauseMusic(){voiceResume=playerStateValue()===1;voiceOriginalId=state?.current?.id||null;voicePlaying=true;if(playback)playback.lastAt=0;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);if(widgetReady)try{widget.pauseVideo();}catch(_){}voiceRender();}
+ async function voiceEnd(completed){if(!voicePlaying)return;const c=voiceContext(),id=voiceLoaded,resume=voiceResume,oldId=voiceOriginalId;voicePlaying=false;voiceResume=false;voiceOriginalId=null;voiceAudio.pause();voiceActionBusy=true;voiceRender();if(completed&&id){try{await voiceRequest('finish',{id},c);if(voiceValid(c))voiceNotes=voiceNotes.filter(n=>n.id!==id);}catch(e){if(voiceValid(c))voiceStatus('Announcement played, but could not clear it: '+e.message);}}if(!voiceValid(c))return;voiceActionBusy=false;if(completed)voiceClearLoaded();else voiceAudio.currentTime=0;voiceRender();if(hosting){if(oldId!==state?.current?.id)await reconcile();else if(resume&&!document.hidden&&widgetReady)startVideo(playback);}void voicePoll();}
+ $('ppVoicePlay').onclick=()=>{if(!hosting||busy||finishSent||!voiceLoaded||voicePlaying||voiceActionBusy||document.hidden)return;voicePauseMusic();try{voiceAudio.currentTime=0;const promise=voiceAudio.play();if(promise)promise.catch(()=>{voiceStatus('Could not start announcement. Tap Play announcement again.');void voiceEnd(false);});}catch(_){void voiceEnd(false);}};
+ voiceAudio.addEventListener('ended',()=>void voiceEnd(true));voiceAudio.addEventListener('error',()=>{if(voicePlaying){voiceStatus('Voice format could not be played on this device.');void voiceEnd(false);}});
+ // Enforce an announcement playback limit even if a sender supplied inaccurate duration metadata.
+ voiceAudio.addEventListener('timeupdate',()=>{if(voicePlaying&&voiceAudio.currentTime>=21)void voiceEnd(true);});
+ $('ppVoiceCancelPlay').onclick=()=>void voiceEnd(false);
+ $('ppVoiceDismiss').onclick=async()=>{const first=voiceNotes[0];if(!hosting||!first||voiceActionBusy||voicePlaying)return;const c=voiceContext();voiceActionBusy=true;voiceRender();try{await voiceRequest('dismiss',{id:first.id},c);if(voiceValid(c)){voiceNotes=voiceNotes.filter(n=>n.id!==first.id);voiceClearLoaded();voiceStatus('Announcement dismissed.');}}catch(e){if(voiceValid(c))voiceStatus(e.message);}finally{if(voiceValid(c)){voiceActionBusy=false;voiceRender();void voicePoll();}}};
+ async function voicePoll(){if(!open||!room||!hosting||document.hidden||voicePollBusy||voicePlaying||voiceActionBusy)return;const c=voiceContext();voicePollBusy=true;try{const data=await voiceRequest('list',{},c);if(!voiceValid(c)||!hosting||voicePlaying||voiceActionBusy)return;voiceNotes=data.notes||[];const first=voiceNotes[0];if(!first){voiceClearLoaded();}else if(voiceLoaded!==first.id){voiceClearLoaded();voiceRender();const res=await voiceRequest('read',{id:first.id},c);if(!voiceValid(c)||!hosting||voicePlaying||voiceActionBusy||voiceNotes[0]?.id!==first.id)return;const note=res.note,bin=atob(note.audio),bytes=Uint8Array.from(bin,x=>x.charCodeAt(0));voiceURL=URL.createObjectURL(new Blob([bytes],{type:note.mime}));voiceAudio.src=voiceURL;voiceLoaded=first.id;}voiceRender();}catch(e){if(voiceValid(c)&&hosting)voiceStatus('Intercom: '+e.message);}finally{if(voiceValid(c))voicePollBusy=false;}}
+ try{$('ppVoiceInitials').value=localStorage.getItem('png-music-initials-v1')||'';}catch(_){}
+ $('ppVoiceInitials').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase());
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(voiceRecorder)voiceStop();if(voicePlaying)void voiceEnd(false);}else if(hosting)void voicePoll();});
+
  if(!page.hidden)show();
 })();
 
