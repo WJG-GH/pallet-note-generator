@@ -15257,9 +15257,35 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function actualVideo(){try{return videoId(widget.getVideoUrl());}catch(_){return null;}}
  function playerIndex(){try{const i=widget.getPlaylistIndex();return Number.isInteger(i)&&i>=0?i:-1;}catch(_){return -1;}}
  function playerStateValue(){try{return widget.getPlayerState();}catch(_){return -1;}}
- function autoDjScore(t){return 3*(Number(state?.dislike_counts?.[t.url])||0)-(Number(state?.like_counts?.[t.url])||0);}
-  function autoDjOrder(t){return Date.parse(t.last_played||'')||0;}
- function upcomingVideos(item){const queue=state?.queue||[],library=state?.auto_dj===false?[]:(state?.playlist||[]).slice().sort((a,b)=>autoDjScore(a)-autoDjScore(b)||autoDjOrder(a)-autoDjOrder(b));return [...new Set([item,...queue,...library].map(t=>videoId(t?.url)).filter(Boolean))].slice(0,100);}
+ // Balanced weighted shuffle: a like is a modest boost, never an absolute rank.
+ function autoDjWeight(t,recentArtists){
+  const likes=Math.min(4,Math.max(0,Number(state?.like_counts?.[t.url])||0));
+  const dislikes=Math.min(5,Math.max(0,Number(state?.dislike_counts?.[t.url])||0));
+  const plays=Math.min(20,Math.max(0,Number(t.plays)||0));
+  const artist=String(t.artist||'').trim().toLowerCase();
+  return (1+.35*likes)/(1+1.2*dislikes)*(artist&&recentArtists.has(artist)?.65:1)/(1+.035*plays);
+ }
+ function upcomingVideos(item){
+  const library=state?.playlist||[], queue=state?.queue||[], out=[], seen=new Set();
+  const artistByVideo=new Map(library.map(t=>[videoId(t.url),String(t.artist||'').trim().toLowerCase()]));
+  const recent=(Array.isArray(state?.recent_urls)?state.recent_urls:[]).map(videoId).filter(Boolean).slice(-5);
+  const append=t=>{const id=videoId(t?.url);if(!id||seen.has(id)||out.length>=100)return;out.push(id);seen.add(id);recent.push(id);if(recent.length>5)recent.shift();};
+  append(item);queue.forEach(append);
+  if(state?.auto_dj===false)return out;
+  const pool=library.filter(t=>{const id=videoId(t?.url);return id&&!seen.has(id);});
+  while(pool.length&&out.length<100){
+   const recentArtists=new Set(recent.map(id=>artistByVideo.get(id)).filter(Boolean));
+   let choices=pool.filter(t=>!recent.includes(videoId(t.url)));
+   if(!choices.length)choices=pool.filter(t=>videoId(t.url)!==recent[recent.length-1]);
+   if(!choices.length)choices=pool;
+   let selected=null,best=Infinity;
+   for(const t of choices){const key=-Math.log1p(-Math.random())/autoDjWeight(t,recentArtists);if(key<best){best=key;selected=t;}}
+   if(!selected)break;
+   const id=videoId(selected.url);append(selected);
+   for(let i=pool.length-1;i>=0;i--)if(videoId(pool[i].url)===id)pool.splice(i,1);
+  }
+  return out;
+ }
  function preferredNext(p){const i=loadedVideos.indexOf(p?.video);return i>=0&&loadedVideos[i+1]?'https://www.youtube.com/watch?v='+loadedVideos[i+1]:null;}
 
  // Single YouTube player; a fixed prerecorded clip covers only the between-track loading gap.
