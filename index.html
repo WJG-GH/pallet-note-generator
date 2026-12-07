@@ -6011,28 +6011,27 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
    <div class="pp-music-host-row"><span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="7" r="1"/></svg></span><div class="pp-music-host-label"><strong>Host playback</strong><span id="ppMusicHostStatus" class="pp-music-muted">Off</span></div><label class="pp-music-switch"><input type="checkbox" role="switch" id="ppMusicHostToggle" aria-label="Host playback" aria-controls="ppMusicHostLogin ppMusicHostControls" aria-describedby="ppMusicHostStatus"><span></span></label></div>
   <div id="ppMusicHostControls" hidden>
    <div class="pp-music-actions"><button type="button" class="pp-music-primary" id="ppMusicStart">Start playback</button><button type="button" id="ppMusicSkip">Skip</button></div>
-   <div class="pp-music-feedback"><div><strong>Auto DJ</strong><p><span>Plays when the queue is empty</span></p></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Auto DJ" id="ppMusicAuto"><span></span></label></div>
-   <div class="pp-music-feedback"><div><strong>Discover new music</strong><p id="ppMusicDiscoveryStatus">Occasionally finds a new song when requests are quiet. Not saved automatically.</p></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Discover new music" id="ppMusicDiscover" checked><span></span></label></div>
-   <div class="pp-music-feedback"><div><strong>Keep screen awake</strong><p id="ppMusicWakeStatus"></p></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Keep screen awake" id="ppMusicWake" checked><span></span></label></div>
+   <div class="pp-music-feedback pp-music-host-row"><span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/><path d="m3 4 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span><div class="pp-music-host-label"><strong>Auto DJ</strong><span class="pp-music-muted">Plays when the queue is empty</span></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Auto DJ" id="ppMusicAuto" checked><span></span></label></div>
+   <div class="pp-music-feedback pp-music-host-row"><span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 11.5l5-2V6.5M13 9.5v2"/><circle cx="7.5" cy="12" r="1.2"/></svg></span><div class="pp-music-host-label"><strong>Discover new music</strong><span class="pp-music-muted" id="ppMusicDiscoveryStatus">At most one new song every 30 minutes when requests are quiet. Not saved automatically.</span></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Discover new music" id="ppMusicDiscover" checked><span></span></label></div>
+   <div class="pp-music-feedback pp-music-host-row"><span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v4m-5 0h10"/><circle cx="12" cy="9.5" r="2"/><path d="M12 5.5v1m0 6v1m-4-4h1m6 0h1"/></svg></span><div class="pp-music-host-label"><strong>Keep screen awake</strong><span class="pp-music-muted" id="ppMusicWakeStatus"></span></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Keep screen awake" id="ppMusicWake" checked><span></span></label></div>
    <div class="pp-radio-dj" id="ppMusicMixCard">
     <div class="pp-music-host-row">
      <span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3c5 0 7 10 12 10h3m-4-4 4 4-4 4M3 17h3c2 0 3-2 4-4m4-2c1-2 2-4 4-4h3m-4-4 4 4-4 4"/></svg></span>
      <div class="pp-music-host-label"><strong>Auto Mix</strong><span class="pp-music-muted">Early fade · 10-second trim</span></div>
-     <label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Auto Mix" aria-controls="ppMusicMixOptions" id="ppMusicMixEnabled" checked><span></span></label>
+     <label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Auto Mix" id="ppMusicMixEnabled" checked><span></span></label>
     </div>
-    <div id="ppMusicMixOptions"><p class="pp-music-muted">Fades from 13 seconds before the end, cutting the final 10 seconds. Radio DJ introductions begin during the fade when scheduled; the next song plays quietly under the voice and fades up when the DJ finishes. Short tracks and the final queued song play normally.</p></div>
    </div>
    <div id="ppRadioDJ" class="pp-radio-dj">
     <div class="pp-music-host-row">
      <span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="m5 7 13-5M7 11h10"/><circle cx="8" cy="16" r="2"/><path d="M14 15h3m-3 3h3"/></svg></span>
      <div class="pp-music-host-label"><strong>Radio DJ</strong><span id="ppRadioStatus" class="pp-music-muted" role="status">Off</span></div>
-     <label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Radio DJ" aria-controls="ppRadioSettings" id="ppRadioEnabled"><span></span></label>
+     <label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Radio DJ" aria-controls="ppRadioSettings" id="ppRadioEnabled" checked><span></span></label>
     </div>
     <div id="ppRadioSettings" hidden>
-     <div class="pp-radio-fields"><div><label for="ppRadioVoice">DJ voice</label><select id="ppRadioVoice"><option value="__brian_default__">Microsoft Brian (Natural) · Default</option></select></div><div><label for="ppRadioFrequency">Frequency</label><select id="ppRadioFrequency" title="Discovery tracks are always introduced when the DJ is enabled"><option value="every">Every song</option><option value="requests">Requests only</option><option value="three">Every 3 songs</option><option value="random">Random</option></select></div></div>
-     <div class="pp-radio-fields"><div style="grid-column:1/-1"><label for="ppRadioMix">Music during DJ</label><select id="ppRadioMix"><option value="auto">Lower music volume (automatic)</option><option value="pause">Pause music</option></select><span id="ppRadioMixHint" class="pp-music-muted" hidden>iPhone/iPad: pauses music when volume control is unavailable.</span></div></div>
+     <div class="pp-radio-fields"><div><label for="ppRadioVoice">DJ voice</label><div class="pp-radio-select-picker"><select id="ppRadioVoice"><option value="kokoro:af_heart">Heart · Default</option></select></div></div><div><label for="ppRadioFrequency">Frequency</label><div class="pp-radio-select-picker"><select id="ppRadioFrequency" title="Discovery tracks are always introduced when the DJ is enabled"><option value="every">Every song</option><option value="requests">Requests only</option><option value="three">Every 3 songs</option><option value="random">Random</option></select></div></div></div>
+     <div class="pp-radio-fields"><div style="grid-column:1/-1"><label for="ppRadioMix">Music during DJ</label><div class="pp-radio-select-picker"><select id="ppRadioMix"><option value="auto">Lower music volume (automatic)</option><option value="pause">Pause music</option></select></div><span id="ppRadioMixHint" class="pp-music-muted" hidden>iPhone/iPad: neural DJ tries to overlap tracks in automatic mode; volume and simultaneous audio depend on iOS. Other voices may pause music.</span></div></div>
      <button id="ppRadioPreview" type="button" aria-describedby="ppRadioStatus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg> Test DJ voice</button>
-     <p id="ppRadioIOSHint" class="pp-music-muted" hidden>iPhone: system voice availability is limited by iOS. Select a Kokoro neural voice for local AI speech, or use the existing system or generated backup voice. Keep this page open.</p>
+     <p id="ppRadioIOSHint" class="pp-music-muted" hidden>iPhone: Heart, Bella and Daniel run locally. Microsoft Natural fallback voices require a compatible browser and are marked unavailable when not exposed. Keep this page open.</p>
      <p id="ppRadioKokoroHint" class="pp-music-muted" role="status" aria-live="polite" hidden></p>
      <div class="pp-radio-speaking" id="ppRadioSpeaking" hidden><div class="pp-music-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>ON AIR</strong><span id="ppRadioLine"></span></div></div>
     </div>
@@ -6062,7 +6061,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
     <p id="ppVoiceAdminStatus" class="pp-music-muted" role="status" hidden></p>
    </div>
    <div id="ppVoiceHost" hidden>
-   <div class="pp-music-feedback" style="margin-bottom:0"><div><strong>Enable intercom</strong><p id="ppVoiceToggleStatus">Checking…</p></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Enable intercom" id="ppVoiceEnabled" checked disabled><span></span></label></div>
+   <div class="pp-music-feedback pp-music-host-row" style="margin-bottom:0"><span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 14zM7 15l2 6h3l-2-5M20 9l2-1m-2 4h2m-2 3 2 1"/></svg></span><div class="pp-music-host-label"><strong>Enable intercom</strong><span class="pp-music-muted" id="ppVoiceToggleStatus">Checking…</span></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Enable intercom" id="ppVoiceEnabled" checked disabled><span></span></label></div>
   </div>
   <form class="pp-music-form pp-voice-form" id="ppVoiceTextForm">
    <div class="pp-voice-text-head"><label for="ppVoiceMessage">Announcement</label><span id="ppVoiceCount" class="pp-music-muted">0 / 200</span></div>
@@ -15203,7 +15202,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
     else{const join=document.createElement('button');join.type='button';join.textContent='Join room';join.onclick=()=>{joiningRoom=entry.id;roomsSignature='';renderRooms(rooms);list.querySelector('input')?.focus();};item.append(join);}frag.append(item);}
    list.replaceChildren(frag);if(focus)list.querySelector('input')?.focus();
  }
- async function enterRoom(action,extra,id=null){if(!open||busy||room||roomAdminBusy)return;lockRoomAdmin();const gen=generation;busy=true;renderRoom();try{const data=await serial(()=>request(action,extra,null,id));if(gen!==generation||!open){saveRoom(data);return;}saveRoom({room:data.room,token:data.token,name:data.name,owner:data.owner});joiningRoom=null;roomsSignature='';$('ppMusicRoomPin').value='';$('ppMusicCreateDetails').open=false;state=null;message(action==='create'?'Room created':'Room joined');renderRoom();}catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;renderRoom();if(open&&room)void refresh();}}
+ async function enterRoom(action,extra,id=null){if(!open||busy||room||roomAdminBusy)return;lockRoomAdmin();const gen=generation;busy=true;renderRoom();try{const data=await serial(()=>request(action,extra,null,id));if(gen!==generation||!open){saveRoom(data);return;}saveRoom({room:data.room,token:data.token,name:data.name,owner:data.owner});hostSetup=!!data.owner;joiningRoom=null;roomsSignature='';$('ppMusicRoomPin').value='';$('ppMusicCreateDetails').open=false;state=null;message(action==='create'?'Room created':'Room joined');renderRoom();}catch(e){if(gen===generation)message(e.message,true);}finally{busy=false;renderRoom();if(open&&room)void refresh();}}
  function resetRoom(reason){resetLibraryView();voiceAdminLock();$('ppMusicDedication').value='';guestClock=null;hostSetup=false;appearanceTrack=null;appearanceVideo=null;appearanceMode='';$('ppMusicThumbnail').hidden=true;$('ppMusicThumbnail').removeAttribute('src');$('ppMusicPermission').checked=false;voiceReset();lockPlaylist();lockRoomAdmin();loseHost();saveRoom(null);state=null;lobbyPlaylist=null;lastSignature='';roomsSignature='';joiningRoom=null;$('ppMusicPinForm').hidden=true;$('ppMusicNewPin').value='';render();if(reason)message(reason,true);}
  $('ppMusicCreateForm').addEventListener('submit',e=>{e.preventDefault();void enterRoom('create',{name:$('ppMusicRoomName').value.trim(),pin:$('ppMusicRoomPin').value});});
  $('ppMusicRoomRefresh').addEventListener('click',()=>{roomsSignature='';void refresh();});
@@ -15447,15 +15446,27 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   return out;
  }
  let previewCache=null;
- const discoveryKey='png-music-discovery-v1';let discoveryEnabled=true,discoveryBusy=false,discoverySaving=false,discoveryNotice='',discoveryLastRoom=null,discoveryLastAt=0;
+ const discoveryKey='png-music-discovery-v1',discoveryScheduleKey='png-music-discovery-schedule-v2',discoveryInterval=30*60*1000;
+ let discoveryEnabled=true,discoveryBusy=false,discoverySaving=false,discoveryNotice='',discoverySchedule={};
+ try{const saved=JSON.parse(localStorage.getItem(discoveryScheduleKey)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))discoverySchedule=saved;}catch(_){}
+ function discoverySetNext(roomId,now){
+  discoverySchedule[roomId]=now+discoveryInterval;
+  discoverySchedule=Object.fromEntries(Object.entries(discoverySchedule).filter(([id,at])=>Number.isFinite(at)&&at>now&&at<=now+discoveryInterval).sort((a,b)=>b[1]-a[1]).slice(0,20));
+  try{localStorage.setItem(discoveryScheduleKey,JSON.stringify(discoverySchedule));}catch(_){}
+ }
+ function discoveryDue(roomId,now){
+  const at=discoverySchedule[roomId];
+  if(!Number.isFinite(at)||at>now+discoveryInterval){discoverySetNext(roomId,now);return false;}
+  return now>=at;
+ }
  try{discoveryEnabled=localStorage.getItem(discoveryKey)!=='off';}catch(_){}
- function discoveryRender(){const el=$('ppMusicDiscover');el.checked=discoveryEnabled;el.disabled=!hosting||state?.auto_dj===false;$('ppMusicDiscoveryStatus').textContent=discoveryNotice||'Occasionally finds a new song when requests are quiet. Not saved automatically.';}
- $('ppMusicDiscover').addEventListener('change',()=>{if(!hosting){discoveryRender();return;}discoveryEnabled=$('ppMusicDiscover').checked;try{localStorage.setItem(discoveryKey,discoveryEnabled?'on':'off');}catch(_){}discoveryNotice=discoveryEnabled?'Discovery enabled · new songs are temporary.':'Discovery off · already selected songs may still play.';discoveryRender();});
+ function discoveryRender(){const el=$('ppMusicDiscover');el.checked=discoveryEnabled;el.disabled=!hosting||state?.auto_dj===false;$('ppMusicDiscoveryStatus').textContent=discoveryNotice||'At most one new song every 30 minutes when requests are quiet. Not saved automatically.';}
+ $('ppMusicDiscover').addEventListener('change',()=>{if(!hosting){discoveryRender();return;}discoveryEnabled=$('ppMusicDiscover').checked;try{localStorage.setItem(discoveryKey,discoveryEnabled?'on':'off');}catch(_){}if(discoveryEnabled&&room?.room)discoverySetNext(room.room,Date.now());discoveryNotice=discoveryEnabled?'Discovery enabled · at most one new song every 30 minutes.':'Discovery off · already selected songs may still play.';discoveryRender();});
  async function discoveryTick(){
   const item=state?.current,p=playback,roomId=room?.room,token=hostToken,gen=generation;
-  if(!open||!hosting||!running||!discoveryEnabled||discoveryBusy||!roomId||!token||state?.auto_dj===false||state?.queue?.length||!item?.id||p?.id!==item.id||!p.played||p.ended||p.lastPos>40||document.hidden||state?.planned_next?.song)return;
-  if(discoveryLastRoom===roomId&&Date.now()-discoveryLastAt<15*60*1000)return;
-  discoveryLastRoom=roomId;discoveryLastAt=Date.now();discoveryBusy=true;
+  if(!open||!hosting||!running||!discoveryEnabled||discoveryBusy||!roomId||!token||state?.auto_dj===false||state?.queue?.length||!item?.id||p?.id!==item.id||!p.played||p.ended||p.lastPos>40||document.hidden||state?.planned_next?.song||item.discovered)return;
+  const now=Date.now();if(!discoveryDue(roomId,now))return;
+  discoverySetNext(roomId,now);discoveryBusy=true;
   try{const data=await request('discover',{id:item.id},token,roomId);
    if(gen!==generation||room?.room!==roomId||!hosting)return;
    const status=data.discovery_status;
@@ -15492,7 +15503,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  let mixSettings={enabled:true},mixFade=null;
  try{const saved=JSON.parse(localStorage.getItem(mixKey)||'null');if(saved&&typeof saved==='object')mixSettings.enabled=saved.enabled!==false;}catch(_){}
  function mixSave(){try{localStorage.setItem(mixKey,JSON.stringify(mixSettings));}catch(_){}}
- function mixRender(){const enabled=$('ppMusicMixEnabled');enabled.checked=mixSettings.enabled;enabled.disabled=!hosting;$('ppMusicMixOptions').hidden=!mixSettings.enabled;}
+ function mixRender(){const enabled=$('ppMusicMixEnabled');enabled.checked=mixSettings.enabled;enabled.disabled=!hosting;}
  function mixRestore(){const f=mixFade;mixFade=null;if(!f)return;try{f.player.setVolume(f.original);}catch(_){} }
  function mixNextCandidate(p){const queue=state?.queue||[];if(queue.some(t=>videoId(t.url)&&videoId(t.url)!==p.video))return true;if(state?.auto_dj===false)return false;return !!plannedAutoNext()||(state?.playlist||[]).some(t=>videoId(t.url)&&videoId(t.url)!==p.video);}
  function mixBusy(){return !!((djActive&&!djActive.bridge)||voicePlaying||voicePending||voiceActionBusy||voiceNotes.length||document.hidden||busy||trackFailed);}
@@ -15502,13 +15513,15 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const remaining=p.duration-p.lastPos, fadeStart=mixTrimSeconds+mixFadeSeconds;
   // Avoid clipping short videos or advancing after a large manual seek.
   if(!Number.isFinite(remaining)||p.duration<mixMinDuration||p.progress<Math.max(5,(p.duration-fadeStart)*.65)||remaining>fadeStart){mixRestore();return;}
-  if(!p.bridgePlan)djConsiderBridge(p);
+  // Revisit a pending bridge on every fade tick until speech starts or the cut is reached.
+  if(remaining>mixTrimSeconds&&(!p.bridgePlan||p.bridgePlan.waiting))djConsiderBridge(p,remaining);
+  if(remaining<=mixTrimSeconds&&p.bridgePlan?.waiting){p.bridgePlan.waiting=false;p.bridgePlan.selected=false;}
   if(remaining<=mixTrimSeconds){
    // Pause first so the original volume is restored for the next track, not its outro.
    // finishPlayback latches the transition, preventing duplicate requests from ENDED events.
    finishPlayback(p,true,true);return;
   }
-  if(djIOS||p.mixFadeSuppressed)return; // Early advance still works where volume control does not.
+  if((djIOS&&!(djKVoice()&&djSettings.mix==='auto'))||p.mixFadeSuppressed)return; // Try YouTube volume control for neural bridges on iOS too.
   try{
    if(mixFade&&mixFade.p!==p)mixRestore();
    if(!mixFade){const volume=Number(widget.getVolume());if(!Number.isFinite(volume)||volume<=0||volume>100||widget.isMuted?.()||typeof widget.setVolume!=='function'){p.mixFadeSuppressed=true;return;}mixFade={player:widget,p,original:volume,last:volume,levels:[volume]};}
@@ -15521,14 +15534,14 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    if(Math.abs(target-f.last)>=1){f.last=target;f.levels=[f.original,...f.levels.slice(-3),target];f.player.setVolume(target);}
   }catch(_){mixRestore();p.mixFadeSuppressed=true;}
  }
- $('ppMusicMixEnabled').addEventListener('change',()=>{if(!hosting){mixRender();return;}mixRestore();mixSettings.enabled=$('ppMusicMixEnabled').checked;if(!mixSettings.enabled&&djActive?.bridge&&!djActive.incoming){djStop(false);if(playback)playback.bridgePlan=null;}mixSave();mixRender();if(mixSettings.enabled)bounceMusic($('ppMusicMixOptions'));});
+ $('ppMusicMixEnabled').addEventListener('change',()=>{if(!hosting){mixRender();return;}mixRestore();mixSettings.enabled=$('ppMusicMixEnabled').checked;if(!mixSettings.enabled&&djActive?.bridge&&!djActive.incoming){djStop(false);if(playback)playback.bridgePlan=null;}mixSave();mixRender();if(mixSettings.enabled)bounceMusic($('ppMusicMixCard'));});
  function failPlayback(p,text){if(!activePlayback(p))return;djRiseCancel();mixRestore();if(djActive)djStop(false);trackFailed=true;clearTimeout(autoplayTimer);clearTimeout(readyTimer);hint(text);render();}
- function playbackDeadline(p){clearTimeout(autoplayTimer);if(djActive?.bridge&&djActive.incoming&&!djActive.ducked)return;if(running&&!p.played)autoplayTimer=setTimeout(()=>{if(activePlayback(p)&&running&&!p.played&&!trackFailed){hint('Playback blocked? Tap Resume or the video.');}},12000);}
- function startVideo(p){if((djActive&&!(djActive.bridge&&djActive.incoming&&djActive.ducked&&djActive.p===p))||voicePlaying||!activePlayback(p)||!widgetReady||document.hidden)return;try{widget.playVideo();if(!p.played)hint('Starting YouTube…');playbackDeadline(p);}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');}}
+ function playbackDeadline(p){clearTimeout(autoplayTimer);if(djActive?.bridge&&djActive.incoming&&!djActive.ducked&&!djActive.overlap)return;if(running&&!p.played)autoplayTimer=setTimeout(()=>{if(activePlayback(p)&&running&&!p.played&&!trackFailed){hint('Playback blocked? Tap Resume or the video.');}},12000);}
+ function startVideo(p){if((djActive&&!(djActive.bridge&&djActive.incoming&&(djActive.ducked||djActive.overlap)&&djActive.p===p))||voicePlaying||!activePlayback(p)||!widgetReady||document.hidden)return;try{widget.playVideo();if(!p.played)hint('Starting YouTube…');playbackDeadline(p);}catch(_){failPlayback(p,'Could not start YouTube. Select Resume playback or Skip.');}}
  function selectPlaylist(p){if(!activePlayback(p)||!widgetReady)return;const list=upcomingVideos(state.current);if(!list.length){failPlayback(p,'No valid YouTube videos in queue.');return;}if(!state.queue?.length&&state.auto_dj!==false&&previewCache?.id===p.id){const preferred=videoId(previewCache.url),idx=list.indexOf(preferred);if(idx>1){list.splice(idx,1);list.splice(1,0,preferred);}}loadedVideos=list;render();p.awaiting=true;try{widget.setLoop(false);widget.setShuffle(false);}catch(_){}try{if(running&&!document.hidden){widget.loadPlaylist(list,0,0);hint('Loading upcoming playlist…');playbackDeadline(p);}else{widget.cuePlaylist(list,0,0);hint('Ready to play');} }catch(_){failPlayback(p,'Could not load YouTube playlist. Select Resume playback or Skip.');}}
  function syncMetadata(p){if(p.metadata)return;let info={};try{info=widget.getVideoData?.()||{};}catch(_){}if(!info.title)return;p.metadata=true;serial(async()=>{if(!activePlayback(p))return;try{accept(await request('metadata',{id:p.id,title:String(info.title).slice(0,160),artist:String(info.author||state.current?.artist||'').slice(0,100)}));}catch(_){}});}
  function finishPlayback(p,completed,early=false){if(!activePlayback(p)||!running||finishSent||trackFailed)return;finishSent=true;p.ended=true;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);const preferred=preferredNext(p);if(early){try{widget.pauseVideo();}catch(_){}hint('Auto Mix · Starting next song…');}if(djActive?.bridge&&djActive.bridge===p.bridgePlan&&mixFade?.p===p)djActive.bridgeOriginalVolume=mixFade.original;mixRestore();void advance(completed,p.id,preferred);}
- function detectState(){const mixState=playerStateValue();if(mixState!==1||document.hidden||(djActive&&!djActive.bridge)||voicePlaying||actualVideo()!==playback?.video)mixRestore();renderPlaybackAppearance();const p=playback;if(djActive?.bridge&&djActive.incoming){const a=djActive;if(!a.ducked){if(widgetReady&&mixState===1)try{widget.pauseVideo();}catch(_){}return;}if(actualVideo()!==p?.video)return;if(mixState===5&&running&&!document.hidden){startVideo(p);return;}}if(djActive&&!djActive.bridge&&!djActive.preview&&!djActive.intercom&&djActive.id!==state?.current?.id)djStop(false);if(djActive?.ducked&&!djActive.bridge&&widgetReady&&(playerStateValue()===0||(djActive.p&&actualVideo()&&actualVideo()!==djActive.p.video)))djStop(false);if(djActive?.waitingForVoice){if(playerStateValue()===0||(actualVideo()&&actualVideo()!==djActive.p?.video))djStop(false);else return;}if(voicePlaying||(djActive&&!djActive.bridge&&!djActive.ducked&&!djActive.preparing)){if(widgetReady&&playerStateValue()===1)try{if(djActive&&activePlayback(p)){djActive.resume=true;djActive.p=p;djActive.id=p.id;}widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
+ function detectState(){const mixState=playerStateValue();if(mixState!==1||document.hidden||(djActive&&!djActive.bridge)||voicePlaying||actualVideo()!==playback?.video)mixRestore();renderPlaybackAppearance();const p=playback;if(djActive?.bridge&&djActive.incoming){const a=djActive;if(!a.ducked&&!a.overlap){if(widgetReady&&mixState===1)try{widget.pauseVideo();}catch(_){}return;}if(actualVideo()!==p?.video)return;if(mixState===5&&running&&!document.hidden){startVideo(p);return;}}if(djActive&&!djActive.bridge&&!djActive.preview&&!djActive.intercom&&djActive.id!==state?.current?.id)djStop(false);if(djActive?.ducked&&!djActive.bridge&&widgetReady&&(playerStateValue()===0||(djActive.p&&actualVideo()&&actualVideo()!==djActive.p.video)))djStop(false);if(djActive?.waitingForVoice){if(playerStateValue()===0||(actualVideo()&&actualVideo()!==djActive.p?.video))djStop(false);else return;}if(voicePlaying||(djActive&&!djActive.bridge&&!djActive.ducked&&!djActive.preparing)){if(widgetReady&&playerStateValue()===1)try{if(djActive&&activePlayback(p)){djActive.resume=true;djActive.p=p;djActive.id=p.id;}widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
    if(v&&v!==p.video){if(!p.awaiting&&p.played&&(st===1||st===3||st===5||st===-1)){const complete=p.duration>0&&p.progress>=p.duration*.85&&p.lastPos>=p.duration-4;p.ended=true;finishPlayback(p,complete);}return;}
    if(v!==p.video)return;
    if(st===1){p.awaiting=false;if(!running){running=true;void keepAwake();render();}if(!p.played){p.played=true;hint('');clearTimeout(autoplayTimer);syncMetadata(p);}else if(!p.ended){hint('');}if(!p.ended&&!djActive?.bridge&&djConsider(p)&&!djActive?.ducked&&!djActive?.preparing)return;let pos=0;try{pos=Number(widget.getCurrentTime());p.duration=Number(widget.getDuration())||p.duration;}catch(_){}const now=Date.now();if(Number.isFinite(pos)){if(p.lastAt&&pos>=p.lastPos){const elapsed=(now-p.lastAt)/1000,delta=pos-p.lastPos;if(elapsed<5&&delta<=elapsed+1)p.progress+=Math.min(delta,elapsed+.25);}p.lastAt=now;p.lastPos=pos;}if(!p.ended){djKPrepareNext(p);djConsiderRequestReminder(p,now);mixFadeTick(p);}}
@@ -15541,7 +15554,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function playerError(e){const p=playback;if(e.target!==widget||!activePlayback(p)||finishSent)return;const descriptions={2:'Invalid YouTube video.',5:'YouTube could not play this video.',100:'This video is unavailable or private.',101:'This video does not permit embedding.',150:'This video does not permit embedding.',153:'YouTube needs a valid website referrer. Open the hosted HTTPS version of this app.'};failPlayback(p,(descriptions[e.data]||'YouTube playback error ('+e.data+').')+' Select Resume playback or Skip.');}
  async function loadTrack(item){
    if(!open||!hosting||!item||item.id===currentWidgetId)return;
-   const old=playback, oldVideo=old?.video;const plan=old?.ended&&old.bridgePlan?.url===item.url?old.bridgePlan:null;const bridge=plan&&djActive?.bridge===plan&&widgetReady?djActive:null; if(widget&&!widgetReady)clearPlayer();else resetTrack(!!bridge);const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0,awaiting:true,ended:false};playback=p;if(plan&&(djIsDiscovery(plan.item)||plan.frequency===djSettings.frequency)&&djSettings.enabled&&(plan.started||plan.claimed||!plan.selected)){p.djFrequencyChecked=true;p.djSelected=plan.selected;djSongCount++;djLastId=p.id;}if(bridge){bridge.incoming=true;bridge.p=p;bridge.id=p.id;bridge.resume=true;djDuck(bridge);}hint('Preparing YouTube playlist…');
+   const old=playback, oldVideo=old?.video;const plan=old?.ended&&old.bridgePlan?.url===item.url?old.bridgePlan:null;const bridge=plan&&djActive?.bridge===plan&&widgetReady?djActive:null; if(widget&&!widgetReady)clearPlayer();else resetTrack(!!bridge);const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0,awaiting:true,ended:false};playback=p;if(plan&&(djIsDiscovery(plan.item)||plan.frequency===djSettings.frequency)&&djSettings.enabled&&(plan.started||plan.claimed||!plan.selected)){p.djFrequencyChecked=true;p.djSelected=plan.selected;djSongCount++;djLastId=p.id;}if(bridge){bridge.incoming=true;bridge.p=p;bridge.id=p.id;bridge.resume=true;bridge.overlap=!!(bridge.kokoro&&djSettings.mix==='auto');djDuck(bridge);}hint('Preparing YouTube playlist…');
    try{if(!video)throw Error('Invalid YouTube link. Skip to continue.');if(!/^https?:$/.test(location.protocol))throw Error('Open the hosted HTTPS website to use YouTube playback (error 153 on local files).');await ensureWidget();if(!activePlayback(p))return;player.hidden=false;
      if(widget&&widgetReady){const idx=loadedVideos.indexOf(video),actual=actualVideo(),st=playerStateValue();
        if(oldVideo!==video&&idx>=0&&actual===video&&[1,3,-1,5].includes(st)){p.awaiting=false;if(st===1)detectState();else{hint('Preparing next video…');playbackDeadline(p);if(st===5)startVideo(p);}}
@@ -15581,7 +15594,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    voiceClose();voiceAdminLock();voiceReset();lockPlaylist();lockRoomAdmin();open=false;voiceRender();generation++;clearInterval(polling);clearInterval(guestClockTimer);guestClockTimer=0;guestClock=null;polling=0;const token=hostToken,roomId=room?.room;hosting=false;running=false;hostToken=null;clearPlayer();state=null;lastSignature='';roomsSignature='';hostSetup=false;appearanceTrack=null;appearanceVideo=null;appearanceMode='';$('ppMusicThumbnail').hidden=true;$('ppMusicThumbnail').removeAttribute('src');$('ppMusicPermission').checked=false;$('ppMusicRoomPin').value='';$('ppMusicNewPin').value='';$('ppMusicPinForm').hidden=true;
    if(token)void serial(()=>request('release',{},token,roomId)).catch(()=>{});
  }
- function show(){if(open)return;resetLibraryView();open=true;generation++;room=readRoom();state=null;lastSignature='';roomsSignature='';status('Connecting…');message('');render();void refresh();polling=setInterval(()=>void refresh(),6000);guestClockTimer=setInterval(()=>{if(open&&room&&!hosting)renderPlaybackAppearance();},1000);}
+ function show(){if(open)return;resetLibraryView();open=true;generation++;room=readRoom();hostSetup=!!room?.owner;state=null;lastSignature='';roomsSignature='';status('Connecting…');message('');render();void refresh();polling=setInterval(()=>void refresh(),6000);guestClockTimer=setInterval(()=>{if(open&&room&&!hosting)renderPlaybackAppearance();},1000);}
  window.addEventListener('pp:music-visibility',e=>e.detail?.open?show():hide());
  $('ppMusicSearch').addEventListener('input',render);
  $('ppMusicClearSearch').addEventListener('click',()=>{$('ppMusicSearch').value='';render();$('ppMusicSearch').focus();});
@@ -15737,6 +15750,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const id=voiceLoaded,c=voiceContext(),note=voiceNotes[0];if(!manual&&voiceBlockedId===id)return;
   if(voicePending)return;
   const neuralVoice=djKVoice();let prepared=null,line;
+  if(!neuralVoice&&!djSelectedNativeVoice()){voiceStatus('Selected Natural voice unavailable · Choose a Kokoro voice');return;}
   if(neuralVoice){
    if(djKNote?.id!==id||djKNote.voice!==neuralVoice||!voiceValid(djKNote.context))djKNote=null;
    if(manual){voiceBlockedId=null;voiceAutoplayBlocked=false;djKUnlock();}
@@ -15797,11 +15811,11 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  const djIOS=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const djSupported=djNativeSupported||djIOS||typeof Worker==='function';
  const djKey='png-radio-dj-v1';
- const djBrianDefault='__brian_default__';
- let djSettings={enabled:false,voice:djBrianDefault,frequency:'every',mix:'auto',iosEngine:'generated'},djStartAttempted=false,djStationCount=0;
- try{const saved=JSON.parse(localStorage.getItem(djKey)||'null');if(saved&&typeof saved==='object'){djSettings.enabled=saved.enabled===true;djSettings.voice=typeof saved.voice==='string'&&(saved.voice||saved.iosEngine==='native'||saved.voicePreferenceVersion===2)?saved.voice:djBrianDefault;
- if(saved.voicePreferenceVersion===2&&saved.iosEngine==='generated'&&saved.voice==='')djSettings.voice='__generated__';if(['every','requests','three','random'].includes(saved.frequency))djSettings.frequency=saved.frequency;if(['auto','pause'].includes(saved.mix))djSettings.mix=saved.mix;if(['generated','native'].includes(saved.iosEngine))djSettings.iosEngine=saved.iosEngine;}}catch(_){}
- if(djSettings.voice.startsWith('azure:')){djSettings.voice=djBrianDefault;djSettings.iosEngine='generated';djSave();}
+ const djDefaultVoice='kokoro:af_heart';
+ const djMicrosoftVoices=Object.freeze({__ms_brian__:'Brian',__ms_libby__:'Libby',__ms_ava__:'Ava'});
+ let djSettings={enabled:true,voice:djDefaultVoice,frequency:'every',mix:'auto',iosEngine:'native'},djStartAttempted=false,djStationCount=0;
+ try{const saved=JSON.parse(localStorage.getItem(djKey)||'null');if(saved&&typeof saved==='object'){djSettings.enabled=saved.enabled!==false;djSettings.voice=typeof saved.voice==='string'&&saved.voice?saved.voice:djDefaultVoice;
+ if(['every','requests','three','random'].includes(saved.frequency))djSettings.frequency=saved.frequency;if(['auto','pause'].includes(saved.mix))djSettings.mix=saved.mix;}}catch(_){}
  const djToggle=$('ppRadioEnabled'),djVoice=$('ppRadioVoice'),djFrequency=$('ppRadioFrequency'),djPreview=$('ppRadioPreview'),djMix=$('ppRadioMix');
 
 
@@ -15854,7 +15868,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
 
  // Kokoro neural voices: optional, local inference in a dedicated worker.
  // Apache-2.0 model and package. Pinned web bundle; model weights fetched from Hugging Face.
- const djKokoroVoices=Object.freeze({bm_george:'George · British male',bm_fable:'Fable · British male',bm_lewis:'Lewis · British male',bm_daniel:'Daniel · British male',bf_emma:'Emma · British female',bf_isabella:'Isabella · British female',bf_alice:'Alice · British female',bf_lily:'Lily · British female',af_heart:'Heart · American female',af_bella:'Bella · American female',am_michael:'Michael · American male',am_puck:'Puck · American male'});
+ const djKokoroVoices=Object.freeze({af_heart:'Heart · American female',af_bella:'Bella · American female',bm_daniel:'Daniel · British male'});
  const djKokoroSource=`
  let model,loading;
  function wav(audio){
@@ -15895,11 +15909,11 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   }}catch(e){djKReset('AI voice unavailable · music continues');return Promise.reject(e);}
   return new Promise((resolve,reject)=>{const id=++djKSeq;const timer=setTimeout(()=>djKReset('AI voice timed out · music continues'),timeout);djKJob={id,resolve,reject,timer,preview:!djKReady};try{djKWorker.postMessage({id,text:String(line).slice(0,400),voice});}catch(e){djKReset('AI voice unavailable · music continues');}});
  }
- function djKAddOptions(){if(typeof Worker!=='function')return;const g=document.createElement('optgroup');g.label='Kokoro · AI neural voices';for(const [key,label] of Object.entries(djKokoroVoices)){const o=document.createElement('option');o.value='kokoro:'+key;o.textContent=label;g.append(o);}djVoice.prepend(g);if(djKVoice())djVoice.value=djSettings.voice;}
+ function djKAddOptions(){const g=document.createElement('optgroup');g.label='Kokoro · AI neural voices';for(const [key,label] of Object.entries(djKokoroVoices)){const o=document.createElement('option');o.value='kokoro:'+key;o.textContent=label+(o.value===djDefaultVoice?' · Default':'');o.disabled=typeof Worker!=='function';g.append(o);}djVoice.append(g);}
  function djKPreparePreview(force=false){const voice=djKVoice();if(!voice||!hosting||!open||djKJob||(!force&&Date.now()<djKRetryAt)||(!force&&djKReady))return;const line=djStationIdentity()+' Your requests are coming up.';djKPreview=null;djKInfo('Loading AI voice · music can continue…');djKRequest(line,voice,240000).then(wav=>{if(djKVoice()!==voice||!hosting||!open)return;djKPreview={voice,line,wav};djKInfo('AI voice ready · automatic DJ');if(voiceLoaded)voiceTryPlay();}).catch(()=>{if(djKVoice()===voice){djKRetryAt=Date.now()+15000;djKInfo('AI voice could not load · music continues; retrying automatically');}});}
  function djKWarm(){if(djKVoice()&&hosting&&open&&(djSettings.enabled||voiceEnabled===true)&&!document.hidden&&!djKReady&&!djKJob&&!voiceLoaded)djKPreparePreview();}
 
- function djKNextKey(p,item){return JSON.stringify([p.id,djKVoice(),item.url,item.title,item.artist,item.source,item.requested_by,item.dedication,!!item.discovered]);}
+ function djKNextKey(p,item){return JSON.stringify([p.id,djKVoice(),item.url,item.source,item.requested_by||'',item.dedication||'',!!item.discovered]);}
  function djKPrepareNext(p){
   if(!djKVoice()||!djKReady||!djSettings.enabled||!mixSettings.enabled||!hosting||!open||document.hidden||djActive||djKJob||voicePlaying||voiceLoaded||p.ended||!p.duration||p.duration-p.lastPos<16)return;
   const queued=state?.queue?.[0],next=queued||plannedAutoNext();if(!next||videoId(next.url)===p.video)return;
@@ -15936,70 +15950,39 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   }).catch(retire);return true;
  }
 
- function djSave(){try{localStorage.setItem(djKey,JSON.stringify({...djSettings,voicePreferenceVersion:2}));}catch(_){}}
+ function djSave(){try{localStorage.setItem(djKey,JSON.stringify({...djSettings,voicePreferenceVersion:3}));}catch(_){}}
  function djVoices(){try{return djSynth?.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang))||[];}catch(_){return [];}}
- function djBrianVoice(voices=djVoices()){
-  // Match the browser-exposed natural voice, not a similarly named local voice.
-  return voices.find(v=>/\bmicrosoft\s+brian\b/i.test(v.name)&&/\bnatural\b/i.test(v.name))
-   ||voices.find(v=>/\bbrian(?:multilingual)?neural\b/i.test(v.voiceURI||''))
-   ||voices.find(v=>/\bmicrosoft\s+brianmultilingual\b/i.test(v.name)&&/\bnatural\b/i.test(v.name));
+ // Only the three requested Natural voices may be selected as native fallbacks.
+ function djMicrosoftVoice(key,voices=djVoices()){
+  const name=djMicrosoftVoices[key];if(!name)return undefined;
+  const named=new RegExp('^Microsoft\\s+'+name+'(?:\\b|Multilingual\\b)','i');
+  const neural=new RegExp('(?:^|[^a-z])'+name+'(?:Multilingual)?Neural(?:$|[^a-z])','i');
+  return voices.find(v=>named.test(v.name||'')&&/\bnatural\b/i.test(v.name||''))||voices.find(v=>neural.test(v.voiceURI||''));
  }
- // iOS exposes a mixture of speech voices and novelty effects. Keep the
- // existing speech engine, but rank real voices and label quality variants.
- function djIOSNovelty(v){return /^(?:albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)(?:\s|$|\()/i.test(String(v.name||'').trim());}
- function djIOSQuality(v){const descriptor=String(v.name||'')+' '+String(v.voiceURI||'');return /\bpremium\b/i.test(descriptor)?3:/\b(?:enhanced|natural|neural)\b/i.test(descriptor)?2:0;}
- function djIOSVoiceOptions(voices=djVoices()){
-  const seen=new Set(),ranked=voices.filter(v=>!djIOSNovelty(v)).slice().sort((a,b)=>djIOSQuality(b)-djIOSQuality(a)||Number(!/^en[-_]GB$/i.test(a.lang))-Number(!/^en[-_]GB$/i.test(b.lang))||Number(!a.localService)-Number(!b.localService)||a.name.localeCompare(b.name));
-  return ranked.filter(v=>{const key=[v.name.replace(/\s*\((?:enhanced|premium)\)\s*$/i,'').trim().toLowerCase(),v.lang.toLowerCase(),djIOSQuality(v)].join('|');if(seen.has(key))return false;seen.add(key);return true;});
- }
- function djIOSBest(voices=djVoices()){
-  const options=djIOSVoiceOptions(voices),brian=djBrianVoice(options);
-  return brian||options.find(v=>/^en[-_]GB$/i.test(v.lang)&&djIOSQuality(v)>0)||options.find(v=>djIOSQuality(v)>0)||options.find(v=>/^en[-_]GB$/i.test(v.lang))||options.find(v=>v.default)||options[0];
- }
- function djUsesGenerated(){
-  if(djKVoice())return false;
-  if(!djIOS)return false;
-  if(djSettings.voice==='__generated__')return true;
-  return !djSelectedNativeVoice();
- }
- function djSelectedNativeVoice(voices=djVoices()){
-  if(djIOS){const selected=voices.find(v=>v.voiceURI===djSettings.voice&&!djIOSNovelty(v));return selected||djIOSBest(voices);}
-  if(djSettings.voice===djBrianDefault){const brian=djBrianVoice(voices);if(brian)return brian;}
-  else {const selected=voices.find(v=>v.voiceURI===djSettings.voice);if(selected)return selected;}
-  return undefined;
- }
+ function djUsesGenerated(){return false;} // Legacy generated voice is no longer selectable.
+ function djSelectedNativeVoice(voices=djVoices()){return djMicrosoftVoice(djSettings.voice,voices);}
  function djVoiceList(){
-  const all=djVoices(),voices=djIOS?djIOSVoiceOptions(all):all.slice().sort((a,b)=>Number(!/^en[-_]GB$/i.test(a.lang))-Number(!/^en[-_]GB$/i.test(b.lang))||a.name.localeCompare(b.name));
-  djVoice.replaceChildren();
-  const add=(value,label,where=djVoice)=>{const o=document.createElement('option');o.value=value;o.textContent=label;where.append(o);};
-  if(djIOS){
-   const best=djIOSBest(all),label=v=>{const quality=djIOSQuality(v),tag=quality===3?'Premium':quality===2?(/natural|neural/i.test(v.name)?'Natural':'Enhanced'):'';return v.name+(tag&&!v.name.toLowerCase().includes(tag.toLowerCase())?' ('+tag+')':'')+' · '+v.lang;};
-   add(djBrianDefault,best?'Recommended · '+label(best):'Recommended · Backup voice');
-   // Include the exact selected voice if its duplicate was collapsed, to
-   // avoid changing a user's saved working voice on a browser refresh.
-   const selected=all.find(v=>v.voiceURI===djSettings.voice&&!djIOSNovelty(v));
-   if(selected&&!voices.some(v=>v.voiceURI===selected.voiceURI))voices.push(selected);
-   const group=(name,items)=>{if(!items.length)return;const g=document.createElement('optgroup');g.label=name;for(const v of items)add(v.voiceURI,label(v),g);djVoice.append(g);};
-   group('British voices',voices.filter(v=>/^en[-_]GB$/i.test(v.lang)));
-   group('Other English voices',voices.filter(v=>!/^en[-_]GB$/i.test(v.lang)));
-   add('__generated__','Generated British voice (backup)');
-   djVoice.value=djSettings.voice==='__generated__'?'__generated__':selected?selected.voiceURI:djBrianDefault;
-   // Migrate an explicitly selected novelty voice, not merely an unavailable
-   // voice whose enhanced pack might appear later in voiceschanged.
-   if(all.some(v=>v.voiceURI===djSettings.voice&&djIOSNovelty(v))){djSettings.voice=djBrianDefault;djSettings.iosEngine='native';djSave();djUnlocked=false;djNotice='Tap Test DJ voice';}
-   djKAddOptions();return;
+  const voices=djVoices(),previous=djSettings.voice;
+  if(!djKVoice()&&!Object.hasOwn(djMicrosoftVoices,previous)){
+   // Preserve an explicitly chosen permitted Natural voice from older builds.
+   // The former implicit Brian default and all removed voices migrate to Heart.
+   djSettings.voice=Object.keys(djMicrosoftVoices).find(k=>{const v=djMicrosoftVoice(k,voices);return !!v&&v.voiceURI===previous;})||djDefaultVoice;
   }
-  add(djBrianDefault,'Microsoft Brian (Natural) · '+(djBrianVoice(voices)?'Default':'Default · System fallback'));
-  add('','British English (system default)');
-  for(const v of voices)add(v.voiceURI,v.name+' · '+v.lang);
-  djVoice.value=djSettings.voice===djBrianDefault?djBrianDefault:voices.some(v=>v.voiceURI===djSettings.voice)?djSettings.voice:'';djKAddOptions();
+  if(djSettings.voice!==previous)djSave();
+  djVoice.replaceChildren();djKAddOptions();
+  const g=document.createElement('optgroup');g.label='Microsoft Natural · fallback voices';
+  for(const [key,name] of Object.entries(djMicrosoftVoices)){
+   const available=!!djMicrosoftVoice(key,voices)&&djNativeSupported;
+   const o=document.createElement('option');o.value=key;o.textContent='Microsoft '+name+' (Natural)'+(available?'':' · Unavailable');o.disabled=!available;g.append(o);
+  }
+  djVoice.append(g);djVoice.value=djSettings.voice;
  }
  function djRender(){
   djToggle.checked=djSettings.enabled&&djSupported;djToggle.disabled=!hosting||!djSupported;
   $('ppRadioSettings').hidden=!djToggle.checked;
   const speaking=$('ppRadioSpeaking');speaking.hidden=!(djActive?.started||voiceIntro?.started);
   $('ppRadioLine').textContent=voiceIntro?.line||djActive?.line||'';
-  $('ppRadioStatus').textContent=!djSupported?'Voice unavailable':!djSettings.enabled&&!djActive?.intercom?'Off':voiceIntro?(voiceIntro.started?'On air · Intercom':'Introducing intercom…'):djActive?(djActive.intercom?(djActive.started?'On air · Intercom':'Introducing intercom…'):(djActive.started?'On air':'Starting voice…')):djNotice||(djKVoice()?(djKReady?'On · AI voice ready':djKStatus||'AI voice loading automatically') :djUnlocked?(djUsesGenerated()&&!djEngineReady?(djEngineLoading?'Loading title voice…':'On · Backup DJ ready'):'On · Voice ready'):'Tap Test DJ voice to activate');
+  $('ppRadioStatus').textContent=!djSupported?'Voice unavailable':!djSettings.enabled&&!djActive?.intercom?'Off':voiceIntro?(voiceIntro.started?'On air · Intercom':'Introducing intercom…'):djActive?(djActive.intercom?(djActive.started?'On air · Intercom':'Introducing intercom…'):(djActive.started?'On air':'Starting voice…')):djNotice||(!djKVoice()&&!djSelectedNativeVoice()?'Selected Natural voice unavailable · Choose a Kokoro voice':djKVoice()?(djKReady?'On · AI voice ready':djKStatus||'AI voice loading automatically') :djUnlocked?(djUsesGenerated()&&!djEngineReady?(djEngineLoading?'Loading title voice…':'On · Backup DJ ready'):'On · Voice ready'):'Tap Test DJ voice to activate');
   djKInfo(djKStatus);
   djPreview.disabled=!hosting||!djSettings.enabled||!!djActive||voicePlaying||voiceActionBusy||voicePending||(voiceNotes.length>0&&voiceBlockedId!==voiceNotes[0]?.id)||document.hidden;
  }
@@ -16040,7 +16023,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function djDuck(a){
   if(a.ducked)return true; // A second call must not capture the already-ducked volume.
-  if(djSettings.mix!=='auto'||djIOS||!a.resume||!widgetReady)return false;
+  if(djSettings.mix!=='auto'||(djIOS&&!(a.kokoro&&a.bridge))||!a.resume||!widgetReady)return false;
   try{
    const volume=Number.isFinite(a.bridgeOriginalVolume)?a.bridgeOriginalVolume:Number(widget.getVolume());if(!Number.isFinite(volume)||volume<0||volume>100||typeof widget.setVolume!=='function')return false;
    a.volumePlayer=widget;a.originalVolume=volume;a.targetVolume=Math.round(volume*.2);a.ducked=true;
@@ -16048,7 +16031,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    // The API updates asynchronously. If the requested level is not applied,
    // fall back to pausing; never leave the player at a reduced volume.
    a.volumeCheck=setTimeout(()=>{if(djActive!==a||!a.ducked)return;let accepted=false;try{accepted=Math.abs(Number(a.volumePlayer.getVolume())-a.targetVolume)<=2;}catch(_){}
-    if(!accepted){try{a.volumePlayer.pauseVideo();}catch(_){}djRestoreVolume(a);if(a.p)a.p.lastAt=0;}
+    if(!accepted){if(!(a.bridge&&a.kokoro&&djSettings.mix==='auto'))try{a.volumePlayer.pauseVideo();}catch(_){}djRestoreVolume(a);if(a.p)a.p.lastAt=0;}
    },450);
    return true;
   }catch(_){djRestoreVolume(a);return false;}
@@ -16075,7 +16058,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(!djSupported||(!intercom&&!djSettings.enabled)||!hosting||!open||document.hidden||djActive||voiceActionBusy||voicePending)return false;
   if(intercom?(!voicePlaying||voiceEnabled!==true||voiceToggleBusy):(voicePlaying||(voiceNotes.length&&voiceBlockedId!==voiceNotes[0]?.id)))return false;
   if(!intercom&&!preview&&!activePlayback(p))return false;
-  const baseline=!bridge?(djRise?.original??mixFade?.original):undefined;
+  const baseline=djRise?.original??mixFade?.original;
   if(!bridge){djRiseCancel();mixRestore();}
   const a={preparedWav,bridgeOriginalVolume:baseline,p,id:state?.current?.id||null,line,preview,intercom,afterIntro,sender,reminder,bridge,resumeAfterPreview,resume:!bridge&&!intercom&&!!(p&&activePlayback(p)&&running&&playerStateValue()===1),timer:0,launch:0,started:false,utterance:null};
   if(djKVoice())return djKSpeak(a,manual);
@@ -16084,10 +16067,10 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function djSpeakNative(a,manual=false){
   const {line,p,preview,intercom,reminder,bridge}=a;
-  if(!djNativeSupported){djNotice='System voice unavailable';djRender();return false;}
+  const v=djSelectedNativeVoice();
+  if(!djNativeSupported||!v){djNotice='Selected Natural voice unavailable · Choose a Kokoro voice';djRender();return false;}
   try{
-   const u=new SpeechSynthesisUtterance(line);const v=djSelectedNativeVoice(); // Resolve the same preferred voice for music, previews and intercom.
-   if(v)u.voice=v;u.lang=v?.lang||'en-GB';u.rate=djIOS?1:1.04;u.pitch=1;u.volume=1;
+   const u=new SpeechSynthesisUtterance(line);u.voice=v;u.lang=v.lang||'en-GB';u.rate=djIOS?1:1.04;u.pitch=1;u.volume=1;
    a.utterance=u;djActive=a;djNotice='';
    if(p&&!bridge)p.lastAt=0;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);
    a.waitingForVoice=!!(a.resume&&!djIOS&&!intercom&&!preview&&!reminder&&mixSettings.enabled);
@@ -16240,7 +16223,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(djRequestLastAttempt!==null&&now-djRequestLastAttempt<djRequestCooldown)return false;
   if(p.djReminderAttempted||!p.played||p.ended||p.awaiting||!Number.isFinite(p.duration)||!Number.isFinite(p.lastPos)||p.lastPos<40||p.duration-p.lastPos<35||p.progress<20)return false;
   if(djActive||voicePlaying||voiceNotes.length||voiceActionBusy||voicePending||voiceToggleBusy||playerStateValue()!==1||actualVideo()!==p.video)return false;
-  if(djUsesGenerated()&&!djEngineReady||djKVoice()&&(!djKReady||djKJob))return false; // Do not interrupt music just to load a voice.
+  if(!djKVoice()&&!djSelectedNativeVoice()||djKVoice()&&(!djKReady||djKJob))return false; // Do not interrupt music just to load a voice.
   // Reserve the cooldown before speech, even if playback fails, to avoid repeated attempts.
   p.djReminderAttempted=true;djRequestLastAttempt=now;
   return djSpeak(djRequestPhrase(),p,false,false,null,'',false,true);
@@ -16250,18 +16233,34 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   plan.started=true;djStationCount++;if(plan.withTime)djLastTimeAnnouncement=Date.now();
   if(a.incoming&&activePlayback(a.p)&&!a.p.djFrequencyChecked){a.p.djFrequencyChecked=true;a.p.djSelected=true;djSongCount++;djLastId=a.p.id;}
  }
- function djConsiderBridge(p){
+ function djConsiderBridge(p,remaining=p.duration-p.lastPos){
   if(!djSettings.enabled||!djSupported||djActive||voicePlaying||voiceActionBusy||voicePending||voiceNotes.length||document.hidden||p.ended)return false;
-  const queued=state?.queue?.[0];const preferred=preferredNext(p);
+  const queued=state?.queue?.[0],preferred=preferredNext(p);
   const next=queued||(state?.auto_dj!==false&&preferred?plannedAutoNext():null);
   if(!next||videoId(next.url)===p.video)return false;
-  const item={...next,source:queued?'request':'auto'};const f=djSettings.frequency;
-  const selected=djIsDiscovery(item)||!!(item.source==='request'&&item.dedication)||!(f==='requests'&&item.source==='auto'||f==='three'&&(djSongCount+1)%3!==0||f==='random'&&Math.random()>=.45);
-  const plan={url:item.url,item,frequency:f,selected,started:false,withTime:false};p.bridgePlan=plan;
-  if(!selected)return false;
+  const item={...next,source:queued?'request':'auto'},f=djSettings.frequency,key=djKNextKey(p,item);
+  let plan=p.bridgePlan;
+  if(!plan||plan.key!==key||plan.frequency!==f){
+   const selected=djIsDiscovery(item)||!!(item.source==='request'&&item.dedication)||!(f==='requests'&&item.source==='auto'||f==='three'&&(djSongCount+1)%3!==0||f==='random'&&Math.random()>=.45);
+   plan={url:item.url,item,key,frequency:f,selected,started:false,withTime:false,waiting:selected};p.bridgePlan=plan;
+  }
+  if(!plan.selected||!plan.waiting)return false;
   plan.withTime=!djIsDiscovery(item)&&!(item.source==='request'&&item.dedication)&&Date.now()-djLastTimeAnnouncement>=1800000&&(!djUsesGenerated()||djEngineReady);
-  const pre=djKPrepared;if(djKVoice()){if(pre?.wav&&pre.key===djKNextKey(p,item)){plan.withTime=pre.withTime;plan.kokoroWav=pre.wav;djKPrepared=null;const started=djSpeak(pre.line,p,false,false,null,'',false,false,plan);if(!started)plan.selected=false;else plan.claimed=true;return started;}plan.selected=false;djKInfo('AI speech not ready · continuing music');return false;}
-  return djSpeak(djSongLine(item,{},plan.withTime),p,false,false,null,'',false,false,plan);
+  if(djKVoice()){
+   const pre=djKPrepared;
+   if(!pre?.wav||pre.key!==key){djKInfo('Preparing AI speech · continuing music');return false;}
+   // Start speech about 1.5 seconds before the early cut (less for short clips).
+   // This leaves the remainder of the voice over the incoming song rather than
+   // using the whole clip over the outgoing three-second fade.
+   let seconds=0;try{seconds=(pre.wav.byteLength-44)/new DataView(pre.wav).getUint32(28,true);}catch(_){}
+   const lead=Math.min(1.5,Math.max(.5,seconds*.4));
+   if(remaining>mixTrimSeconds+lead)return false;
+   plan.withTime=pre.withTime;plan.kokoroWav=pre.wav;plan.waiting=false;djKPrepared=null;
+   const started=djSpeak(pre.line,p,false,false,null,'',false,false,plan);
+   if(!started)plan.selected=false;else plan.claimed=true;
+   return started;
+  }
+  plan.waiting=false;return djSpeak(djSongLine(item,{},plan.withTime),p,false,false,null,'',false,false,plan);
  }
  function djConsider(p){
   if(!activePlayback(p)||p.id===djLastId)return false;
@@ -16280,7 +16279,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  djMix.addEventListener('change',()=>{djSettings.mix=djMix.value;djSave();if(djActive)djStop(true);djRender();});
  djSynth?.addEventListener?.('voiceschanged',djVoiceList);
  djToggle.addEventListener('change',()=>{if(!hosting||!djSupported){djRender();return;}djSettings.enabled=djToggle.checked;djStartAttempted=false;djNotice='';djSave();if(!djSettings.enabled){if(!djActive?.intercom)djStop(true);}else{djSongCount=0;djStationCount=0;djVoiceList();djUnlocked=false;if(djKVoice()){djKUnlock();djKWarm();}else djSpeak(djStationIdentity()+' The DJ is ready.',playback,true);}djRender();if(djSettings.enabled)bounceMusic($('ppRadioSettings'));});
- djVoice.addEventListener('change',()=>{if(djKVoice()&&djVoice.value.startsWith('kokoro:')&&djKReady&&!djKJob){djKPreview=null;djKPrepared=null;djKInfo('');}else djKReset();if(djIOS)djSettings.iosEngine=djVoice.value==='__generated__'?'generated':'native';djSettings.voice=djVoice.value;djStartAttempted=false;djStationCount=0;djSave();djNotice='';djUnlocked=false;djKNote=null;djStop(true);djRender();if(djKVoice()&&hosting&&open){djKUnlock();djKWarm();}});
+ djVoice.addEventListener('change',()=>{if(djKVoice()&&djVoice.value.startsWith('kokoro:')&&djKReady&&!djKJob){djKPreview=null;djKPrepared=null;djKInfo('');}else djKReset();djSettings.voice=djVoice.value;djStartAttempted=false;djStationCount=0;djSave();djNotice='';djUnlocked=false;djKNote=null;djStop(true);djRender();if(djKVoice()&&hosting&&open){djKUnlock();djKWarm();}});
  djFrequency.addEventListener('change',()=>{djSettings.frequency=djFrequency.value;djSongCount=0;djSave();});
  djPreview.addEventListener('click',()=>{if(djPreview.disabled)return;djKUnlock();if(voiceBlockedId&&voiceBlockedId===voiceLoaded){voiceTryPlay(true);return;}djVoiceList();djSpeak(djStationIdentity()+' Your requests are coming up.',playback,true);});
 
@@ -16589,5 +16588,50 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
 }
 </style>
+<style id="pp-music-settings-chevron">
+@media screen {
+ html body.v3-app #ppMusicPage .pp-radio-select-picker {
+   position:relative; min-width:0; width:100%;
+ }
+ html body.v3-app #ppMusicPage .pp-radio-select-picker > select {
+   appearance:none!important; -webkit-appearance:none!important; -moz-appearance:none!important;
+   display:block!important; width:100%!important; min-width:0!important; margin:0!important;
+   padding-right:30px!important; padding-left:12px!important; background-image:none!important;
+ }
+ html body.v3-app #ppMusicPage .pp-radio-select-picker::after {
+   content:''; position:absolute; right:13px; top:50%; width:8px; height:8px;
+   border:solid var(--v3-text); border-width:0 2px 2px 0;
+   transform:translateY(-65%) rotate(45deg); pointer-events:none;
+ }
+}
+</style>
+
+<style id="pp-global-select-chevrons">
+@media screen {
+ html body.v3-app {--pp-select-chevron:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2.5%204.5L8%2010L13.5%204.5%22%20fill%3D%22none%22%20stroke%3D%22%23f5f5f7%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22miter%22%2F%3E%3C%2Fsvg%3E");}
+ html body.v3-app.theme-light {--pp-select-chevron:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M2.5%204.5L8%2010L13.5%204.5%22%20fill%3D%22none%22%20stroke%3D%22%231c2430%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22butt%22%20stroke-linejoin%3D%22miter%22%2F%3E%3C%2Fsvg%3E");}
+ /* Settings and Music already have the reference CSS chevron. Exclude invisible navigation and the special product-picker control. */
+ html body.v3-app select:not(#nativeHeaderMenu,#singleProductPicker,#settingsTheme,#settingsNavigationPosition,#ppRadioVoice,#ppRadioFrequency,#ppRadioMix,[multiple],[size]:not([size="1"])):not(#settingsTheme) {appearance:none!important;-webkit-appearance:none!important;-moz-appearance:none!important;
+ background-image:var(--pp-select-chevron)!important;background-repeat:no-repeat!important;
+ background-position:right 9px center!important;background-size:16px 16px!important;
+ padding-right:32px!important;box-sizing:border-box!important;}
+}
+@media screen and (forced-colors:active){
+ html body.v3-app select:not(#nativeHeaderMenu,#singleProductPicker,#settingsTheme,#settingsNavigationPosition,#ppRadioVoice,#ppRadioFrequency,#ppRadioMix,[multiple],[size]:not([size="1"])):not(#settingsTheme){appearance:auto!important;-webkit-appearance:auto!important;background-image:none!important;}
+}
+</style>
+<script id="pp-module-select-chevrons">
+(function(){
+ const css=`@media screen {
+ :host(:is(#stockCountFrame,#handoverFrame)) .module-body select:not([multiple],[size]:not([size="1"])):not(#nativeHeaderMenu) {appearance:none!important;-webkit-appearance:none!important;-moz-appearance:none!important;
+ background-image:var(--pp-select-chevron)!important;background-repeat:no-repeat!important;
+ background-position:right 9px center!important;background-size:16px 16px!important;
+ padding-right:32px!important;box-sizing:border-box!important;}
+ }
+ @media screen and (forced-colors:active){:host(:is(#stockCountFrame,#handoverFrame)) .module-body select:not([multiple],[size]:not([size="1"])):not(#nativeHeaderMenu){appearance:auto!important;-webkit-appearance:auto!important;background-image:none!important;}}`;
+ function apply(host){const root=host?.shadowRoot;if(!root)return;let st=root.getElementById('ppModuleSelectChevrons');if(!st){st=document.createElement('style');st.id='ppModuleSelectChevrons';st.textContent=css;root.append(st);}}
+ for(const id of ['stockCountFrame','handoverFrame']){const host=document.getElementById(id);if(!host)continue;apply(host);host.addEventListener('load',()=>apply(host));document.addEventListener('DOMContentLoaded',()=>apply(host));window.addEventListener('load',()=>apply(host));}
+})();
+</script>
 </body>
 </html>
