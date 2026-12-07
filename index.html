@@ -2357,7 +2357,7 @@ body.handover-page #handoverPage { width:100%; max-width:1100px; }
  cursor:pointer;overflow-wrap:anywhere;text-transform:none}
 .description-match+.description-match{border-top:1px solid rgba(225,233,243,.15)}
 .description-match:hover,.description-match:focus-visible,.description-match.is-selected{background:rgba(255,255,255,.12);outline:none}
-@media(pointer:coarse){.description-matches{display:none!important}}
+
 @media print{.description-matches{display:none!important}}
 .description-product-row{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:10px;width:100%;min-width:0}
 .description-product-row input,.description-product-row select{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;margin:0!important}
@@ -4021,7 +4021,7 @@ html body .basket-thumbnail .sheet h2, html body .basket-thumbnail .sheet .mixed
  body.theme-light .description-match:focus-visible,
  body.theme-light .description-match.is-selected {background:rgba(44,90,154,.11)!important;}
  body.theme-dark .header-menu-popover,
- body.theme-dark .description-matches {background:rgba(49,63,82,.97)!important;color:#f6f7fb!important;}
+ body.theme-dark .description-matches {background:#1c1c1e!important;color:#f5f5f7!important;}
  body.theme-dark .header-menu-item,body.theme-dark .description-match {color:#f6f7fb!important;}
 }
 </style>
@@ -6028,7 +6028,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
      <label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Radio DJ" aria-controls="ppRadioSettings" id="ppRadioEnabled" checked><span></span></label>
     </div>
     <div id="ppRadioSettings" hidden>
-     <div class="pp-radio-fields"><div><label for="ppRadioVoice">DJ voice</label><div class="pp-radio-select-picker"><select id="ppRadioVoice"><option value="kokoro:af_heart">Heart · Default</option></select></div></div><div><label for="ppRadioFrequency">Frequency</label><div class="pp-radio-select-picker"><select id="ppRadioFrequency" title="Discovery tracks are always introduced when the DJ is enabled"><option value="every">Every song</option><option value="requests">Requests only</option><option value="three">Every 3 songs</option><option value="random">Random</option></select></div></div></div>
+     <div class="pp-radio-fields"><div><label for="ppRadioVoice">DJ voice</label><div class="pp-radio-select-picker"><select id="ppRadioVoice"><option value="kokoro:af_heart">Heart · Default</option></select></div></div><div><label for="ppRadioFrequency">Frequency</label><div class="pp-radio-select-picker"><select id="ppRadioFrequency" title="Discovery tracks are always introduced when the DJ is enabled"><option value="every">Every song</option><option value="requests">Requests only</option><option value="three">Every 3 songs</option><option value="random" selected>Random</option></select></div></div></div>
      <div class="pp-radio-fields"><div style="grid-column:1/-1"><label for="ppRadioMix">Music during DJ</label><div class="pp-radio-select-picker"><select id="ppRadioMix"><option value="auto">Lower music volume (automatic)</option><option value="pause">Pause music</option></select></div><span id="ppRadioMixHint" class="pp-music-muted" hidden>iPhone/iPad: neural DJ tries to overlap tracks in automatic mode; volume and simultaneous audio depend on iOS. Other voices may pause music.</span></div></div>
      <button id="ppRadioPreview" type="button" aria-describedby="ppRadioStatus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg> Test DJ voice</button>
      <p id="ppRadioIOSHint" class="pp-music-muted" hidden>iPhone: Heart, Bella and Daniel run locally. Microsoft Natural fallback voices require a compatible browser and are marked unavailable when not exposed. Keep this page open.</p>
@@ -6083,7 +6083,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   <p class="pp-music-muted">Initials are visible to other users.</p>
  </div>
  <div class="pp-music-card pp-music-library-card">
-  <div id="ppMusicLibrary" class="pp-music-library pp-music-search-first"><div class="pp-music-heading pp-music-library-heading"><h2><button id="ppMusicBrowse" type="button" aria-expanded="false" aria-controls="ppMusicPlaylist" aria-label="Browse full staff playlist"><span>Staff Playlist <span id="ppMusicPlaylistCount" class="pp-music-count">0</span></span><svg class="pp-music-library-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2></div><div class="pp-music-detail">
+  <div id="ppMusicLibrary" class="pp-music-library pp-music-search-first"><div class="pp-music-heading pp-music-library-heading"><h2><button id="ppMusicBrowse" type="button" aria-expanded="false" aria-controls="ppMusicPlaylist" aria-label="Browse full staff playlist"><span>Staff Playlist <span id="ppMusicPlaylistCount" class="pp-music-count">0</span></span><span class="pp-music-library-chevron" aria-hidden="true"></span></button></h2></div><div class="pp-music-detail">
    <label class="pp-music-search-label" for="ppMusicSearch">Search playlist</label><div class="pp-music-search-wrap"><svg class="pp-music-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="ppMusicSearch" type="search" placeholder="Search songs or artists" autocomplete="off" aria-controls="ppMusicPlaylist"><button id="ppMusicClearSearch" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="pp-music-library-filters"><button type="button" id="ppMusicLikedFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V21m0-12h3l4-6c2 0 3 1 2 4l-1 2h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7M2 21h5V9H2z"/></svg><span>Liked songs</span></button><button type="button" id="ppMusicDislikedFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15V3m0 12h3l4 6c2 0 3-1 2-4l-1-2h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7M2 3h5v12H2z"/></svg><span>Disliked songs</span></button></div>
    <div id="ppMusicPlaylistAdmin" class="pp-music-admin">
     <button id="ppMusicManage" type="button">Manage playlist</button>
@@ -6121,23 +6121,10 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div class="fields" id="singleForm">
 <label>Product / description<div class="description-product-row"><div class="description-autocomplete-anchor"><input aria-autocomplete="list" aria-controls="descriptionMatches" aria-expanded="false" autocomplete="off" id="description" maxlength="35" oninput="productDescriptionChanged()" placeholder="Product description"/><div class="description-matches" hidden="" id="descriptionMatches" role="listbox"></div></div><select aria-label="Select saved product by category" id="singleProductPicker" title="Select product from database"><option value="">▾</option></select></div></label>
 <datalist id="savedProductDescriptions"></datalist><script>
-/* Retain saved-product datalist on phones/tablets, but suppress the
-   duplicate native suggestions on desktop. The separate arrow picker
-   remains available on every device. */
+/* Use the app's custom product matches on every screen size, rather than
+   the browser's unstyleable native datalist popover. */
 (function () {
-  function syncDescriptionSuggestions() {
-    const field = document.getElementById('description');
-    if (!field) return;
-    const mobile = window.matchMedia('(pointer: coarse)').matches ||
-      window.matchMedia('(max-width: 767px)').matches;
-    if (mobile) {
-      field.setAttribute('list', 'savedProductDescriptions');
-    } else {
-      field.removeAttribute('list');
-    }
-  }
-  syncDescriptionSuggestions();
-  window.addEventListener('resize', syncDescriptionSuggestions);
+  document.getElementById('description')?.removeAttribute('list');
 })();
 </script>
 <div class="single-barcode-entry">
@@ -15813,7 +15800,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  const djKey='png-radio-dj-v1';
  const djDefaultVoice='kokoro:af_heart';
  const djMicrosoftVoices=Object.freeze({__ms_brian__:'Brian',__ms_libby__:'Libby',__ms_ava__:'Ava'});
- let djSettings={enabled:true,voice:djDefaultVoice,frequency:'every',mix:'auto',iosEngine:'native'},djStartAttempted=false,djStationCount=0;
+ let djSettings={enabled:true,voice:djDefaultVoice,frequency:'random',mix:'auto',iosEngine:'native'},djStartAttempted=false,djStationCount=0;
  try{const saved=JSON.parse(localStorage.getItem(djKey)||'null');if(saved&&typeof saved==='object'){djSettings.enabled=saved.enabled!==false;djSettings.voice=typeof saved.voice==='string'&&saved.voice?saved.voice:djDefaultVoice;
  if(['every','requests','three','random'].includes(saved.frequency))djSettings.frequency=saved.frequency;if(['auto','pause'].includes(saved.mix))djSettings.mix=saved.mix;}}catch(_){}
  const djToggle=$('ppRadioEnabled'),djVoice=$('ppRadioVoice'),djFrequency=$('ppRadioFrequency'),djPreview=$('ppRadioPreview'),djMix=$('ppRadioMix');
@@ -16633,5 +16620,67 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  for(const id of ['stockCountFrame','handoverFrame']){const host=document.getElementById(id);if(!host)continue;apply(host);host.addEventListener('load',()=>apply(host));document.addEventListener('DOMContentLoaded',()=>apply(host));window.addEventListener('load',()=>apply(host));}
 })();
 </script>
+
+<style id="pp-product-suggestions-unified">
+@media screen {
+ html body.v3-app #descriptionMatches {
+  background:var(--v3-surface,#1c1c1e)!important;
+  color:var(--v3-text,#f5f5f7)!important;
+  border:1px solid var(--v3-line,#48484b)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.24)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0!important;overflow:hidden auto;
+  overscroll-behavior:contain;
+ }
+ html body.v3-app #descriptionMatches:not([hidden]){display:block!important;}
+ html body.v3-app #descriptionMatches[hidden]{display:none!important;}
+ html body.v3-app #descriptionMatches > button.description-match {
+  background:transparent!important;color:var(--v3-text,#f5f5f7)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  text-align:left!important;min-height:48px!important;
+  margin:0!important;width:100%!important;
+ }
+ html body.v3-app #descriptionMatches > button.description-match + button.description-match {
+  border-top:1px solid var(--v3-line,#48484b)!important;
+ }
+ html body.v3-app #descriptionMatches > button.description-match:is(:hover,:focus-visible,.is-selected) {
+  background:var(--v3-surface2,#252527)!important;
+ }
+ html body.v3-app #descriptionMatches > button.description-match:focus-visible {
+  outline:2px solid var(--v3-accent)!important;outline-offset:-2px!important;
+ }
+}
+@media print {#descriptionMatches{display:none!important;}}
+</style>
+<style id="pp-unified-disclosure-chevrons">
+@media screen {
+ /* Match the Settings disclosure: an 8px square with two 2px borders.
+    Use one geometry for every Music disclosure and the playlist button. */
+ html body.v3-app #ppMusicPage :is(.pp-music-disclosure,.pp-music-help)>summary {
+  list-style:none!important;
+ }
+ html body.v3-app #ppMusicPage :is(.pp-music-disclosure,.pp-music-help)>summary::-webkit-details-marker {display:none!important;}
+ html body.v3-app #ppMusicPage :is(.pp-music-disclosure,.pp-music-help)>summary::marker {content:"";}
+ html body.v3-app #ppMusicPage :is(.pp-music-disclosure,.pp-music-help)>summary::after,
+ html body.v3-app #ppMusicPage #ppMusicBrowse>.pp-music-library-chevron {
+  content:""!important;display:block!important;box-sizing:content-box!important;
+  width:8px!important;height:8px!important;min-width:8px!important;min-height:8px!important;
+  flex:0 0 auto!important;border:solid currentColor!important;border-width:0 2px 2px 0!important;
+  border-radius:0!important;background:none!important;box-shadow:none!important;
+  color:var(--v3-text)!important;opacity:1!important;
+  margin:0 3px 4px auto!important;padding:0!important;
+  transform:rotate(45deg)!important;pointer-events:none;
+  transition:transform .18s ease;
+ }
+ html body.v3-app #ppMusicPage :is(.pp-music-disclosure,.pp-music-help)[open]>summary::after,
+ html body.v3-app #ppMusicPage #ppMusicBrowse[aria-expanded="true"]>.pp-music-library-chevron {
+  margin:4px 3px 0 auto!important;transform:rotate(225deg)!important;
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ html body.v3-app #ppMusicPage :is(.pp-music-disclosure,.pp-music-help)>summary::after,
+ html body.v3-app #ppMusicPage #ppMusicBrowse>.pp-music-library-chevron {transition:none!important;}
+}
+</style>
 </body>
 </html>
