@@ -6032,7 +6032,8 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
      <div class="pp-radio-fields"><div><label for="ppRadioVoice">DJ voice</label><select id="ppRadioVoice"><option value="__brian_default__">Microsoft Brian (Natural) · Default</option></select></div><div><label for="ppRadioFrequency">Frequency</label><select id="ppRadioFrequency" title="Discovery tracks are always introduced when the DJ is enabled"><option value="every">Every song</option><option value="requests">Requests only</option><option value="three">Every 3 songs</option><option value="random">Random</option></select></div></div>
      <div class="pp-radio-fields"><div style="grid-column:1/-1"><label for="ppRadioMix">Music during DJ</label><select id="ppRadioMix"><option value="auto">Lower music volume (automatic)</option><option value="pause">Pause music</option></select><span id="ppRadioMixHint" class="pp-music-muted" hidden>iPhone/iPad: pauses music when volume control is unavailable.</span></div></div>
      <button id="ppRadioPreview" type="button" aria-describedby="ppRadioStatus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg> Test DJ voice</button>
-     <p id="ppRadioIOSHint" class="pp-music-muted" hidden>iPhone: for better voices, open Settings → Accessibility → Read &amp; Speak → Voices and download an Enhanced or Premium English voice if available. Reopen the app and tap Test DJ voice. If device speech is silent, select Generated British voice (backup). Keep this page open.</p>
+     <p id="ppRadioIOSHint" class="pp-music-muted" hidden>iPhone: system voice availability is limited by iOS. Select a Kokoro neural voice for local AI speech, or use the existing system or generated backup voice. Keep this page open.</p>
+     <p id="ppRadioKokoroHint" class="pp-music-muted" role="status" aria-live="polite" hidden></p>
      <div class="pp-radio-speaking" id="ppRadioSpeaking" hidden><div class="pp-music-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>ON AIR</strong><span id="ppRadioLine"></span></div></div>
     </div>
    </div>
@@ -15530,7 +15531,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function detectState(){const mixState=playerStateValue();if(mixState!==1||document.hidden||(djActive&&!djActive.bridge)||voicePlaying||actualVideo()!==playback?.video)mixRestore();renderPlaybackAppearance();const p=playback;if(djActive?.bridge&&djActive.incoming){const a=djActive;if(!a.ducked){if(widgetReady&&mixState===1)try{widget.pauseVideo();}catch(_){}return;}if(actualVideo()!==p?.video)return;if(mixState===5&&running&&!document.hidden){startVideo(p);return;}}if(djActive&&!djActive.bridge&&!djActive.preview&&!djActive.intercom&&djActive.id!==state?.current?.id)djStop(false);if(djActive?.ducked&&!djActive.bridge&&widgetReady&&(playerStateValue()===0||(djActive.p&&actualVideo()&&actualVideo()!==djActive.p.video)))djStop(false);if(djActive?.waitingForVoice){if(playerStateValue()===0||(actualVideo()&&actualVideo()!==djActive.p?.video))djStop(false);else return;}if(voicePlaying||(djActive&&!djActive.bridge&&!djActive.ducked)){if(widgetReady&&playerStateValue()===1)try{if(djActive&&activePlayback(p)){djActive.resume=true;djActive.p=p;djActive.id=p.id;}widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
    if(v&&v!==p.video){if(!p.awaiting&&p.played&&(st===1||st===3||st===5||st===-1)){const complete=p.duration>0&&p.progress>=p.duration*.85&&p.lastPos>=p.duration-4;p.ended=true;finishPlayback(p,complete);}return;}
    if(v!==p.video)return;
-   if(st===1){p.awaiting=false;if(!running){running=true;void keepAwake();render();}if(!p.played){p.played=true;hint('');clearTimeout(autoplayTimer);syncMetadata(p);}else if(!p.ended){hint('');}if(!p.ended&&!djActive?.bridge&&djConsider(p)&&!djActive?.ducked)return;let pos=0;try{pos=Number(widget.getCurrentTime());p.duration=Number(widget.getDuration())||p.duration;}catch(_){}const now=Date.now();if(Number.isFinite(pos)){if(p.lastAt&&pos>=p.lastPos){const elapsed=(now-p.lastAt)/1000,delta=pos-p.lastPos;if(elapsed<5&&delta<=elapsed+1)p.progress+=Math.min(delta,elapsed+.25);}p.lastAt=now;p.lastPos=pos;}if(!p.ended){djConsiderRequestReminder(p,now);mixFadeTick(p);}}
+   if(st===1){p.awaiting=false;if(!running){running=true;void keepAwake();render();}if(!p.played){p.played=true;hint('');clearTimeout(autoplayTimer);syncMetadata(p);}else if(!p.ended){hint('');}if(!p.ended&&!djActive?.bridge&&djConsider(p)&&!djActive?.ducked)return;let pos=0;try{pos=Number(widget.getCurrentTime());p.duration=Number(widget.getDuration())||p.duration;}catch(_){}const now=Date.now();if(Number.isFinite(pos)){if(p.lastAt&&pos>=p.lastPos){const elapsed=(now-p.lastAt)/1000,delta=pos-p.lastPos;if(elapsed<5&&delta<=elapsed+1)p.progress+=Math.min(delta,elapsed+.25);}p.lastAt=now;p.lastPos=pos;}if(!p.ended){djKPrepareNext(p);djConsiderRequestReminder(p,now);mixFadeTick(p);}}
    else if(st===0&&p.played&&!p.ended){if(djActive?.bridge&&djActive.incoming)djStop(false);p.ended=true;const complete=p.duration>0&&p.progress>=p.duration*.85;finishPlayback(p,complete);}
    else if(st===2){p.lastAt=0;if(p.played&&!p.ended)hint('Paused');}
    else if(st===5){p.awaiting=false;if(!running)hint('Ready to play');}
@@ -15686,7 +15687,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(voicePlaying){$('ppMusicStart').disabled=true;$('ppMusicSkip').disabled=true;}
  }
  function voiceClearLoaded(){voiceLoaded=null;}
- function voiceReset(){djStop(false);djRequestReset();djStartAttempted=false;djLastId=null;djSongCount=0;djStationCount=0;djNotice='';voiceEpoch++;voiceEnabled=null;voiceToggleBusy=false;voiceSettingRev++;voicePending=false;voiceActionBusy=false;voicePollBusy=false;voicePlaying=false;voiceResume=false;voiceOriginalId=null;voiceBlockedId=null;voiceAutoplayBlocked=false;voiceNotes=[];voiceClearLoaded();$('ppVoiceMessage').value='';voiceStatus('');voiceRender();}
+ function voiceReset(){djStop(false);djKReset();djRequestReset();djStartAttempted=false;djLastId=null;djSongCount=0;djStationCount=0;djNotice='';voiceEpoch++;voiceEnabled=null;voiceToggleBusy=false;voiceSettingRev++;voicePending=false;voiceActionBusy=false;voicePollBusy=false;voicePlaying=false;voiceResume=false;voiceOriginalId=null;voiceBlockedId=null;voiceAutoplayBlocked=false;voiceNotes=[];voiceClearLoaded();$('ppVoiceMessage').value='';voiceStatus('');voiceRender();}
  $('ppVoiceBecomeHost').onclick=()=>{if(!open||!room?.owner||hosting)return;voiceClose();setHostSetup(true);$('ppMusicHostPanel').scrollIntoView({block:'center',behavior:window.ppReducedMotion?.matches?'auto':'smooth'});};
  $('ppVoiceMessage').addEventListener('input',voiceRender);
  $('ppVoiceTextForm').addEventListener('submit',async e=>{e.preventDefault();if(voiceEnabled!==true||voiceToggleBusy||voicePending||!room||!state?.host_active)return;
@@ -15779,7 +15780,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  // Radio DJ: host-only device speech or existing iPhone generated voice, no saved audio.
  const djSynth=window.speechSynthesis, djNativeSupported=!!(djSynth&&window.SpeechSynthesisUtterance);
  const djIOS=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const djSupported=djNativeSupported||djIOS;
+ const djSupported=djNativeSupported||djIOS||typeof Worker==='function';
  const djKey='png-radio-dj-v1';
  const djBrianDefault='__brian_default__';
  let djSettings={enabled:false,voice:djBrianDefault,frequency:'every',mix:'auto',iosEngine:'generated'},djStartAttempted=false,djStationCount=0;
@@ -15835,6 +15836,74 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    a.wavURL=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));djGeneratedPlayback(a,a.wavURL);
   }catch(_){djEngineReady=false;fallback();}finally{clearTimeout(deadline);}})();return true;
  }
+
+ // Kokoro neural voices: optional, local inference in a dedicated worker.
+ // Apache-2.0 model and package. Pinned web bundle; model weights fetched from Hugging Face.
+ const djKokoroVoices=Object.freeze({bm_george:'George · British male',bm_fable:'Fable · British male',bm_lewis:'Lewis · British male',bm_daniel:'Daniel · British male',bf_emma:'Emma · British female',bf_isabella:'Isabella · British female',bf_alice:'Alice · British female',bf_lily:'Lily · British female',af_heart:'Heart · American female',af_bella:'Bella · American female',am_michael:'Michael · American male',am_puck:'Puck · American male'});
+ const djKokoroSource=`
+ let model,loading;
+ function wav(audio){
+  const samples=audio.audio, rate=audio.sampling_rate||24000;
+  if(!samples||!samples.length||samples.length>rate*60)throw Error('Invalid speech length');
+  const buf=new ArrayBuffer(44+samples.length*2),v=new DataView(buf);
+  const ascii=(n,s)=>{for(let i=0;i<s.length;i++)v.setUint8(n+i,s.charCodeAt(i));};
+  ascii(0,'RIFF');v.setUint32(4,buf.byteLength-8,true);ascii(8,'WAVE');ascii(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ascii(36,'data');v.setUint32(40,samples.length*2,true);
+  for(let i=0;i<samples.length;i++){const x=Math.max(-1,Math.min(1,Number(samples[i])||0));v.setInt16(44+2*i,x<0?x*32768:x*32767,true);}return buf;
+ }
+ self.onmessage=async({data:m})=>{try{
+  if(!model){if(!loading)loading=(async()=>{
+   self.postMessage({id:m.id,stage:'Loading voice engine…'});
+   const {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+   return KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:p=>{
+    if(p.status==='progress'&&/onnx$/.test(p.file||'')&&Number.isFinite(p.progress))self.postMessage({id:m.id,stage:'Downloading AI voice · '+Math.round(p.progress)+'%'});
+    else if(p.status==='ready')self.postMessage({id:m.id,stage:'Preparing AI voice…'});
+   }});
+  })();model=await loading;}
+  self.postMessage({id:m.id,stage:'Generating speech…'});
+  const audio=await model.generate(m.text,{voice:m.voice,speed:1.03});const buf=wav(audio);self.postMessage({id:m.id,wav:buf},[buf]);
+ }catch(e){self.postMessage({id:m.id,error:String(e?.message||e).slice(0,200)});}};
+ `;
+ let djKWorker=null,djKJob=null,djKSeq=0,djKReady=false,djKStatus='',djKPreview=null,djKPrepared=null;
+ function djKVoice(){const key=String(djSettings.voice||'').replace(/^kokoro:/,'');return djSettings.voice.startsWith('kokoro:')&&Object.hasOwn(djKokoroVoices,key)?key:null;}
+ function djKInfo(message){djKStatus=message||'';const el=$('ppRadioKokoroHint');el.hidden=!djKVoice();el.textContent=djKStatus||'First use: about 92 MB of model data plus runtime. Tap Test DJ voice to load; the model runs on this device, with no account or API key.';}
+ function djKReset(reason=''){const job=djKJob;djKJob=null;if(job){clearTimeout(job.timer);job.reject(Error(reason||'Voice cancelled'));}djKWorker?.terminate();djKWorker=null;djKReady=false;djKPreview=null;djKPrepared=null;djKInfo(reason);}
+ function djKRequest(line,voice,timeout=20000){
+  if(djKJob)return Promise.reject(Error('Neural voice busy'));
+  try{if(!djKWorker){const url=URL.createObjectURL(new Blob([djKokoroSource],{type:'text/javascript'}));try{djKWorker=new Worker(url,{type:'module',name:'staff-radio-kokoro'});}finally{URL.revokeObjectURL(url);}
+   djKWorker.onmessage=({data:m})=>{const job=djKJob;if(!job||m.id!==job.id)return;if(m.stage){if(job.preview)djKInfo(m.stage);return;}clearTimeout(job.timer);djKJob=null;if(m.error){djKReset('AI voice unavailable · using system fallback');job.reject(Error(m.error));return;}if(!(m.wav instanceof ArrayBuffer)||m.wav.byteLength<44||m.wav.byteLength>3000000){job.reject(Error('Invalid audio'));return;}djKReady=true;job.resolve(m.wav);};
+   djKWorker.onerror=()=>djKReset('AI voice unavailable · using system fallback');
+  }}catch(e){djKReset('AI voice unavailable · using system fallback');return Promise.reject(e);}
+  return new Promise((resolve,reject)=>{const id=++djKSeq;const timer=setTimeout(()=>djKReset('AI voice timed out · using system fallback'),timeout);djKJob={id,resolve,reject,timer,preview:!djKReady};try{djKWorker.postMessage({id,text:String(line).slice(0,400),voice});}catch(e){djKReset('AI voice unavailable · using system fallback');}});
+ }
+ function djKAddOptions(){if(typeof Worker!=='function')return;const g=document.createElement('optgroup');g.label='Kokoro · AI neural voices';for(const [key,label] of Object.entries(djKokoroVoices)){const o=document.createElement('option');o.value='kokoro:'+key;o.textContent=label;g.append(o);}djVoice.prepend(g);if(djKVoice())djVoice.value=djSettings.voice;}
+ function djKPreparePreview(){const voice=djKVoice();if(!voice||!hosting||!open||djKJob)return;const line=djStationIdentity()+' Your requests are coming up.';djKPreview=null;djKInfo('Loading AI voice · music can continue…');djKRequest(line,voice,240000).then(wav=>{if(djKVoice()!==voice||!hosting||!open)return;djKPreview={voice,line,wav};djKInfo('AI voice ready · tap Test DJ voice again to listen');}).catch(()=>{if(djKVoice()===voice)djKInfo('AI voice could not load · tap to retry or select a system voice');});}
+ function djKNextKey(p,item){return JSON.stringify([p.id,djKVoice(),item.url,item.title,item.artist,item.source,item.requested_by,item.dedication,!!item.discovered]);}
+ function djKPrepareNext(p){
+  if(!djKVoice()||!djKReady||!djUnlocked||!djSettings.enabled||!mixSettings.enabled||!hosting||!open||document.hidden||djActive||djKJob||voicePlaying||p.ended||!p.duration||p.duration-p.lastPos>50||p.duration-p.lastPos<16)return;
+  const queued=state?.queue?.[0],next=queued||plannedAutoNext();if(!next||videoId(next.url)===p.video)return;
+  const item={...next,source:queued?'request':'auto'},key=djKNextKey(p,item);if(djKPrepared?.key===key)return;
+  const withTime=!djIsDiscovery(item)&&!item.dedication&&Date.now()-djLastTimeAnnouncement>=1800000;
+  const line=djSongLine(item,{},withTime),entry={key,line,withTime,wav:null};djKPrepared=entry;
+  djKRequest(line,djKVoice()).then(wav=>{if(djKPrepared===entry)entry.wav=wav;}).catch(()=>{});
+ }
+ function djKFallback(a,manual){djKInfo('AI voice unavailable for this announcement · using existing voice');if(djNativeSupported&&(!djIOS||djSelectedNativeVoice()))return djSpeakNative(a,manual);if(djIOS)return djSpeakGenerated(a);return false;}
+ function djKPlay(a,wav){
+  a.generated=true;a.kokoro=true;djActive=a;djNotice='';if(a.p&&!a.bridge)a.p.lastAt=0;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);djAudioSession(a);
+  if(a.resume&&!a.bridge&&widgetReady&&!djDuck(a))try{widget.pauseVideo();}catch(_){}
+  a.timer=setTimeout(()=>djComplete(a,'AI audio did not start · Test DJ voice'),8000);a.wavURL=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));djRender();voiceRender();renderPlaybackAppearance();djGeneratedPlayback(a,a.wavURL);return true;
+ }
+ function djKSpeak(a,manual){
+  const voice=djKVoice();if(a.preview){const clip=djKPreview;if(clip?.voice===voice){a.line=clip.line;djKInfo('Kokoro · local AI voice');return djKPlay(a,clip.wav);}djKPreparePreview();return false;}
+  const pre=a.bridge?.kokoroWav;if(pre){djKInfo('Kokoro · local AI voice');return djKPlay(a,pre);}
+  // Avoid adding a silent wait at the transition; use the system voice if pre-generation missed its deadline.
+  if(a.bridge||!djKReady||djKJob)return djKFallback(a,manual);
+  a.generated=true;a.kokoro=true;djActive=a;djNotice='Generating AI speech…';if(a.p)a.p.lastAt=0;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);
+  if(a.resume&&widgetReady&&!djDuck(a))try{widget.pauseVideo();}catch(_){}djRender();voiceRender();renderPlaybackAppearance();
+  const fallback=()=>{if(djActive!==a)return;clearTimeout(a.timer);djActive=null;djRestoreVolume(a);djRestoreAudio(a);a.generated=false;a.kokoro=false;const resume=a.resume; if(!djKFallback(a,manual)){djActive=a;djComplete(a,'Voice unavailable');}else a.resume=resume;};
+  a.timer=setTimeout(fallback,a.intercom?8000:3500);
+  djKRequest(a.line,voice).then(wav=>{if(djActive!==a)return;clearTimeout(a.timer);djRestoreVolume(a);djKInfo('Kokoro · local AI voice');djKPlay(a,wav);}).catch(fallback);return true;
+ }
+
  function djSave(){try{localStorage.setItem(djKey,JSON.stringify({...djSettings,voicePreferenceVersion:2}));}catch(_){}}
  function djVoices(){try{return djSynth?.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang))||[];}catch(_){return [];}}
  function djBrianVoice(voices=djVoices()){
@@ -15856,6 +15925,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   return brian||options.find(v=>/^en[-_]GB$/i.test(v.lang)&&djIOSQuality(v)>0)||options.find(v=>djIOSQuality(v)>0)||options.find(v=>/^en[-_]GB$/i.test(v.lang))||options.find(v=>v.default)||options[0];
  }
  function djUsesGenerated(){
+  if(djKVoice())return false;
   if(!djIOS)return false;
   if(djSettings.voice==='__generated__')return true;
   return !djSelectedNativeVoice();
@@ -15885,12 +15955,12 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    // Migrate an explicitly selected novelty voice, not merely an unavailable
    // voice whose enhanced pack might appear later in voiceschanged.
    if(all.some(v=>v.voiceURI===djSettings.voice&&djIOSNovelty(v))){djSettings.voice=djBrianDefault;djSettings.iosEngine='native';djSave();djUnlocked=false;djNotice='Tap Test DJ voice';}
-   return;
+   djKAddOptions();return;
   }
   add(djBrianDefault,'Microsoft Brian (Natural) · '+(djBrianVoice(voices)?'Default':'Default · System fallback'));
   add('','British English (system default)');
   for(const v of voices)add(v.voiceURI,v.name+' · '+v.lang);
-  djVoice.value=djSettings.voice===djBrianDefault?djBrianDefault:voices.some(v=>v.voiceURI===djSettings.voice)?djSettings.voice:'';
+  djVoice.value=djSettings.voice===djBrianDefault?djBrianDefault:voices.some(v=>v.voiceURI===djSettings.voice)?djSettings.voice:'';djKAddOptions();
  }
  function djRender(){
   djToggle.checked=djSettings.enabled&&djSupported;djToggle.disabled=!hosting||!djSupported;
@@ -15898,6 +15968,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const speaking=$('ppRadioSpeaking');speaking.hidden=!(djActive?.started||voiceIntro?.started);
   $('ppRadioLine').textContent=voiceIntro?.line||djActive?.line||'';
   $('ppRadioStatus').textContent=!djSupported?'Voice unavailable':!djSettings.enabled&&!djActive?.intercom?'Off':voiceIntro?(voiceIntro.started?'On air · Intercom':'Introducing intercom…'):djActive?(djActive.intercom?(djActive.started?'On air · Intercom':'Introducing intercom…'):(djActive.started?'On air':'Starting voice…')):djNotice||(djUnlocked?(djUsesGenerated()&&!djEngineReady?(djEngineLoading?'Loading title voice…':'On · Backup DJ ready'):'On · Voice ready'):'Tap Test DJ voice to activate');
+  djKInfo(djKStatus);
   djPreview.disabled=!hosting||!djSettings.enabled||!!djActive||voicePlaying||voiceActionBusy||voicePending||(voiceNotes.length>0&&voiceBlockedId!==voiceNotes[0]?.id)||document.hidden;
  }
  // Only use the official embedded player volume controls. iOS does not reliably
@@ -15957,7 +16028,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(resume&&a.resume&&activePlayback(a.p)&&running&&!document.hidden&&!voicePlaying&&playerStateValue()!==1){startVideo(a.p);}
  }
  function djComplete(a,error=''){
-  if(djActive!==a)return;if(error){djNotice=error;if(djIOS||!a.started||a.preview)djUnlocked=false;}else{djUnlocked=true;djNotice=a.preview?(a.generated?(djEngineReady?'Test audio played · Voice ready':djEngineLoading?'Test audio played · Loading voice engine':'Test audio played · Backup DJ ready'):(djIOS?'Voice test finished · Check sound':'Voice ready · Automatic DJ on')):(a.fallback?'Backup DJ · Title voice unavailable':'');}const resumePlayer=activePlayback(a.p)?a.p:(a.preview&&activePlayback(playback)?playback:null);const canResume=!!(resumePlayer&&running&&!document.hidden&&(a.resume||a.resumeAfterPreview||(a.preview&&!resumePlayer.played)));
+  if(djActive!==a)return;if(error){djNotice=error;if(djIOS||!a.started||a.preview)djUnlocked=false;}else{djUnlocked=true;djNotice=a.preview?(a.kokoro?'Kokoro voice test finished · Check sound':a.generated?(djEngineReady?'Test audio played · Voice ready':djEngineLoading?'Test audio played · Loading voice engine':'Test audio played · Backup DJ ready'):(djIOS?'Voice test finished · Check sound':'Voice ready · Automatic DJ on')):(a.fallback?'Backup DJ · Title voice unavailable':'');}const resumePlayer=activePlayback(a.p)?a.p:(a.preview&&activePlayback(playback)?playback:null);const canResume=!!(resumePlayer&&running&&!document.hidden&&(a.resume||a.resumeAfterPreview||(a.preview&&!resumePlayer.played)));
   djActive=null;clearTimeout(a.timer);clearTimeout(a.launch);djReleaseGenerated(a);djRestoreVolume(a,!error&&!!a.bridge&&a.incoming);djRestoreAudio(a);
   if(error&&!a.generated)try{djSynth.cancel();}catch(_){}
   djRender();renderPlaybackAppearance();voiceRender();
@@ -15973,6 +16044,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(!intercom&&!preview&&!activePlayback(p))return false;
   if(!bridge){djRiseCancel();mixRestore();}
   const a={p,id:state?.current?.id||null,line,preview,intercom,afterIntro,sender,reminder,bridge,resumeAfterPreview,resume:!bridge&&!intercom&&!!(p&&activePlayback(p)&&running&&playerStateValue()===1),timer:0,launch:0,started:false,utterance:null};
+  if(djKVoice())return djKSpeak(a,manual);
   if(djUsesGenerated())return djSpeakGenerated(a);
   return djSpeakNative(a,manual);
  }
@@ -16031,6 +16103,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   return name+' FM';
  }
  function djPresenterName(){
+  if(djKVoice())return djKokoroVoices[djKVoice()].split(' · ')[0];
   if(djUsesGenerated())return ''; // generated fallback has no named system voice
   const v=djSelectedNativeVoice();if(!v)return '';
   let name=String(v.name||'').replace(/^\s*(?:Microsoft|Apple|Google|Amazon)\s+/i,'').replace(/^[a-z]{2,3}[-_][A-Z]{2}[-_]/,'').replace(/\s+[-–—]\s+.*$/,'').replace(/\([^)]*\)/g,' ').replace(/(?:Multilingual)?Neural\b|Multilingual\b/gi,' ').replace(/\b(?:online|natural|enhanced|premium|desktop|compact|voice)\b/gi,' ').replace(/\s+/g,' ').trim();
@@ -16153,6 +16226,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const plan={url:item.url,item,frequency:f,selected,started:false,withTime:false};p.bridgePlan=plan;
   if(!selected)return false;
   plan.withTime=!djIsDiscovery(item)&&!(item.source==='request'&&item.dedication)&&Date.now()-djLastTimeAnnouncement>=1800000&&(!djUsesGenerated()||djEngineReady);
+  const pre=djKPrepared;if(djKVoice()&&pre?.wav&&pre.key===djKNextKey(p,item)){plan.withTime=pre.withTime;plan.kokoroWav=pre.wav;djKPrepared=null;return djSpeak(pre.line,p,false,false,null,'',false,false,plan);}
   return djSpeak(djSongLine(item,{},plan.withTime),p,false,false,null,'',false,false,plan);
  }
  function djConsider(p){
@@ -16172,7 +16246,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  djMix.addEventListener('change',()=>{djSettings.mix=djMix.value;djSave();if(djActive)djStop(true);djRender();});
  djSynth?.addEventListener?.('voiceschanged',djVoiceList);
  djToggle.addEventListener('change',()=>{if(!hosting||!djSupported){djRender();return;}djSettings.enabled=djToggle.checked;djStartAttempted=false;djNotice='';djSave();if(!djSettings.enabled){if(!djActive?.intercom)djStop(true);}else{djSongCount=0;djStationCount=0;djVoiceList();djUnlocked=false;djSpeak(djStationIdentity()+' The DJ is ready.',playback,true);}djRender();if(djSettings.enabled)bounceMusic($('ppRadioSettings'));});
- djVoice.addEventListener('change',()=>{if(djIOS)djSettings.iosEngine=djVoice.value==='__generated__'?'generated':'native';djSettings.voice=djVoice.value;djStartAttempted=false;djStationCount=0;djSave();djNotice='Tap Test DJ voice';djUnlocked=false;djStop(true);djRender();});
+ djVoice.addEventListener('change',()=>{if(djKVoice()&&djVoice.value.startsWith('kokoro:')&&djKReady&&!djKJob){djKPreview=null;djKPrepared=null;djKInfo('');}else djKReset();if(djIOS)djSettings.iosEngine=djVoice.value==='__generated__'?'generated':'native';djSettings.voice=djVoice.value;djStartAttempted=false;djStationCount=0;djSave();djNotice='Tap Test DJ voice';djUnlocked=false;djStop(true);djRender();});
  djFrequency.addEventListener('change',()=>{djSettings.frequency=djFrequency.value;djSongCount=0;djSave();});
  djPreview.addEventListener('click',()=>{if(djPreview.disabled)return;if(voiceBlockedId&&voiceBlockedId===voiceLoaded){voiceTryPlay(true);return;}djVoiceList();djSpeak(djStationIdentity()+' Your requests are coming up.',playback,true);});
 
