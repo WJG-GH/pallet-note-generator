@@ -6032,7 +6032,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
      <div class="pp-radio-fields"><div><label for="ppRadioVoice">DJ voice</label><select id="ppRadioVoice"><option value="__brian_default__">Microsoft Brian (Natural) · Default</option></select></div><div><label for="ppRadioFrequency">Frequency</label><select id="ppRadioFrequency" title="Discovery tracks are always introduced when the DJ is enabled"><option value="every">Every song</option><option value="requests">Requests only</option><option value="three">Every 3 songs</option><option value="random">Random</option></select></div></div>
      <div class="pp-radio-fields"><div style="grid-column:1/-1"><label for="ppRadioMix">Music during DJ</label><select id="ppRadioMix"><option value="auto">Lower music volume (automatic)</option><option value="pause">Pause music</option></select><span id="ppRadioMixHint" class="pp-music-muted" hidden>iPhone/iPad: pauses music when volume control is unavailable.</span></div></div>
      <button id="ppRadioPreview" type="button" aria-describedby="ppRadioStatus"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg> Test DJ voice</button>
-     <p id="ppRadioIOSHint" class="pp-music-muted" hidden>iPhone: select Generated British voice and tap Test DJ voice. The spoken test clip works independently of the voice download; wait for Voice ready before testing the next song. The generated voice is more synthetic. Keep this page open.</p>
+     <p id="ppRadioIOSHint" class="pp-music-muted" hidden>iPhone: for better voices, open Settings → Accessibility → Read &amp; Speak → Voices and download an Enhanced or Premium English voice if available. Reopen the app and tap Test DJ voice. If device speech is silent, select Generated British voice (backup). Keep this page open.</p>
      <div class="pp-radio-speaking" id="ppRadioSpeaking" hidden><div class="pp-music-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>ON AIR</strong><span id="ppRadioLine"></span></div></div>
     </div>
    </div>
@@ -15776,7 +15776,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  $('ppVoiceInitials').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase());
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(voicePlaying){voiceBlockedId=null;voiceAutoplayBlocked=false;void voiceEnd(false);}}else if(room)void voicePoll();});
 
- // Radio DJ: device speech synthesis, host-only, no backend or AI service.
+ // Radio DJ: host-only device speech or existing iPhone generated voice, no saved audio.
  const djSynth=window.speechSynthesis, djNativeSupported=!!(djSynth&&window.SpeechSynthesisUtterance);
  const djIOS=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const djSupported=djNativeSupported||djIOS;
@@ -15785,6 +15785,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  let djSettings={enabled:false,voice:djBrianDefault,frequency:'every',mix:'auto',iosEngine:'generated'},djStartAttempted=false,djStationCount=0;
  try{const saved=JSON.parse(localStorage.getItem(djKey)||'null');if(saved&&typeof saved==='object'){djSettings.enabled=saved.enabled===true;djSettings.voice=typeof saved.voice==='string'&&(saved.voice||saved.iosEngine==='native'||saved.voicePreferenceVersion===2)?saved.voice:djBrianDefault;
  if(saved.voicePreferenceVersion===2&&saved.iosEngine==='generated'&&saved.voice==='')djSettings.voice='__generated__';if(['every','requests','three','random'].includes(saved.frequency))djSettings.frequency=saved.frequency;if(['auto','pause'].includes(saved.mix))djSettings.mix=saved.mix;if(['generated','native'].includes(saved.iosEngine))djSettings.iosEngine=saved.iosEngine;}}catch(_){}
+ if(djSettings.voice.startsWith('azure:')){djSettings.voice=djBrianDefault;djSettings.iosEngine='generated';djSave();}
  const djToggle=$('ppRadioEnabled'),djVoice=$('ppRadioVoice'),djFrequency=$('ppRadioFrequency'),djPreview=$('ppRadioPreview'),djMix=$('ppRadioMix');
 
 
@@ -15812,13 +15813,13 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function djLoadEngine(){if(djEngineReady)return Promise.resolve();if(djEngineLoading)return djEngineLoading;
   djEngineLoading=djEngineRequest('speak','Staff Radio voice check.').then(wav=>{if(!(wav instanceof ArrayBuffer)||wav.byteLength<44)throw Error('Voice check failed');djEngineReady=true;if(!djActive&&djUsesGenerated()&&djSettings.enabled&&djUnlocked){djNotice='Audio voice ready';djRender();}}).catch(e=>{djEngineReady=false;if(djUsesGenerated()&&djSettings.enabled){djNotice='Title voice unavailable · Backup DJ ready';djRender();}throw e;}).finally(()=>{djEngineLoading=null;});return djEngineLoading;
  }
- function djReleaseGenerated(a){if(!a?.generated)return;for(const [ev,fn] of a.audioHandlers||[])djAudio.removeEventListener(ev,fn);try{djAudio.pause();}catch(_){}if(a.wavURL){URL.revokeObjectURL(a.wavURL);a.wavURL=null;}a.audioHandlers=[];}
+ function djReleaseGenerated(a){if(!a?.generated)return;for(const [ev,fn] of a.audioHandlers||[])djAudio.removeEventListener(ev,fn);try{djAudio.pause();}catch(_){}if(a.wavURL){djAudio.removeAttribute('src');try{djAudio.load();}catch(_){}URL.revokeObjectURL(a.wavURL);a.wavURL=null;}a.audioHandlers=[];}
  function djGeneratedPlayback(a,src){if(djActive!==a)return;
   const started=()=>{if(djActive!==a||a.started)return;a.started=true;djBridgeStarted(a);djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Audio timed out · Test DJ voice'),a.intercom?35000:25000);djRender();bounceMusic($('ppRadioSpeaking'));};
   const ended=()=>{if(djActive===a)djComplete(a,a.started?'':'Audio did not start · Test DJ voice');};
-  const failed=()=>{if(djActive===a)djComplete(a,'Audio could not play · Test DJ voice');};
+  const failed=()=>{if(djActive===a){djComplete(a,'Audio could not play · Test DJ voice');}};
   a.audioHandlers=[['playing',started],['ended',ended],['error',failed]];for(const [ev,fn] of a.audioHandlers)djAudio.addEventListener(ev,fn);
-  try{djAudio.src=src;const attempt=djAudio.play();if(attempt)attempt.catch(e=>{if(djActive===a)djComplete(a,e?.name==='NotAllowedError'?'Audio blocked · Tap Test DJ voice':'Audio unavailable · Test DJ voice');});}catch(_){failed();}
+  try{djAudio.src=src;const attempt=djAudio.play();if(attempt)attempt.catch(e=>{if(djActive===a){djComplete(a,e?.name==='NotAllowedError'?'Audio blocked · Tap Test DJ voice':'Audio unavailable · Test DJ voice');}});}catch(_){failed();}
  }
  function djSpeakGenerated(a){
   a.generated=true;djActive=a;djNotice='';if(a.p&&!a.bridge)a.p.lastAt=0;clearTimeout(autoplayTimer);clearTimeout(transitionTimer);
@@ -15842,25 +15843,54 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    ||voices.find(v=>/\bbrian(?:multilingual)?neural\b/i.test(v.voiceURI||''))
    ||voices.find(v=>/\bmicrosoft\s+brianmultilingual\b/i.test(v.name)&&/\bnatural\b/i.test(v.name));
  }
+ // iOS exposes a mixture of speech voices and novelty effects. Keep the
+ // existing speech engine, but rank real voices and label quality variants.
+ function djIOSNovelty(v){return /^(?:albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox)(?:\s|$|\()/i.test(String(v.name||'').trim());}
+ function djIOSQuality(v){const descriptor=String(v.name||'')+' '+String(v.voiceURI||'');return /\bpremium\b/i.test(descriptor)?3:/\b(?:enhanced|natural|neural)\b/i.test(descriptor)?2:0;}
+ function djIOSVoiceOptions(voices=djVoices()){
+  const seen=new Set(),ranked=voices.filter(v=>!djIOSNovelty(v)).slice().sort((a,b)=>djIOSQuality(b)-djIOSQuality(a)||Number(!/^en[-_]GB$/i.test(a.lang))-Number(!/^en[-_]GB$/i.test(b.lang))||Number(!a.localService)-Number(!b.localService)||a.name.localeCompare(b.name));
+  return ranked.filter(v=>{const key=[v.name.replace(/\s*\((?:enhanced|premium)\)\s*$/i,'').trim().toLowerCase(),v.lang.toLowerCase(),djIOSQuality(v)].join('|');if(seen.has(key))return false;seen.add(key);return true;});
+ }
+ function djIOSBest(voices=djVoices()){
+  const options=djIOSVoiceOptions(voices),brian=djBrianVoice(options);
+  return brian||options.find(v=>/^en[-_]GB$/i.test(v.lang)&&djIOSQuality(v)>0)||options.find(v=>djIOSQuality(v)>0)||options.find(v=>/^en[-_]GB$/i.test(v.lang))||options.find(v=>v.default)||options[0];
+ }
  function djUsesGenerated(){
   if(!djIOS)return false;
-  if(djSettings.voice===djBrianDefault)return !djBrianVoice();
-  return djSettings.voice==='__generated__'||djSettings.iosEngine==='generated';
+  if(djSettings.voice==='__generated__')return true;
+  return !djSelectedNativeVoice();
  }
  function djSelectedNativeVoice(voices=djVoices()){
+  if(djIOS){const selected=voices.find(v=>v.voiceURI===djSettings.voice&&!djIOSNovelty(v));return selected||djIOSBest(voices);}
   if(djSettings.voice===djBrianDefault){const brian=djBrianVoice(voices);if(brian)return brian;}
   else {const selected=voices.find(v=>v.voiceURI===djSettings.voice);if(selected)return selected;}
-  return djIOS?(voices.find(v=>v.localService&&/^en[-_]GB$/i.test(v.lang))||voices.find(v=>v.localService&&v.default)||voices.find(v=>v.localService)||voices.find(v=>/^en[-_]GB$/i.test(v.lang))):undefined;
+  return undefined;
  }
  function djVoiceList(){
-  const voices=djVoices().slice().sort((a,b)=>Number(!/^en[-_]GB$/i.test(a.lang))-Number(!/^en[-_]GB$/i.test(b.lang))||a.name.localeCompare(b.name));
+  const all=djVoices(),voices=djIOS?djIOSVoiceOptions(all):all.slice().sort((a,b)=>Number(!/^en[-_]GB$/i.test(a.lang))-Number(!/^en[-_]GB$/i.test(b.lang))||a.name.localeCompare(b.name));
   djVoice.replaceChildren();
-  const add=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;djVoice.append(o);};
-  add(djBrianDefault,'Microsoft Brian (Natural) · '+(djBrianVoice(voices)?'Default':djIOS?'Default · Generated fallback':'Default · System fallback'));
-  add('',djIOS?'iPhone system voice (original)':'British English (system default)');
-  if(djIOS)add('__generated__','Generated British voice (iPhone)');
+  const add=(value,label,where=djVoice)=>{const o=document.createElement('option');o.value=value;o.textContent=label;where.append(o);};
+  if(djIOS){
+   const best=djIOSBest(all),label=v=>{const quality=djIOSQuality(v),tag=quality===3?'Premium':quality===2?(/natural|neural/i.test(v.name)?'Natural':'Enhanced'):'';return v.name+(tag&&!v.name.toLowerCase().includes(tag.toLowerCase())?' ('+tag+')':'')+' · '+v.lang;};
+   add(djBrianDefault,best?'Recommended · '+label(best):'Recommended · Backup voice');
+   // Include the exact selected voice if its duplicate was collapsed, to
+   // avoid changing a user's saved working voice on a browser refresh.
+   const selected=all.find(v=>v.voiceURI===djSettings.voice&&!djIOSNovelty(v));
+   if(selected&&!voices.some(v=>v.voiceURI===selected.voiceURI))voices.push(selected);
+   const group=(name,items)=>{if(!items.length)return;const g=document.createElement('optgroup');g.label=name;for(const v of items)add(v.voiceURI,label(v),g);djVoice.append(g);};
+   group('British voices',voices.filter(v=>/^en[-_]GB$/i.test(v.lang)));
+   group('Other English voices',voices.filter(v=>!/^en[-_]GB$/i.test(v.lang)));
+   add('__generated__','Generated British voice (backup)');
+   djVoice.value=djSettings.voice==='__generated__'?'__generated__':selected?selected.voiceURI:djBrianDefault;
+   // Migrate an explicitly selected novelty voice, not merely an unavailable
+   // voice whose enhanced pack might appear later in voiceschanged.
+   if(all.some(v=>v.voiceURI===djSettings.voice&&djIOSNovelty(v))){djSettings.voice=djBrianDefault;djSettings.iosEngine='native';djSave();djUnlocked=false;djNotice='Tap Test DJ voice';}
+   return;
+  }
+  add(djBrianDefault,'Microsoft Brian (Natural) · '+(djBrianVoice(voices)?'Default':'Default · System fallback'));
+  add('','British English (system default)');
   for(const v of voices)add(v.voiceURI,v.name+' · '+v.lang);
-  djVoice.value=djSettings.voice===djBrianDefault?djBrianDefault:djUsesGenerated()?'__generated__':voices.some(v=>v.voiceURI===djSettings.voice)?djSettings.voice:'';
+  djVoice.value=djSettings.voice===djBrianDefault?djBrianDefault:voices.some(v=>v.voiceURI===djSettings.voice)?djSettings.voice:'';
  }
  function djRender(){
   djToggle.checked=djSettings.enabled&&djSupported;djToggle.disabled=!hosting||!djSupported;
@@ -15944,6 +15974,10 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(!bridge){djRiseCancel();mixRestore();}
   const a={p,id:state?.current?.id||null,line,preview,intercom,afterIntro,sender,reminder,bridge,resumeAfterPreview,resume:!bridge&&!intercom&&!!(p&&activePlayback(p)&&running&&playerStateValue()===1),timer:0,launch:0,started:false,utterance:null};
   if(djUsesGenerated())return djSpeakGenerated(a);
+  return djSpeakNative(a,manual);
+ }
+ function djSpeakNative(a,manual=false){
+  const {line,p,preview,intercom,reminder,bridge}=a;
   if(!djNativeSupported){djNotice='System voice unavailable';djRender();return false;}
   try{
    const u=new SpeechSynthesisUtterance(line);const v=djSelectedNativeVoice(); // Resolve the same preferred voice for music, previews and intercom.
@@ -16138,7 +16172,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  djMix.addEventListener('change',()=>{djSettings.mix=djMix.value;djSave();if(djActive)djStop(true);djRender();});
  djSynth?.addEventListener?.('voiceschanged',djVoiceList);
  djToggle.addEventListener('change',()=>{if(!hosting||!djSupported){djRender();return;}djSettings.enabled=djToggle.checked;djStartAttempted=false;djNotice='';djSave();if(!djSettings.enabled){if(!djActive?.intercom)djStop(true);}else{djSongCount=0;djStationCount=0;djVoiceList();djUnlocked=false;djSpeak(djStationIdentity()+' The DJ is ready.',playback,true);}djRender();if(djSettings.enabled)bounceMusic($('ppRadioSettings'));});
- djVoice.addEventListener('change',()=>{if(djIOS)djSettings.iosEngine=djVoice.value==='__generated__'||djVoice.value===djBrianDefault?'generated':'native';djSettings.voice=djVoice.value;djStartAttempted=false;djStationCount=0;djSave();djNotice='Tap Test DJ voice';djUnlocked=false;djStop(true);djRender();});
+ djVoice.addEventListener('change',()=>{if(djIOS)djSettings.iosEngine=djVoice.value==='__generated__'?'generated':'native';djSettings.voice=djVoice.value;djStartAttempted=false;djStationCount=0;djSave();djNotice='Tap Test DJ voice';djUnlocked=false;djStop(true);djRender();});
  djFrequency.addEventListener('change',()=>{djSettings.frequency=djFrequency.value;djSongCount=0;djSave();});
  djPreview.addEventListener('click',()=>{if(djPreview.disabled)return;if(voiceBlockedId&&voiceBlockedId===voiceLoaded){voiceTryPlay(true);return;}djVoiceList();djSpeak(djStationIdentity()+' Your requests are coming up.',playback,true);});
 
