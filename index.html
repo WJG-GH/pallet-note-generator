@@ -15637,7 +15637,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
 
  // Auto Mix: fade the outgoing song without silencing it while the server selects the next track.
  // Keep a single YouTube player; the server still selects the next track.
- const mixKey='png-music-auto-mix-v1',mixTrimSeconds=10,mixFadeSeconds=3,mixMinDuration=30;
+ const mixKey='png-music-auto-mix-v1',mixTrimSeconds=10,mixFadeSeconds=5,mixMinDuration=30,mixLateTrimSeconds=7;
  let mixSettings={enabled:true},mixFade=null;
  try{const saved=JSON.parse(localStorage.getItem(mixKey)||'null');if(saved&&typeof saved==='object')mixSettings.enabled=saved.enabled!==false;}catch(_){}
  function mixSave(){try{localStorage.setItem(mixKey,JSON.stringify(mixSettings));}catch(_){}}
@@ -15664,28 +15664,36 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(djActive?.bridge&&djActive.incoming||djRise){return;}
   if(!mixSettings.enabled||!activePlayback(p)||!running||finishSent||p.ended||mixBusy()||playerStateValue()!==1||actualVideo()!==p.video||!mixNextCandidate(p)){mixRestore();return;}
   const remaining=p.duration-p.lastPos, fadeStart=mixTrimSeconds+mixFadeSeconds;
-  // Avoid clipping short videos or advancing after a large manual seek.
   if(!Number.isFinite(remaining)||p.duration<mixMinDuration||p.progress<Math.max(5,(p.duration-fadeStart)*.65)||remaining>fadeStart){mixRestore();return;}
-  // Revisit a pending bridge on every fade tick until speech starts or the cut is reached.
-  if(remaining>mixTrimSeconds&&(!p.bridgePlan||p.bridgePlan.waiting))djConsiderBridge(p,remaining);
-  if(remaining<=mixTrimSeconds&&p.bridgePlan?.waiting){p.bridgePlan.waiting=false;p.bridgePlan.selected=false;}
-  if(remaining<=mixTrimSeconds){
-   // Continue the outgoing audio at the fade floor while the server confirms the next track.
-   // finishPlayback latches the transition, preventing duplicate requests from ENDED events.
-   finishPlayback(p,true,true);return;
+  // Fade first, then let a ready announcement take exclusive ownership of volume.
+  const activeBridge=()=>djActive?.bridge===p.bridgePlan&&!!djActive?.bridge&&!djActive.incoming;
+  if(!activeBridge()||!djActive.ducked){
+   if(!(djIOS&&djSettings.mix!=='auto')&&!p.mixFadeSuppressed){
+    try{
+     if(mixFade&&mixFade.p!==p)mixRestore();
+     if(!mixFade){const volume=Number(widget.getVolume());if(!Number.isFinite(volume)||volume<=0||volume>100||widget.isMuted?.()||typeof widget.setVolume!=='function'){p.mixFadeSuppressed=true;}else mixFade={player:widget,p,original:volume,last:volume};}
+     const f=mixFade;
+     if(f){
+      const fraction=Math.min(1,Math.max(0,(remaining-mixTrimSeconds)/mixFadeSeconds));
+      const target=Math.max(1,Math.round(f.original*(.35+.65*fraction)));
+      // getVolume is a cached asynchronous iframe value, not an acknowledgement.
+      // Never abandon a fade or its saved baseline because that value lags.
+      if(Math.abs(target-f.last)>=1){f.last=target;f.player.setVolume(target);}
+     }
+    }catch(_){mixRestore();p.mixFadeSuppressed=true;}
+   }
   }
-  if((djIOS&&!(djKVoice()&&djSettings.mix==='auto'))||p.mixFadeSuppressed)return; // Try YouTube volume control for neural bridges on iOS too.
-  try{
-   if(mixFade&&mixFade.p!==p)mixRestore();
-   if(!mixFade){const volume=Number(widget.getVolume());if(!Number.isFinite(volume)||volume<=0||volume>100||widget.isMuted?.()||typeof widget.setVolume!=='function'){p.mixFadeSuppressed=true;return;}mixFade={player:widget,p,original:volume,last:volume,levels:[volume]};}
-   const f=mixFade,current=Number(f.player.getVolume());
-   if(widget.isMuted?.()||!Number.isFinite(current)){mixRestore();p.mixFadeSuppressed=true;return;}
-   // Do not fight a host changing the volume manually during a fade.
-   if(!f.levels.some(v=>Math.abs(current-v)<=3)){mixFade=null;p.mixFadeSuppressed=true;return;}
-   const fraction=Math.min(1,Math.max(0,(remaining-mixTrimSeconds)/mixFadeSeconds));
-   const target=Math.round(f.original*(.35+.65*fraction));
-   if(Math.abs(target-f.last)>=1){f.last=target;f.levels=[f.original,...f.levels.slice(-3),target];f.player.setVolume(target);}
-  }catch(_){mixRestore();p.mixFadeSuppressed=true;}
+  if(remaining>mixLateTrimSeconds&&(!p.bridgePlan||p.bridgePlan.waiting))djConsiderBridge(p,remaining);
+  if(remaining>mixTrimSeconds)return;
+  // An already scheduled voice has a bounded extra three seconds to begin.
+  // Do not switch videos before audible speech has had a chance to overlap.
+  if(remaining>mixLateTrimSeconds){
+   if(p.bridgePlan?.waiting||activeBridge()&&!djActive.started)return;
+   if(p.bridgePlan?.started&&Number.isFinite(p.bridgePlan.startedAtPos)&&p.lastPos-p.bridgePlan.startedAtPos<1.25)return;
+  }
+  if(p.bridgePlan?.waiting){p.bridgePlan.waiting=false;p.bridgePlan.selected=false;}
+  if(activeBridge()&&!djActive.started){p.bridgePlan.selected=false;djStop(false);}
+  finishPlayback(p,true,true);
  }
  $('ppMusicMixEnabled').addEventListener('change',()=>{if(!hosting){mixRender();return;}mixIncomingFinish(playback);mixRestore();mixSettings.enabled=$('ppMusicMixEnabled').checked;if(!mixSettings.enabled&&djActive?.bridge&&!djActive.incoming){djStop(false);if(playback)playback.bridgePlan=null;}mixSave();mixRender();if(mixSettings.enabled)bounceMusic($('ppMusicMixCard'));});
  function failPlayback(p,text){if(!activePlayback(p))return;mixIncomingFinish(p);djRiseCancel();mixRestore();trackFailed=true;if(djActive?.intercom)djComplete(djActive,'Music playback interrupted · Resume playback');else if(djActive)djStop(false);clearTimeout(autoplayTimer);clearTimeout(readyTimer);hint(text);render();}
@@ -15701,13 +15709,13 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    const f=mixFade?.p===p?mixFade:null;
    if(f){
     if(djActive?.bridge===p.bridgePlan&&djActive?.bridge)djActive.bridgeOriginalVolume=f.original;
-    try{const observed=Number(f.player.getVolume());if(Math.abs(observed-f.last)<=3&&f.last<f.original){p.mixHandoffVolume=f.original;const target=Math.max(1,Math.round(f.original*.35));f.last=target;f.levels=[f.original,...f.levels.slice(-3),target];f.player.setVolume(target);}}catch(_){}
+    try{p.mixHandoffVolume=f.original;const target=Math.max(1,Math.round(f.original*.35));f.last=target;f.player.setVolume(target);}catch(_){}
    }
-   hint('Auto Mix · Starting next song…');
+   p.earlyMix=true;hint('Auto Mix · Starting next song…');
   }else mixRestore();
   void advance(completed,p.id,preferred);
  }
- function detectState(){const mixState=playerStateValue();if(mixState!==1||document.hidden||(djActive&&!djActive.bridge)||voicePlaying||actualVideo()!==playback?.video)mixRestore();renderPlaybackAppearance();const p=playback;if(djActive?.bridge&&djActive.incoming){const a=djActive;if(!a.ducked&&!a.overlap){if(widgetReady&&mixState===1)try{widget.pauseVideo();}catch(_){}return;}if(actualVideo()!==p?.video)return;if(mixState===5&&running&&!document.hidden){startVideo(p);return;}}if(djActive&&!djActive.bridge&&!djActive.preview&&!djActive.intercom&&djActive.id!==state?.current?.id)djStop(false);if(djActive?.ducked&&!djActive.bridge&&!djActive.intercom&&widgetReady&&(playerStateValue()===0||(djActive.p&&actualVideo()&&actualVideo()!==djActive.p.video)))djStop(false);if(djActive?.waitingForVoice){if(playerStateValue()===0||(actualVideo()&&actualVideo()!==djActive.p?.video))djStop(false);else return;}if((voicePlaying&&!voiceAllowsMusic())||(djActive&&!djActive.bridge&&!djActive.ducked&&!djActive.preparing)){if(widgetReady&&playerStateValue()===1)try{if(djActive&&activePlayback(p)){djActive.resume=true;djActive.p=p;djActive.id=p.id;if(djActive.intercom)voiceResume=true;}widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(voiceAllowsMusic()&&(st===0||(v&&v!==p.video)))return; // defer queue advancement until the announcement ends
+ function detectState(){const mixState=playerStateValue();if(mixState!==1||document.hidden||(djActive&&!djActive.bridge)||voicePlaying||actualVideo()!==playback?.video)mixRestore();renderPlaybackAppearance();const p=playback;if(djActive?.bridge&&djActive.incoming){const a=djActive;if(!a.ducked&&!a.overlap){if(widgetReady&&mixState===1)try{widget.pauseVideo();}catch(_){}return;}if(actualVideo()!==p?.video)return;if(mixState===1&&a.ducked&&!a.incomingVolumeApplied){a.incomingVolumeApplied=true;try{a.volumePlayer.setVolume(a.targetVolume);}catch(_){djRestoreVolume(a);}}if(mixState===5&&running&&!document.hidden){startVideo(p);return;}}if(djActive&&!djActive.bridge&&!djActive.preview&&!djActive.intercom&&djActive.id!==state?.current?.id)djStop(false);if(djActive?.ducked&&!djActive.bridge&&!djActive.intercom&&widgetReady&&(playerStateValue()===0||(djActive.p&&actualVideo()&&actualVideo()!==djActive.p.video)))djStop(false);if(djActive?.waitingForVoice){if(playerStateValue()===0||(actualVideo()&&actualVideo()!==djActive.p?.video))djStop(false);else return;}if((voicePlaying&&!voiceAllowsMusic())||(djActive&&!djActive.bridge&&!djActive.ducked&&!djActive.preparing)){if(widgetReady&&playerStateValue()===1)try{if(djActive&&activePlayback(p)){djActive.resume=true;djActive.p=p;djActive.id=p.id;if(djActive.intercom)voiceResume=true;}widget.pauseVideo();}catch(_){}return;}if(!activePlayback(p)||!widgetReady||trackFailed||finishSent)return;const v=actualVideo(), st=playerStateValue();if(voiceAllowsMusic()&&(st===0||(v&&v!==p.video)))return; // defer queue advancement until the announcement ends
    if(document.hidden){if(st===1)try{widget.pauseVideo();}catch(_){}return;}
    if(v&&v!==p.video){if(!p.awaiting&&p.played&&(st===1||st===3||st===5||st===-1)){const complete=p.duration>0&&p.progress>=p.duration*.85&&p.lastPos>=p.duration-4;p.ended=true;finishPlayback(p,complete);}return;}
    if(v!==p.video)return;
@@ -15721,7 +15729,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function playerError(e){const p=playback;if(e.target!==widget||!activePlayback(p)||finishSent)return;const descriptions={2:'Invalid YouTube video.',5:'YouTube could not play this video.',100:'This video is unavailable or private.',101:'This video does not permit embedding.',150:'This video does not permit embedding.',153:'YouTube needs a valid website referrer. Open the hosted HTTPS version of this app.'};failPlayback(p,(descriptions[e.data]||'YouTube playback error ('+e.data+').')+' Select Resume playback or Skip.');}
  async function loadTrack(item){
    if(!open||!hosting||!item||item.id===currentWidgetId)return;
-   const old=playback, oldVideo=old?.video;const plan=old?.ended&&old.bridgePlan&&videoId(old.bridgePlan.url)===videoId(item.url)?old.bridgePlan:null;const bridge=plan&&djActive?.bridge===plan&&widgetReady?djActive:null; if(widget&&!widgetReady)clearPlayer();else resetTrack(!!bridge);const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0,awaiting:true,ended:false};playback=p;if(plan&&(djIsDiscovery(plan.item)||plan.frequency===djSettings.frequency)&&djSettings.enabled&&(plan.started||plan.claimed||!plan.selected)){p.djFrequencyChecked=true;p.djSelected=plan.selected;djSongCount++;djLastId=p.id;}if(bridge){bridge.incoming=true;bridge.p=p;bridge.id=p.id;bridge.resume=true;bridge.overlap=!!(bridge.kokoro&&djSettings.mix==='auto'&&!bridge.focusFallback);if(bridge.ducked){try{widget.setVolume(bridge.targetVolume);}catch(_){djRestoreVolume(bridge);}}else djDuck(bridge);}hint('Preparing YouTube playlist…');
+   const old=playback, oldVideo=old?.video;const plan=old?.ended&&old.bridgePlan&&videoId(old.bridgePlan.url)===videoId(item.url)?old.bridgePlan:null;const bridge=plan&&djActive?.bridge===plan&&widgetReady?djActive:null; if(widget&&!widgetReady)clearPlayer();else resetTrack(!!bridge);const video=videoId(item.url);currentWidgetId=item.id;const p={id:item.id,video,epoch:playerEpoch,played:false,metadata:false,lastAt:0,lastPos:0,duration:0,progress:0,awaiting:true,ended:false};playback=p;if(plan&&(djIsDiscovery(plan.item)||plan.frequency===djSettings.frequency)&&djSettings.enabled&&(plan.started||plan.claimed||!plan.selected)){p.djFrequencyChecked=true;p.djSelected=plan.selected;djSongCount++;djLastId=p.id;}if(old?.earlyMix&&!p.djFrequencyChecked&&!djIsDiscovery(item)&&!(item.source==='request'&&item.dedication)){p.djFrequencyChecked=true;p.djSelected=false;djSongCount++;djLastId=p.id;}if(bridge){bridge.incoming=true;bridge.p=p;bridge.id=p.id;bridge.resume=true;bridge.overlap=!!(bridge.kokoro&&djSettings.mix==='auto'&&!bridge.focusFallback);bridge.incomingVolumeApplied=false;if(bridge.ducked){try{widget.setVolume(bridge.targetVolume);}catch(_){djRestoreVolume(bridge);}}else djDuck(bridge);}hint('Preparing YouTube playlist…');
    try{if(!video)throw Error('Invalid YouTube link. Skip to continue.');if(!/^https?:$/.test(location.protocol))throw Error('Open the hosted HTTPS website to use YouTube playback (error 153 on local files).');await ensureWidget();if(!activePlayback(p))return;player.hidden=false;
      if(widget&&widgetReady){const idx=loadedVideos.indexOf(video),actual=actualVideo(),st=playerStateValue();
        if(!bridge&&old?.ended&&oldVideo!==video&&!(actual===video&&st===1))mixIncomingStart(p,old.mixHandoffVolume);
@@ -16295,9 +16303,16 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    widget.setVolume(a.targetVolume);
    // The API updates asynchronously. If the requested level is not applied,
    // fall back to pausing; never leave the player at a reduced volume.
-   a.volumeCheck=setTimeout(()=>{if(djActive!==a||!a.ducked)return;let accepted=false;try{accepted=Math.abs(Number(a.volumePlayer.getVolume())-a.targetVolume)<=2;}catch(_){}
-    if(!accepted){if(!(a.bridge&&a.kokoro&&djSettings.mix==='auto'&&!a.incoming)){a.overlap=false;try{a.volumePlayer.pauseVideo();}catch(_){}}djRestoreVolume(a);if(a.p)a.p.lastAt=0;}
-   },450);
+   let checks=0;
+   const verify=()=>{if(djActive!==a||!a.ducked)return;let accepted=false;try{accepted=Math.abs(Number(a.volumePlayer.getVolume())-a.targetVolume)<=2;}catch(_){}
+    if(accepted)return;
+    if(a.bridge&&++checks<3){try{a.volumePlayer.setVolume(a.targetVolume);}catch(_){}a.volumeCheck=setTimeout(verify,450);return;}
+    if(a.bridge&&!a.incoming){
+     // A restricted device must not pause the outgoing track before the cut.
+     if(a.p)a.p.mixFadeSuppressed=true;
+    }else if(!(a.bridge&&a.kokoro&&djSettings.mix==='auto'&&!a.incoming)){a.overlap=false;try{a.volumePlayer.pauseVideo();}catch(_){}}
+    djRestoreVolume(a);if(a.p)a.p.lastAt=0;
+   };a.volumeCheck=setTimeout(verify,450);
    return true;
   }catch(_){djRestoreVolume(a);return false;}
  }
@@ -16498,7 +16513,15 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function djBridgeStarted(a){
   const plan=a.bridge;if(!plan||plan.started)return;
-  plan.started=true;djStationCount++;if(plan.withTime)djLastTimeAnnouncement=Date.now();
+  plan.started=true;plan.startedAtPos=a.p?.lastPos;djStationCount++;if(plan.withTime)djLastTimeAnnouncement=Date.now();
+  if(!a.incoming&&activePlayback(a.p)&&running&&widgetReady&&playerStateValue()===1){
+   a.resume=true;
+   if(mixFade?.p===a.p)a.bridgeOriginalVolume=mixFade.original;
+   if(djDuck(a)){
+    // Transfer the fade baseline to the voice without restoring volume between them.
+    if(mixFade?.p===a.p)mixFade=null;
+   }
+  }
   if(a.incoming&&activePlayback(a.p)&&!a.p.djFrequencyChecked){a.p.djFrequencyChecked=true;a.p.djSelected=true;djSongCount++;djLastId=a.p.id;}
  }
  function djConsiderBridge(p,remaining=p.duration-p.lastPos){
@@ -16517,18 +16540,18 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(djKVoice()){
    const clipKey=djKClipKey(item),pre=djKPrepared.get(clipKey);
    if(!pre?.wav){djKInfo('Preparing AI speech · continuing music');return false;}
-   // Start speech about 1.5 seconds before the early cut (less for short clips).
-   // This leaves the remainder of the voice over the incoming song rather than
-   // using the whole clip over the outgoing three-second fade.
+   // Start around three seconds before the early cut for a typical announcement.
+   // Short clips start later to preserve some speech over the next song.
    let seconds=0;try{seconds=(pre.wav.byteLength-44)/new DataView(pre.wav).getUint32(28,true);}catch(_){}
-   const lead=Math.min(1.5,Math.max(.5,seconds*.4));
+   const lead=Math.min(3,Math.max(1,seconds*.5));
    if(remaining>mixTrimSeconds+lead)return false;
    plan.withTime=pre.withTime;plan.kokoroWav=pre.wav;plan.waiting=false;djKPrepared.delete(clipKey);
    const started=djSpeak(pre.line,p,false,false,null,'',false,false,plan);
    if(!started)plan.selected=false;else plan.claimed=true;
    return started;
   }
-  plan.waiting=false;return djSpeak(djSongLine(item,{},plan.withTime),p,false,false,null,'',false,false,plan);
+  if(remaining>mixTrimSeconds+3)return false;
+  plan.waiting=false;const started=djSpeak(djSongLine(item,{},plan.withTime),p,false,false,null,'',false,false,plan);if(!started)plan.selected=false;return started;
  }
  function djConsider(p){
   if(!activePlayback(p)||p.id===djLastId)return false;
