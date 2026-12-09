@@ -3910,7 +3910,7 @@ html body .basket-thumbnail .sheet h2, html body .basket-thumbnail .sheet .mixed
    color:var(--user-accent-text)!important;
    border-color:var(--pp-gradient-border,var(--user-accent-deep))!important;
  ;background-clip:border-box!important;}
- body #navigationTabEditor input[type=checkbox] {accent-color:var(--user-accent-deep)!important;}
+ body :is(#navigationTabEditor,#ppPageOrderEditor) input[type=checkbox] {accent-color:var(--user-accent-deep)!important;}
  body .accent-colour-choice[aria-pressed="true"] {border-color:var(--user-accent-deep)!important;background:var(--user-accent-tint)!important;color:var(--user-accent-deep)!important;}
  .accent-colour-choice .accent-dot {color:#ffffff;}
  .accent-colour-choice[data-accent="white"] .accent-dot {color:#173e75;}
@@ -4220,7 +4220,7 @@ html body .basket-thumbnail .sheet h2, html body .basket-thumbnail .sheet .mixed
 /* Consistent circular check controls across every application page. */
 @media screen {
   body input[type="checkbox"],
-  body #navigationTabEditor .navigation-tab-editor-row > label input[type="checkbox"],
+  body :is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > label input[type="checkbox"],
   body #productRequestForm > label.expiry-toggle > input[type="checkbox"] {
     -webkit-appearance:none!important;appearance:none!important;
     display:inline-grid!important;place-content:center!important;
@@ -4232,7 +4232,7 @@ html body .basket-thumbnail .sheet h2, html body .basket-thumbnail .sheet .mixed
     box-shadow:none!important;cursor:pointer!important;vertical-align:middle!important;
   }
   body input[type="checkbox"]:checked,
-  body #navigationTabEditor .navigation-tab-editor-row > label input[type="checkbox"]:checked {
+  body :is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > label input[type="checkbox"]:checked {
     background:var(--user-accent,#3678fa)!important;
     border-color:var(--user-accent,#3678fa)!important;
     background-image:none!important;
@@ -4247,7 +4247,7 @@ html body .basket-thumbnail .sheet h2, html body .basket-thumbnail .sheet .mixed
 /* Use a centred SVG tick rather than pseudo-elements that can be displaced by older styles. */
 @media screen {
  body input[type="checkbox"]:checked,
- body #navigationTabEditor .navigation-tab-editor-row > label input[type="checkbox"]:checked {
+ body :is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > label input[type="checkbox"]:checked {
    background-color:var(--user-accent,#3678fa)!important;
    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
    background-position:center center!important;
@@ -5857,10 +5857,17 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div class="pp-feedback-row"><div><label for="ppBottomNavigation" class="settings-field-label">Bottom navigation</label><p class="pp-feedback-help">Use a fixed icon navigation bar instead of the hamburger menu. Off by default.</p></div><label class="pp-haptic-switch"><input id="ppBottomNavigation" type="checkbox" role="switch" aria-label="Bottom navigation"><span aria-hidden="true"></span></label></div>
 </div>
 <div class="settings-navigation-customisation">
-<details class="pp-settings-disclosure"><summary>Page order</summary><div class="pp-settings-disclosure-body">
-<p class="navigation-editor-help">Reorder enabled pages using the drag handles or arrows. Applies to both navigation styles on this device.</p>
-<div id="ppPageOrderEditor" aria-label="Main page order"></div>
-<button class="action" id="ppResetPageOrder" style="width:100%;margin-top:12px" type="button">RESTORE DEFAULT PAGE ORDER</button>
+<details class="pp-settings-disclosure" id="ppPageNavigationDisclosure"><summary>Page navigation</summary><div class="pp-settings-disclosure-body">
+<p class="navigation-editor-help">Drag the handle to reorder. Untick to hide a page. Settings is always available.</p>
+<div id="ppPageOrderEditor" aria-label="Customise main navigation pages">
+<div class="navigation-tab-editor-row" data-page="0"><label><input id="ppPalletEnabled" type="checkbox" aria-label="Show Pallet Note page"><span class="nav-tab-name">Pallet Note</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Pallet Note" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
+<div class="navigation-tab-editor-row" data-page="1"><label><input id="ppEquipmentEnabled" type="checkbox" aria-label="Show Equipment Count page"><span class="nav-tab-name">Equipment Count</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Equipment Count" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
+<div class="navigation-tab-editor-row" data-page="2"><label><input id="ppHandoverEnabled" type="checkbox" aria-label="Show Handover page"><span class="nav-tab-name">Handover</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Handover" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
+<div class="navigation-tab-editor-row" data-page="3"><label><input id="ppLocationEnabled" type="checkbox" aria-label="Show Location Sticker page"><span class="nav-tab-name">Location Sticker</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Location Sticker" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
+<div class="navigation-tab-editor-row" data-page="5" id="ppMusicVisibilitySetting" hidden><label><input id="ppMusicEnabled" type="checkbox" disabled aria-label="Show Music page"><span class="nav-tab-name">Music</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Music" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
+<div class="navigation-tab-editor-row" data-page="4"><label><input id="ppSettingsAlwaysEnabled" type="checkbox" aria-label="Show Settings page" checked disabled><span class="nav-tab-name">Settings</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Settings" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
+</div>
+<button class="action" id="ppResetPageOrder" type="button">RESTORE DEFAULT PAGE ORDER</button>
 <div id="ppPageOrderStatus" role="status" class="pp-order-sr"></div>
 </div></details>
 <details class="pp-settings-disclosure"><summary>Pallet Note navigation</summary><div class="pp-settings-disclosure-body">
@@ -5873,13 +5880,6 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <div aria-label="Customise equipment count navigation tabs" id="equipmentNavigationTabEditor"></div>
 <button class="action" id="resetEquipmentNavigationTabs" style="width:100%;margin-top:12px" type="button">RESTORE DEFAULT EQUIPMENT TABS</button>
 </div></details>
-</div>
-<div id="ppPageVisibilitySettings" role="group" aria-label="Page visibility">
-<div class="pp-interaction-item"><div class="pp-feedback-row"><div><label for="ppPalletEnabled" class="settings-field-label">Pallet Note</label></div><label class="pp-haptic-switch"><input id="ppPalletEnabled" type="checkbox" role="switch" aria-label="Show Pallet Note page"><span aria-hidden="true"></span></label></div></div>
-<div class="pp-interaction-item"><div class="pp-feedback-row"><div><label for="ppEquipmentEnabled" class="settings-field-label">Equipment Count</label></div><label class="pp-haptic-switch"><input id="ppEquipmentEnabled" type="checkbox" role="switch" aria-label="Show Equipment Count page"><span aria-hidden="true"></span></label></div></div>
-<div class="pp-interaction-item"><div class="pp-feedback-row"><div><label for="ppHandoverEnabled" class="settings-field-label">Handover</label></div><label class="pp-haptic-switch"><input id="ppHandoverEnabled" type="checkbox" role="switch" aria-label="Show Handover page"><span aria-hidden="true"></span></label></div></div>
-<div class="pp-interaction-item"><div class="pp-feedback-row"><div><label for="ppLocationEnabled" class="settings-field-label">Location Sticker</label></div><label class="pp-haptic-switch"><input id="ppLocationEnabled" type="checkbox" role="switch" aria-label="Show Location Sticker page"><span aria-hidden="true"></span></label></div></div>
-<div class="pp-interaction-item" id="ppMusicVisibilitySetting" hidden><div class="pp-feedback-row"><div><label for="ppMusicEnabled" class="settings-field-label">Music</label></div><label class="pp-haptic-switch"><input id="ppMusicEnabled" type="checkbox" role="switch" aria-label="Show Music page"><span aria-hidden="true"></span></label></div></div>
 </div>
 </div>
 <div class="settings-card" id="interactionSettingsCard">
@@ -9989,7 +9989,7 @@ body.theme-light .category-manager {background:#f8fafc;color:#172334;border-colo
  body.nav-position-top.stock-count-page > .mobile-top-nav-row > .tabs::before{flex:1 1 auto!important;width:100%!important;box-sizing:border-box!important}
 }
 </style>
-<style id="navigation-customisation-styles">#navigationTabEditor{display:grid;gap:9px}
+<style id="navigation-customisation-styles">:is(#navigationTabEditor,#ppPageOrderEditor){display:grid;gap:9px}
 .navigation-tab-editor-row{display:flex;align-items:center;gap:10px;min-height:49px;padding:8px 10px;border:1px solid var(--nav-top-border,#74869b);border-radius:10px}
 .navigation-tab-editor-row label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;font-weight:700}
 .navigation-tab-editor-row input{width:18px;height:18px;flex:none;accent-color:#477dd1}
@@ -10010,13 +10010,13 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
 <style id="navigation-editor-compact-polish">.settings-navigation-customisation{margin-top:18px}
 .settings-navigation-customisation > h3{margin:0 0 5px!important}
 .settings-navigation-customisation .navigation-editor-help{margin:0 0 14px;color:var(--text-muted,#a9b7c8);font-size:14px;line-height:1.45}
-#navigationTabEditor{display:grid!important;gap:8px!important}
-#navigationTabEditor .navigation-tab-editor-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;min-height:58px!important;padding:7px 9px 7px 15px!important;gap:12px!important;border:1px solid var(--nav-top-border,#657b92)!important;border-radius:12px!important;background:rgba(110,145,184,.045)!important;box-sizing:border-box!important}
-#navigationTabEditor .navigation-tab-editor-row > label{display:flex!important;flex:1 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;line-height:1.2!important;font-size:16px!important;font-weight:600!important;cursor:pointer!important}
-#navigationTabEditor .navigation-tab-editor-row > label input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;position:relative!important;flex:0 0 24px!important;width:24px!important;height:24px!important;margin:0!important;}
-#navigationTabEditor .navigation-tab-editor-row .nav-tab-name{display:inline!important;white-space:nowrap!important;line-height:1.25!important}
-#navigationTabEditor .navigation-tab-editor-row > .nav-drag-handle{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;margin:0!important;border:1px solid rgba(145,166,192,.22)!important;border-radius:10px!important;background:rgba(130,159,192,.15)!important;color:inherit!important;font-size:21px!important;line-height:1!important;cursor:grab!important;touch-action:none!important}
-#navigationTabEditor .navigation-tab-editor-row.is-dragging{opacity:.7!important;background:rgba(65,124,213,.17)!important;outline:2px solid #4789e9!important;outline-offset:0!important}
+:is(#navigationTabEditor,#ppPageOrderEditor){display:grid!important;gap:8px!important}
+:is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;min-height:58px!important;padding:7px 9px 7px 15px!important;gap:12px!important;border:1px solid var(--nav-top-border,#657b92)!important;border-radius:12px!important;background:rgba(110,145,184,.045)!important;box-sizing:border-box!important}
+:is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > label{display:flex!important;flex:1 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;text-align:left!important;line-height:1.2!important;font-size:16px!important;font-weight:600!important;cursor:pointer!important}
+:is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > label input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;display:inline-block!important;position:relative!important;flex:0 0 24px!important;width:24px!important;height:24px!important;margin:0!important;}
+:is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row .nav-tab-name{display:inline!important;white-space:nowrap!important;line-height:1.25!important}
+:is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > .nav-drag-handle{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;margin:0!important;border:1px solid rgba(145,166,192,.22)!important;border-radius:10px!important;background:rgba(130,159,192,.15)!important;color:inherit!important;font-size:21px!important;line-height:1!important;cursor:grab!important;touch-action:none!important}
+:is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row.is-dragging{opacity:.7!important;background:rgba(65,124,213,.17)!important;outline:2px solid #4789e9!important;outline-offset:0!important}
 #resetNavigationTabs{margin-top:14px!important;min-height:44px!important;font-size:13px!important;letter-spacing:.02em}
 </style>
 <script id="navigation-customisation-script">
@@ -10456,7 +10456,7 @@ init();
 /* Final override: native checkbox rendering and legacy pseudo ticks are disabled. */
 @media screen {
  html body input[type="checkbox"],
- html body #navigationTabEditor .navigation-tab-editor-row > label input[type="checkbox"],
+ html body :is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > label input[type="checkbox"],
  html body #productRequestForm > label.expiry-toggle > input[type="checkbox"] {
    -webkit-appearance:none!important;appearance:none!important;
    display:inline-block!important;position:relative!important;
@@ -10468,7 +10468,7 @@ init();
    box-shadow:none!important;vertical-align:middle!important;cursor:pointer!important;
  }
  html body input[type="checkbox"]:checked,
- html body #navigationTabEditor .navigation-tab-editor-row > label input[type="checkbox"]:checked,
+ html body :is(#navigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > label input[type="checkbox"]:checked,
  html body #productRequestForm > label.expiry-toggle > input[type="checkbox"]:checked {
    background-color:var(--user-accent,#3678fa)!important;
    border-color:var(--user-accent,#3678fa)!important;
@@ -10483,16 +10483,16 @@ init();
 </style>
 <style id="settings-single-tick-only">
 @media screen {
- html body #navigationTabEditor input[type="checkbox"] {
+ html body :is(#navigationTabEditor,#ppPageOrderEditor) input[type="checkbox"] {
    -webkit-appearance:none!important;appearance:none!important;
    background-image:none!important;
  }
- html body #navigationTabEditor input[type="checkbox"]:checked {
+ html body :is(#navigationTabEditor,#ppPageOrderEditor) input[type="checkbox"]:checked {
    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
    background-repeat:no-repeat!important;background-position:center!important;background-size:19px 19px!important;
  }
- html body #navigationTabEditor input[type="checkbox"]::before,
- html body #navigationTabEditor input[type="checkbox"]::after {content:none!important;display:none!important;}
+ html body :is(#navigationTabEditor,#ppPageOrderEditor) input[type="checkbox"]::before,
+ html body :is(#navigationTabEditor,#ppPageOrderEditor) input[type="checkbox"]::after {content:none!important;display:none!important;}
 }
 </style>
 <style id="bottom-navigation-theme-and-menu-consistency-fix">
@@ -13520,33 +13520,29 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
  let pageOrder=readPageOrder();
  function applyPageOrder(){for(const nav of [menu,bottomNav])for(const id of pageOrder){const b=nav.querySelector(`button[data-page="${id}"]`);if(b){b.style.setProperty('order','0','important');nav.appendChild(b);}}sync();}
  function savePageOrder(){try{localStorage.setItem(pageOrderKey,JSON.stringify(pageOrder));}catch(_){}applyPageOrder();}
- function movePageOrder(id,targetIndex){const visible=pageOrder.filter(x=>enabledPages[x]),from=visible.indexOf(id);if(from<0||targetIndex<0||targetIndex>=visible.length||from===targetIndex)return false;visible.splice(from,1);visible.splice(targetIndex,0,id);let i=0;pageOrder=pageOrder.map(x=>enabledPages[x]?visible[i++]:x);return true;}
- function renderPageOrder(focusId=null,focusAction=''){
-  if(!orderEditor)return;orderEditor.replaceChildren();const visible=pageOrder.filter(x=>enabledPages[x]);
-  visible.forEach((id,index)=>{
-   const row=document.createElement('div');row.className='pp-page-order-row';row.dataset.page=String(id);
-   const name=document.createElement('span');name.className='pp-page-order-name';name.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${headingIcons[id]}</svg><span>${shortLabels[id]}</span>`;
-   const buttons=document.createElement('div');buttons.className='pp-page-order-buttons';
-   const make=(action,label,icon)=>{const b=document.createElement('button');b.type='button';b.className='nav-order-handle';b.dataset.action=action;b.setAttribute('aria-label',label+' '+shortLabels[id]);b.title=label+' '+shortLabels[id];b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`;buttons.append(b);return b;};
-   const up=make('up','Move up','<path d="m6 15 6-6 6 6"/>'),down=make('down','Move down','<path d="m6 9 6 6 6-6"/>'),handle=make('drag','Drag to reorder','<path d="M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01" stroke-width="4"/>');
-   up.disabled=index===0;down.disabled=index===visible.length-1;handle.disabled=visible.length<2;
-   const step=(delta,action)=>{const i=pageOrder.filter(x=>enabledPages[x]).indexOf(id);if(movePageOrder(id,i+delta)){savePageOrder();renderPageOrder(id,action);if(orderStatus)orderStatus.textContent=shortLabels[id]+' moved to position '+(i+delta+1);}};
-   up.addEventListener('click',()=>step(-1,'up'));down.addEventListener('click',()=>step(1,'down'));
-   handle.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();step(e.key==='ArrowUp'?-1:1,'drag');}});
-   handle.addEventListener('pointerdown',e=>{
-    if(e.button!==0||!e.isPrimary)return;e.preventDefault();const pid=e.pointerId;row.classList.add('is-dragging');
-    const move=ev=>{if(ev.pointerId!==pid)return;const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.pp-page-order-row');if(!target||target===row||target.parentElement!==orderEditor)return;const at=Array.from(orderEditor.children).indexOf(target),from=Array.from(orderEditor.children).indexOf(row);if(movePageOrder(id,at)){if(at<from)orderEditor.insertBefore(row,target);else orderEditor.insertBefore(row,target.nextSibling);}};
-    const finish=ev=>{if(ev.pointerId!==pid)return;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',finish);row.classList.remove('is-dragging');savePageOrder();renderPageOrder(id,'drag');if(orderStatus)orderStatus.textContent=shortLabels[id]+' moved to position '+(pageOrder.filter(x=>enabledPages[x]).indexOf(id)+1);};
-    window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
-   });
-   row.append(name,buttons);orderEditor.append(row);
+ function editablePageOrder(){return pageOrder.filter(id=>!orderEditor?.querySelector(`[data-page="${id}"]`)?.hidden);}
+ function movePageOrder(id,targetIndex){const visible=editablePageOrder(),from=visible.indexOf(id);if(from<0||targetIndex<0||targetIndex>=visible.length||from===targetIndex)return false;visible.splice(from,1);visible.splice(targetIndex,0,id);let i=0;const set=new Set(visible);pageOrder=pageOrder.map(x=>set.has(x)?visible[i++]:x);return true;}
+ function renderPageOrder(focusId=null){
+  if(!orderEditor)return;
+  for(const id of pageOrder){const row=orderEditor.querySelector(`[data-page="${id}"]`);if(row)orderEditor.appendChild(row);}
+  if(focusId!==null)orderEditor.querySelector(`[data-page="${focusId}"] .nav-drag-handle`)?.focus({preventScroll:true});
+ }
+ function announcePageOrder(id){if(orderStatus)orderStatus.textContent=shortLabels[id]+' moved to position '+(editablePageOrder().indexOf(id)+1);}
+ if(orderEditor)for(const row of orderEditor.querySelectorAll('.navigation-tab-editor-row')){
+  const id=Number(row.dataset.page),handle=row.querySelector('.nav-drag-handle');
+  handle.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();if(movePageOrder(id,editablePageOrder().indexOf(id)+(e.key==='ArrowUp'?-1:1))){savePageOrder();renderPageOrder(id);announcePageOrder(id);}}});
+  handle.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary)return;e.preventDefault();const pid=e.pointerId;row.classList.add('is-dragging');
+   const move=ev=>{if(ev.pointerId!==pid)return;const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.navigation-tab-editor-row');if(!target||target===row||target.hidden||target.parentElement!==orderEditor)return;const at=editablePageOrder().indexOf(Number(target.dataset.page)),from=editablePageOrder().indexOf(id);if(movePageOrder(id,at)){if(at<from)orderEditor.insertBefore(row,target);else orderEditor.insertBefore(row,target.nextSibling);}};
+   const finish=ev=>{if(ev.pointerId!==pid)return;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',finish);row.classList.remove('is-dragging');savePageOrder();renderPageOrder(id);announcePageOrder(id);};
+   window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
   });
-  if(focusId!==null){const row=orderEditor.querySelector(`[data-page="${focusId}"]`);const b=row?.querySelector(`[data-action="${focusAction}"]`);(b&&!b.disabled?b:row?.querySelector('[data-action="drag"]'))?.focus({preventScroll:true});}
  }
  document.getElementById('ppResetPageOrder')?.addEventListener('click',()=>{pageOrder=[...defaultPageOrder];savePageOrder();renderPageOrder();if(orderStatus)orderStatus.textContent='Default page order restored';});
  window.addEventListener('storage',e=>{if(e.key===pageOrderKey||e.key===null){pageOrder=readPageOrder();applyPageOrder();renderPageOrder();}});
  function applyPageSettings(){
    musicEnabled=enabledPages[5];body.classList.toggle('pp-music-enabled',musicEnabled);
+   const musicOption=document.getElementById('ppMusicVisibilitySetting'),musicToggle=document.getElementById('ppMusicEnabled');if(musicOption&&musicToggle){musicOption.hidden=!musicEnabled&&musicToggle.disabled;}
    pagePreferences.forEach((p,i)=>{if(p){const toggle=document.getElementById(p[0]);if(toggle)toggle.checked=enabledPages[i];}for(const nav of [menu,bottomNav]){const btn=nav.querySelector(`button[data-page="${i}"]`);if(btn)btn.hidden=!enabledPages[i];}});
    bottomNav.style.setProperty('--pp-visible-pages',String(enabledPages.filter(Boolean).length));
    applyPageOrder();renderPageOrder();
@@ -14276,7 +14272,7 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
 @media screen {
  /* One checkmark drawing for forms, request panel and navigation settings. */
  html body.v3-app input[type="checkbox"],
- html body.v3-app #navigationTabEditor input[type="checkbox"],
+ html body.v3-app :is(#navigationTabEditor,#ppPageOrderEditor) input[type="checkbox"],
  html body.v3-app #singleForm .fields input[type="checkbox"] {
   -webkit-appearance:none!important;appearance:none!important;
   box-sizing:border-box!important;position:relative!important;
@@ -14289,7 +14285,7 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
   transition:background-color var(--pp-accent-colour-transition,.18s) ease,border-color var(--pp-accent-colour-transition,.18s) ease!important;
  }
  html body.v3-app input[type="checkbox"]:checked,
- html body.v3-app #navigationTabEditor input[type="checkbox"]:checked,
+ html body.v3-app :is(#navigationTabEditor,#ppPageOrderEditor) input[type="checkbox"]:checked,
  html body.v3-app #singleForm .fields input[type="checkbox"]:checked {
   border-color:var(--v3-accent,var(--user-accent,#3678fa))!important;
   background-color:var(--v3-accent,var(--user-accent,#3678fa))!important;
@@ -14303,7 +14299,7 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
  html:not([data-pp-reduced-motion]) body.v3-app :is(input[type="checkbox"],input[type="radio"]).v315-check-pulse,
  html:not([data-pp-reduced-motion]) body.v3-app #singleForm .fields input[type="checkbox"].v315-check-pulse,
  html:not([data-pp-reduced-motion]) body.v3-app #singleForm .single-optional-field > label:is(.v313-option-tapped,.v310-tapped) input[type="checkbox"].v315-check-pulse,
- html:not([data-pp-reduced-motion]) body.v3-app #navigationTabEditor input[type="checkbox"].v315-check-pulse,
+ html:not([data-pp-reduced-motion]) body.v3-app :is(#navigationTabEditor,#ppPageOrderEditor) input[type="checkbox"].v315-check-pulse,
  html:not([data-pp-reduced-motion]) body.v3-app .pp-haptic-switch.v315-check-pulse {animation:v315-check-pulse .50s cubic-bezier(.2,.8,.25,1) both!important;transform-origin:center;}
  @keyframes v315-check-pulse {0%{scale:.65}36%{scale:1.42}62%{scale:.91}80%{scale:1.10}100%{scale:1}}
  html:not([data-pp-reduced-motion]) body.v3-app .pp-haptic-switch span:after {transition:transform .32s cubic-bezier(.22,1.4,.38,1)!important;}
@@ -14518,12 +14514,12 @@ html body #mixedSheet.sheet#mixedSheet :is(.date-label,.qty-head,.scan-barcode-h
 </script>
 <style id="v335-checkbox-settings-consistency">
 html body.v3-app #singleDatabaseInline #requestExpiryRequired:checked,html body.v3-app #productRequestForm #requestExpiryRequired:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-position:center!important;background-repeat:no-repeat!important;background-size:80% 80%!important;}
-html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row,html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row:has(input:checked){border:1px solid var(--v3-line,#48484b)!important;background:var(--v3-surface,#1c1c1e)!important;box-shadow:none!important;}
-html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row > button.nav-drag-handle{width:42px!important;height:42px!important;min-height:42px!important;flex:0 0 42px!important;padding:0!important;border:1px solid var(--v3-line,#48484b)!important;border-radius:12px!important;background:var(--v3-surface2,#252527)!important;color:var(--v3-text,#fff)!important;font-size:22px!important;font-weight:700!important;line-height:1!important;letter-spacing:0!important;box-shadow:none!important;cursor:grab!important;touch-action:none!important;}
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row,html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row:has(input:checked){border:1px solid var(--v3-line,#48484b)!important;background:var(--v3-surface,#1c1c1e)!important;box-shadow:none!important;}
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row > button.nav-drag-handle{width:42px!important;height:42px!important;min-height:42px!important;flex:0 0 42px!important;padding:0!important;border:1px solid var(--v3-line,#48484b)!important;border-radius:12px!important;background:var(--v3-surface2,#252527)!important;color:var(--v3-text,#fff)!important;font-size:22px!important;font-weight:700!important;line-height:1!important;letter-spacing:0!important;box-shadow:none!important;cursor:grab!important;touch-action:none!important;}
 </style>
 <style id="v336-settings-drag-outline">
-html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row.is-dragging{opacity:1!important;outline:2px solid var(--v3-accent,#3478f6)!important;outline-offset:0!important;background:var(--v3-surface,#1c1c1e)!important;}
-html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor) .navigation-tab-editor-row.is-dragging > *{opacity:.65;}
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row.is-dragging{opacity:1!important;outline:2px solid var(--v3-accent,#3478f6)!important;outline-offset:0!important;background:var(--v3-surface,#1c1c1e)!important;}
+html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabEditor,#ppPageOrderEditor) .navigation-tab-editor-row.is-dragging > *{opacity:.65;}
 </style>
 <style id="category-admin-v337">#categoryAdminPanel[hidden]{display:none!important} #categoryAdminPanel .category-row-actions{display:block!important;width:100%!important} #categoryAdminPanel .category-buttons{width:100%!important} #categoryAdminPanel .category-row-actions:has(.category-buttons:empty){display:none!important}</style>
 <script id="handover-v340-vendor-arrow">(function(){function apply(){const r=document.getElementById('handoverFrame')?.shadowRoot;if(!r||r.getElementById('vendorArrow340'))return;const st=document.createElement('style');st.id='vendorArrow340';st.textContent=`@media (min-width:768px){select[data-supplier-select]{appearance:none!important;-webkit-appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%238b9099' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px 16px!important;padding-right:40px!important;box-sizing:border-box!important;}}`;r.appendChild(st);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();window.addEventListener('load',apply);new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});})();
@@ -14820,8 +14816,10 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  try{localStorage.removeItem('png-secret-settings-visible-v1')}catch(_){}
  const banner=document.createElement('div');banner.id='ppSecretBanner';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');banner.setAttribute('aria-atomic','true');document.body.appendChild(banner);
  function onSettings(){return document.body.classList.contains('settings-page')}
- function lock(){enabled=false;count=0;lastTap=0;card.hidden=true;musicOption.hidden=true;clearTimeout(timer);banner.textContent='';}
- function sync(){if(onSettings()){card.hidden=!enabled;musicOption.hidden=!enabled;pill.setAttribute('role','button');pill.tabIndex=0;}else{lock();pill.removeAttribute('role');pill.removeAttribute('tabindex');}}
+ const musicToggle=document.getElementById('ppMusicEnabled');
+ function syncMusic(){if(!musicToggle)return;musicToggle.disabled=!enabled;musicOption.hidden=!enabled&&!musicToggle.checked;}
+ function lock(){enabled=false;count=0;lastTap=0;card.hidden=true;syncMusic();clearTimeout(timer);banner.textContent='';}
+ function sync(){if(onSettings()){card.hidden=!enabled;syncMusic();pill.setAttribute('role','button');pill.tabIndex=0;}else{lock();pill.removeAttribute('role');pill.removeAttribute('tabindex');}}
  function tap(){if(!onSettings())return;const now=Date.now();if(now-lastTap>2000)count=0;lastTap=now;if(++count<5)return;count=0;lastTap=0;enabled=!enabled;sync();banner.textContent=enabled?'Secret settings enabled':'Secret settings hidden';clearTimeout(timer);timer=setTimeout(()=>{banner.textContent=''},3200);}
  pill.addEventListener('click',tap);pill.addEventListener('keydown',e=>{if(onSettings()&&(e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();tap()}});
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('pagehide',lock);sync();
@@ -17022,20 +17020,16 @@ html body.v3-app #productDbList .pp-db-add-feedback{font-size:12px!important;lin
 html body.v3-app #productDbList .pp-db-add-feedback[hidden]{display:none!important;}
 </style>
 
-<style id="pp-main-page-order-v1">
-#ppPageOrderEditor{display:grid;gap:8px;}
-html body.v3-app #settingsPage #ppPageOrderEditor .pp-page-order-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:7px 9px 7px 12px;border:1px solid var(--v3-line);border-radius:12px;background:var(--v3-surface2);}
-#ppPageOrderEditor .pp-page-order-name{display:flex;align-items:center;gap:9px;min-width:0;flex:1;font-weight:600;}
-#ppPageOrderEditor .pp-page-order-name svg{width:20px;height:20px;flex:0 0 20px;color:var(--v3-muted);}
-#ppPageOrderEditor .pp-page-order-buttons{display:flex;gap:4px;flex:0 0 auto;}
-html body.v3-app #settingsPage #ppPageOrderEditor button.nav-order-handle{display:flex!important;align-items:center!important;justify-content:center!important;width:38px!important;min-width:38px!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--v3-line)!important;border-radius:9px!important;background:var(--v3-surface)!important;color:var(--v3-text)!important;box-shadow:none!important;}
-#ppPageOrderEditor button svg{width:20px;height:20px;pointer-events:none;}
-#ppPageOrderEditor button[data-action="drag"]{touch-action:none;cursor:grab;}
-#ppPageOrderEditor button:disabled{opacity:.35;cursor:default;}
-#ppPageOrderEditor .is-dragging{outline:2px solid var(--v3-accent);outline-offset:-1px;opacity:.8;}
-#ppPageOrderEditor button:focus-visible{outline:2px solid var(--v3-accent);outline-offset:2px;}
+<style id="pp-main-page-order-v2">
+@media screen {
+html body.v3-app #settingsPage #ppPageOrderEditor .navigation-tab-editor-row[hidden]{display:none!important;}
+html body.v3-app #settingsPage #ppPageOrderEditor .nav-tab-name{white-space:normal!important;overflow-wrap:anywhere;text-align:left!important;text-transform:uppercase;}
+html body.v3-app #settingsPage #ppPageOrderEditor input:disabled{opacity:.55!important;cursor:default!important;}
+html body.v3-app #settingsPage #ppPageOrderEditor label:has(input:disabled){cursor:default!important;}
+html body.v3-app #settingsPage #ppPageOrderEditor .nav-drag-handle:focus-visible{outline:2px solid var(--v3-accent);outline-offset:2px;}
+html body.v3-app #settingsNavigationCard :is(#ppResetPageOrder,#resetNavigationTabs,#resetEquipmentNavigationTabs){display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:12px 0 0!important;padding:12px 10px!important;min-height:46px!important;height:auto!important;white-space:normal!important;line-height:1.3!important;overflow-wrap:anywhere!important;}
+}
 .pp-order-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-@media(max-width:360px){html body.v3-app #settingsPage #ppPageOrderEditor button.nav-order-handle{width:32px!important;min-width:32px!important;}}
 </style>
 </body>
 </html>
