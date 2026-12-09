@@ -6284,7 +6284,6 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   <div><strong id="ppBasketErrors">0</strong><span>Errors</span></div>
 </div>
 <div class="pp-basket-save-state" role="status"><span id="ppBasketSaveIcon" aria-hidden="true">●</span><span id="ppBasketSaveState">Basket empty</span><small id="ppBasketSaveTime"></small></div>
-<p class="hint pp-basket-note">Page count excludes the optional barcode sheet. Baskets are recovered on this device for up to 7 days.</p>
 <div class="basket-top-actions">
 <button class="action primary" disabled id="printBasketButton" type="button">Print all dockets</button>
 <button class="action" id="saveCloudBasketButton" type="button">Save basket</button>
@@ -7439,6 +7438,7 @@ const BasketState = (()=>{
     byId('saveCloudBasketButton').disabled=!n||busy||printing;byId('resumeCloudBasketButton').disabled=busy||printing;byId('clearBasketButton').disabled=!n||busy||printing;
     const status=byId('ppBasketSaveState'), icon=byId('ppBasketSaveIcon'), clean=!!cloudBasketCode&&signature(docketBasket)===savedSignature;
     status.textContent=!localOK?'Device backup unavailable':!n?'Basket empty':clean?'All changes saved online':cloudBasketCode?'Saved on device · online save needed':'Saved on this device';
+    status.parentElement.classList.toggle('pp-basket-backup-warning',!localOK);
     icon.classList.toggle('is-saved',localOK&&n>0);icon.textContent=localOK&&n?'✓':'●';byId('ppBasketSaveTime').textContent=savedAt&&n&&localOK?new Date(savedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
     byId('basketItems').querySelectorAll('button,input,select').forEach(el=>{if(busy||printing){if(!el.disabled){el.dataset.ppBasketLocked='1';el.disabled=true;}}else if(el.dataset.ppBasketLocked){delete el.dataset.ppBasketLocked;el.disabled=false;}});
     byId('addToBasketButton').disabled=busy||printing;
@@ -8503,12 +8503,30 @@ window.addEventListener('afterprint', () => {
  }
  function setAdmin(value){ppSetRecentLabelAdmin(value?password:'');byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
  function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';byId('ppProductRetentionEdit').hidden=true;byId('ppProductRetentionEdit').textContent='';}
+ // Keep the clicked product at its viewport position while the basket above grows.
+ // Explicit anchoring also works on WebKit, where native scroll anchoring is limited.
+ let cancelDatabaseAnchor=null;
+ function holdDatabasePosition(button){
+   cancelDatabaseAnchor?.();
+   const anchor=button.closest('.product-db-item')||button;
+   const top=button.getBoundingClientRect().top;
+   const root=document.scrollingElement||document.documentElement;
+   const previous=root.style.getPropertyValue('overflow-anchor'),priority=root.style.getPropertyPriority('overflow-anchor');
+   root.style.setProperty('overflow-anchor','none','important');
+   let stopped=false,frame=0;
+   const restore=()=>{if(stopped||!anchor.isConnected||!button.isConnected)return;const delta=button.getBoundingClientRect().top-top;if(Math.abs(delta)>.5)window.scrollBy({top:delta,left:0,behavior:'instant'});};
+   const stop=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(frame);if(previous)root.style.setProperty('overflow-anchor',previous,priority);else root.style.removeProperty('overflow-anchor');for(const event of ['touchstart','wheel','pointerdown','keydown'])window.removeEventListener(event,stop,true);if(cancelDatabaseAnchor===stop)cancelDatabaseAnchor=null;};
+   cancelDatabaseAnchor=stop;
+   for(const event of ['touchstart','wheel','pointerdown','keydown'])window.addEventListener(event,stop,{capture:true,passive:true});
+   return {restore,finish(){restore();frame=requestAnimationFrame(()=>{restore();frame=requestAnimationFrame(()=>{restore();stop();});});}};
+ }
  function addDatabaseProduct(p,button){
    if(BasketState.locked){alert('Please wait until the current basket action finishes.');return;}
    if(docketBasket.length>=200){alert('Basket limit: 200 dockets.');return;}
    const saved=snapshotFields(), previousType=type, previousEdit=editingBasketIndex, previousCount=multiBarcodeCount;
    const warningState=basketFieldIds.map(id=>{const el=byId(id);return [el,el?.dataset.barcodeChecked,el?.dataset.initialsChecked];});
    const before=docketBasket.length;
+   const position=holdDatabasePosition(button);
    try{
      setEditingState(-1);
      setType('single');
@@ -8530,6 +8548,7 @@ window.addEventListener('afterprint', () => {
      }
      for(const [el,barcode,initials] of warningState){if(!el)continue;if(barcode===undefined)delete el.dataset.barcodeChecked;else el.dataset.barcodeChecked=barcode;if(initials===undefined)delete el.dataset.initialsChecked;else el.dataset.initialsChecked=initials;}
      multiBarcodeCount=previousCount;syncMultiBarcodeInputs();setEditingState(previousEdit);setType(previousType);refreshProductBarcodeErrors();fitPreview();
+     position.finish();
    }
    if(docketBasket.length>before){
      const item=docketBasket[docketBasket.length-1];
@@ -8537,11 +8556,14 @@ window.addEventListener('afterprint', () => {
      const feedback=errors.length?'Added to basket · '+errors.join(' · '):'Added to basket';
      const notice=button.parentElement.querySelector('.pp-db-add-feedback');
      if(notice){notice.textContent=feedback;notice.hidden=false;}
-     button.disabled=true;
+     // Restore the viewport before the morph helper measures visibility.
+     position.restore();
      const animated=window.ppActionMotion?.(button,'add')===true;
-     if(!animated)button.textContent='Added to basket';
-     setTimeout(()=>{button.disabled=false;button.textContent='Add to basket';if(notice)notice.hidden=true;},2000);
+     button.disabled=true;
+     if(!animated)button.textContent='ADDED TO BASKET';
+     setTimeout(()=>{button.disabled=false;button.textContent='+ ADD TO BASKET';if(notice)notice.hidden=true;},2000);
    }
+   position.restore();
  }
  const dbSearch=byId('ppProductDbSearch');
  const dbSearchStatus=byId('ppProductDbSearchStatus');
@@ -8637,7 +8659,7 @@ window.addEventListener('afterprint', () => {
        const remove=document.createElement('button');remove.type='button';remove.className='action';remove.textContent='Remove';remove.onclick=async()=>{if(!confirm('Remove '+p.description+'?'))return;try{await request('DELETE',{id:p.id});await load();status('Product removed.');}catch(e){status(e.message);}};
        actions.classList.add('is-admin');actions.append(edit,remove);
      }else{
-       const add=document.createElement('button');add.type='button';add.className='action primary pp-product-db-add';add.textContent='Add to basket';add.setAttribute('aria-label','Add '+p.description+' to basket');
+       const add=document.createElement('button');add.type='button';add.className='action primary pp-product-db-add';add.textContent='+ ADD TO BASKET';add.setAttribute('aria-label','Add '+p.description+' to basket');
        add.onclick=()=>addDatabaseProduct(p,add);
        const notice=document.createElement('div');notice.className='hint pp-db-add-feedback';notice.setAttribute('role','status');notice.hidden=true;
        actions.append(add,notice);
@@ -17121,5 +17143,25 @@ html body.v3-app #productDatabasePanel #ppProductRequestClose{width:40px!importa
  new MutationObserver(()=>{if(trigger.closest('[hidden]')&&dialog.open)dialog.close();}).observe(trigger.parentElement,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
+<style id="pp-basket-clean-and-product-button-text">
+/* Keep the routine save status accessible without taking up visual space. */
+html body.v3-app #basketPanel .pp-basket-save-state:not(.pp-basket-backup-warning){
+ position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;
+ padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+ clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;
+}
+html body.v3-app #basketPanel .pp-basket-save-state.pp-basket-backup-warning{margin:0 0 12px!important;}
+/* Override older light-mode text-fill rules as well as inherited text colour. */
+html body.v3-app #singleDatabaseInline #productDatabasePanel #productDbList .pp-product-db-actions > button.pp-product-db-add.primary,
+html body.v3-app #productDatabasePanel #productDbList .pp-product-db-actions > button.pp-product-db-add.primary{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+</style>
+<style id="pp-product-quick-add-motion">
+@media screen {
+ html body.v3-app #productDatabasePanel #productDbList button.pp-product-db-add.pp-action-morph-source:disabled{opacity:1!important;filter:none!important;}
+ html body.v3-app #productDatabasePanel #productDbList button.pp-product-db-add .pp-action-morph-pill{background-origin:border-box;background-clip:border-box;background-repeat:no-repeat;}
+}
+</style>
 </body>
 </html>
