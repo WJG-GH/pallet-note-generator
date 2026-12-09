@@ -6315,7 +6315,11 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <button aria-expanded="false" class="action" id="toggleProductDatabase" style="width:100%;text-align:left;font-weight:700" type="button">DATABASE ▾</button>
 <div hidden="" id="productDatabaseBody" style="padding-top:16px">
 <section aria-label="Request a product" class="product-request-section">
-<h3 class="product-request-heading" id="toggleProductRequest">REQUEST A PRODUCT</h3>
+<button class="action primary" id="toggleProductRequest" type="button" aria-haspopup="dialog" aria-controls="ppProductRequestDialog" aria-expanded="false">+ REQUEST A PRODUCT</button>
+<p id="ppProductRequestFeedback" class="hint" role="status" aria-live="polite" hidden></p>
+<dialog id="ppProductRequestDialog" aria-labelledby="ppProductRequestTitle">
+<div class="pp-request-modal-inner">
+<div class="pp-request-modal-heading"><h3 class="product-request-heading" id="ppProductRequestTitle">REQUEST A PRODUCT</h3><button id="ppProductRequestClose" class="action" type="button" aria-label="Close product request" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <form id="productRequestForm">
 <p class="hint">Suggest a product for administrator approval. It will not appear in the database until approved.</p>
 <div class="request-description-row">
@@ -6330,6 +6334,8 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <button class="action primary" id="submitProductRequest" style="width:100%;margin-top:12px" type="submit">Submit for approval</button>
 </form>
 <p aria-live="polite" class="hint" id="productRequestMessage" role="status"></p>
+</div>
+</dialog>
 </section>
 <div class="database-subpanel" hidden="" id="productRequestAdmin">
 <h3 style="margin:16px 0 8px">Pending product requests <span id="pendingRequestCount"></span></h3>
@@ -6351,6 +6357,12 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 </div><p aria-live="polite" class="hint" id="productDbMessage" role="status"></p>
 <section aria-label="Product categories" class="database-subpanel database-list-panel">
 <h3>PRODUCT DATABASE</h3>
+<div class="pp-db-search-wrap">
+ <svg class="pp-db-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+ <input id="ppProductDbSearch" type="search" placeholder="SEARCH PRODUCT OR BARCODE" aria-label="Search product or barcode" autocomplete="off" autocapitalize="off" spellcheck="false" aria-controls="productDbList"/>
+ <button id="ppProductDbClearSearch" type="button" aria-label="Clear product search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</div>
+<p id="ppProductDbSearchStatus" class="hint" role="status" aria-live="polite" hidden></p>
 <p class="hint">Product retention renews for two years when a valid barcode is used on a note. This is separate from stock expiry.</p>
 <p class="hint" id="ppProductUseStatus" role="status" aria-live="polite" hidden></p>
 <div id="productDbList"></div>
@@ -8531,6 +8543,35 @@ window.addEventListener('afterprint', () => {
      setTimeout(()=>{button.disabled=false;button.textContent='Add to basket';if(notice)notice.hidden=true;},2000);
    }
  }
+ const dbSearch=byId('ppProductDbSearch');
+ const dbSearchStatus=byId('ppProductDbSearchStatus');
+ const dbClearSearch=byId('ppProductDbClearSearch');
+ let dbSearchActive=false;
+ function filterDatabase(){
+   const query=normalize(dbSearch.value), words=query.split(' ').filter(Boolean);
+   const searching=words.length>0;
+   const output=byId('productDbList');let total=0;
+   dbClearSearch.hidden=!dbSearch.value;
+   for(const section of output.querySelectorAll('.product-db-category')){
+     let matches=0;
+     for(const item of section.querySelectorAll('.product-db-item')){
+       const visible=!searching||words.every(word=>item.dataset.dbSearch.includes(word));
+       item.hidden=!visible;if(visible)matches++;
+     }
+     section.hidden=searching&&matches===0;
+     section.querySelector('.product-db-count').textContent=matches+' '+(matches===1?'product':'products');
+     if(searching&&matches) section.open=true;
+     else if(!searching&&dbSearchActive) section.open=categoryOpenState[section.dataset.dbCategory]!==false;
+     total+=matches;
+   }
+   dbSearchActive=searching;
+   const empty=output.querySelector('.pp-db-empty');if(empty)empty.hidden=searching;
+   dbSearchStatus.hidden=!searching;
+   dbSearchStatus.textContent=searching?(total?total+' '+(total===1?'product found':'products found'):'No matching products found.') : '';
+ }
+ dbSearch.addEventListener('input',filterDatabase);
+ dbClearSearch.addEventListener('click',()=>{dbSearch.value='';filterDatabase();dbSearch.focus();});
+ dbSearch.addEventListener('keydown',e=>{if(e.key==='Escape'&&dbSearch.value){e.preventDefault();dbSearch.value='';filterDatabase();}});
  function refresh(){
    const list=byId('savedProductDescriptions');list.replaceChildren();
    const picker=byId('singleProductPicker');
@@ -8549,10 +8590,10 @@ window.addEventListener('afterprint', () => {
    });
    for(const category of sortedCategories){
      const group=document.createElement('optgroup');group.label=category;groups.set(category,group);
-     const section=document.createElement('details');section.className='product-db-category';
+     const section=document.createElement('details');section.className='product-db-category';section.dataset.dbCategory=category;
      section.open=categoryOpenState[category]!==false;
      section.addEventListener('toggle',()=>{
-       if(!section.isConnected)return;
+       if(!section.isConnected||normalize(dbSearch.value))return;
        categoryOpenState[category]=section.open;
        try{localStorage.setItem(categoryStateKey,JSON.stringify(categoryOpenState));}catch(e){}
      });
@@ -8578,7 +8619,7 @@ window.addEventListener('afterprint', () => {
    products.forEach(p=>{
      const option=document.createElement('option');option.value=p.description;list.appendChild(option);
      const category=groups.has(p.category)?p.category:'Other';const pickOption=document.createElement('option');pickOption.value=p.description;pickOption.textContent=p.description;groups.get(category).appendChild(pickOption);
-     const item=document.createElement('div');item.className='product-db-item';
+     const item=document.createElement('div');item.className='product-db-item';item.dataset.dbSearch=normalize(p.description)+' '+String(p.barcode||'');
      const name=document.createElement('div');name.className='product-db-name';
      const strong=document.createElement('strong');strong.textContent=p.description;
      const details=document.createElement('div');details.textContent='BARCODE: '+p.barcode;
@@ -8611,7 +8652,8 @@ window.addEventListener('afterprint', () => {
    for(const group of groups.values())if(group.children.length)picker.appendChild(group);
    picker.value=''; // Always display only the arrow, never the selected product name.
    if(typeof renderDescriptionMatches==='function')renderDescriptionMatches();
-   if(!products.length){const empty=document.createElement('p');empty.className='hint';empty.textContent='No products saved yet.';output.appendChild(empty);}
+   if(!products.length){const empty=document.createElement('p');empty.className='hint pp-db-empty';empty.textContent='No products saved yet.';output.appendChild(empty);}
+   filterDatabase();
 
  }
  async function load(){try{const data=await request();products=data.products||[];window.sharedProductsForScanSheet=products;refresh();if(typeof window.updateSingleDocketCategory==='function')window.updateSingleDocketCategory();renderBasket();}catch(e){status('Cannot load shared products: '+e.message);}}
@@ -8780,8 +8822,8 @@ document.addEventListener('input', function(event) {
     const quantity=el('requestProductQty').value.trim();
     const message=el('productRequestMessage');
     if(!description||!/^[0-9]{1,13}$/.test(barcode)||!/^[0-9]{1,3}$/.test(quantity)||Number(quantity)<1){message.textContent='Enter a description, numeric barcode (up to 13 digits) and pallet quantity (1–999).';return;}
-    const button=el('submitProductRequest');button.disabled=true;message.textContent='Submitting request…';
-    try{await api('POST',{description,barcode,quantity:Number(quantity),category:el('requestProductCategory').value,expiry_required:el('requestExpiryRequired').checked});message.textContent='Request submitted. An administrator can now review it.';el('productRequestForm').reset();}
+    const button=el('submitProductRequest');if(button.disabled)return;button.disabled=true;message.textContent='Submitting request…';
+    try{await api('POST',{description,barcode,quantity:Number(quantity),category:el('requestProductCategory').value,expiry_required:el('requestExpiryRequired').checked});message.textContent='';el('productRequestForm').reset();const feedback=el('ppProductRequestFeedback');feedback.textContent='Request submitted. An administrator can now review it.';feedback.hidden=false;const dialog=el('ppProductRequestDialog');if(dialog.open)dialog.close();}
     catch(err){message.textContent='Could not submit: '+err.message;}
     finally{button.disabled=false;}
   });
@@ -17031,5 +17073,53 @@ html body.v3-app #settingsNavigationCard :is(#ppResetPageOrder,#resetNavigationT
 }
 .pp-order-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 </style>
+<style id="pp-product-db-search-v1">
+html body #productDatabasePanel .pp-db-search-wrap{position:relative;min-width:0;width:100%;margin:12px 0;}
+html body.v3-app #productDatabasePanel #ppProductDbSearch{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding-left:37px!important;padding-right:40px!important;appearance:none;-webkit-appearance:none;text-transform:none!important;}
+html body #productDatabasePanel .pp-db-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--v3-muted,#bdc4ce);pointer-events:none;z-index:1;}
+html body #productDatabasePanel #ppProductDbSearch::-webkit-search-cancel-button{display:none;}
+html body.v3-app #productDatabasePanel #ppProductDbClearSearch{position:absolute!important;right:4px;top:50%;transform:translateY(-50%);display:grid!important;place-items:center;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:8px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--v3-muted)!important;}
+#ppProductDbClearSearch svg{width:18px;height:18px;pointer-events:none;}
+html body #productDatabasePanel :is(#ppProductDbClearSearch,#ppProductDbSearchStatus,.product-db-category,.product-db-item,.pp-db-empty)[hidden]{display:none!important;}
+html body #productDatabasePanel #ppProductDbSearchStatus{margin:0 0 10px!important;color:var(--v3-muted);font-size:13px;line-height:1.4;}
+</style>
+
+<style id="pp-product-request-modal-style">
+html body #productDatabasePanel #ppProductRequestDialog:not([open]),#ppProductRequestFeedback[hidden]{display:none!important;}
+html body.v3-app #productDatabasePanel .product-request-section:not([hidden]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;}
+html body.v3-app #productDatabasePanel #toggleProductRequest{width:100%!important;min-height:48px!important;margin:0!important;box-sizing:border-box!important;background:var(--pp-accent-fill,var(--v3-accent)) border-box no-repeat!important;border-color:var(--pp-gradient-border,var(--v3-accent))!important;color:#fff!important;}
+html body.v3-app #productDatabasePanel #ppProductRequestDialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(480px,calc(100% - 28px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);max-height:min(calc(100dvh - 32px),var(--pp-request-viewport,100dvh));padding:0!important;border:1px solid var(--v3-line,#48484b)!important;border-radius:18px!important;background:var(--v3-surface,#1c1c1e)!important;color:var(--v3-text,#f5f5f7)!important;overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 65px #0006!important;}
+#ppProductRequestDialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+#ppProductRequestDialog[open]{animation:ppRequestModalEnter .28s cubic-bezier(.22,1.15,.38,1) both;}
+#ppProductRequestDialog .pp-request-modal-inner{padding:18px;box-sizing:border-box;min-width:0;}
+#ppProductRequestDialog .pp-request-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;}
+html body #singleDatabaseInline #productDatabasePanel #ppProductRequestTitle{margin:0!important;min-width:0;flex:1;line-height:1.3!important;}
+html body.v3-app #productDatabasePanel #ppProductRequestClose{width:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;padding:8px!important;margin:0!important;display:grid!important;place-items:center;background:var(--v3-surface2,#252527)!important;color:var(--v3-text)!important;border:1px solid var(--v3-line)!important;}
+#ppProductRequestClose svg{width:20px;height:20px;pointer-events:none;}
+#ppProductRequestDialog #productRequestMessage:empty{display:none!important;}
+#ppProductRequestDialog #productRequestMessage{margin:12px 0 0!important;overflow-wrap:anywhere;}
+#ppProductRequestFeedback{margin:10px 0 0!important;}
+@keyframes ppRequestModalEnter{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:360px){#ppProductRequestDialog .pp-request-modal-inner{padding:14px;}html body #singleDatabaseInline #ppProductRequestDialog .request-barcode-row{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:8px!important;}}
+@media(prefers-reduced-motion:reduce){#ppProductRequestDialog{animation:none!important;}}
+@media print{#ppProductRequestDialog{display:none!important;}}
+</style>
+<script id="pp-product-request-modal-script">
+(function(){
+ const dialog=document.getElementById('ppProductRequestDialog'),trigger=document.getElementById('toggleProductRequest'),close=document.getElementById('ppProductRequestClose'),submit=document.getElementById('submitProductRequest'),feedback=document.getElementById('ppProductRequestFeedback');
+ if(!dialog||!trigger||!close||!submit||!feedback)return;
+ function size(){if(dialog.open&&window.visualViewport)dialog.style.setProperty('--pp-request-viewport',Math.max(100,window.visualViewport.height-24)+'px');}
+ function dismiss(){if(dialog.open&&!submit.disabled)dialog.close();}
+ trigger.addEventListener('click',()=>{if(dialog.open||trigger.closest('[hidden]'))return;feedback.hidden=true;dialog.showModal();trigger.setAttribute('aria-expanded','true');size();});
+ close.addEventListener('click',dismiss);
+ dialog.addEventListener('cancel',e=>{if(submit.disabled)e.preventDefault();});
+ let backdropDown=false;
+ dialog.addEventListener('pointerdown',e=>{backdropDown=e.target===dialog;});
+ dialog.addEventListener('click',e=>{if(backdropDown&&e.target===dialog)dismiss();backdropDown=false;});
+ dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');dialog.style.removeProperty('--pp-request-viewport');if(!trigger.closest('[hidden]'))trigger.focus({preventScroll:true});});
+ window.visualViewport?.addEventListener('resize',size);
+ new MutationObserver(()=>{if(trigger.closest('[hidden]')&&dialog.open)dialog.close();}).observe(trigger.parentElement,{attributes:true,attributeFilter:['hidden']});
+})();
+</script>
 </body>
 </html>
