@@ -6639,6 +6639,7 @@ function docketBarcodeIds(kind,count=4){
 function docketValidationErrors(kind,values={}){
   const errors=[];
   if(kind==='single'&&!String(values.singleCode||'').trim())errors.push('Missing barcode');
+  if(kind==='single'&&(values.includeExpiry===true||values.includeExpiry==='true')&&!String(values.expiry||'').trim())errors.push('Missing expiry date');
   for(const id of docketBarcodeIds(kind,values.multiBarcodeCount)){
     if(productBarcodeError(values[id]))errors.push('Invalid barcode'+(kind==='mixed'||kind==='pending'?' (row '+id.match(/\d+$/)[0]+')':''));
   }
@@ -8484,6 +8485,46 @@ window.addEventListener('afterprint', () => {
  }
  function setAdmin(value){ppSetRecentLabelAdmin(value?password:'');byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
  function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';byId('ppProductRetentionEdit').hidden=true;byId('ppProductRetentionEdit').textContent='';}
+ function addDatabaseProduct(p,button){
+   if(BasketState.locked){alert('Please wait until the current basket action finishes.');return;}
+   if(docketBasket.length>=200){alert('Basket limit: 200 dockets.');return;}
+   const saved=snapshotFields(), previousType=type, previousEdit=editingBasketIndex, previousCount=multiBarcodeCount;
+   const warningState=basketFieldIds.map(id=>{const el=byId(id);return [el,el?.dataset.barcodeChecked,el?.dataset.initialsChecked];});
+   const before=docketBasket.length;
+   try{
+     setEditingState(-1);
+     setType('single');
+     byId('description').value=String(p.description||'');
+     byId('singleCode').value=String(p.barcode||'');
+     byId('qty').value=String(p.quantity??'');
+     byId('singleCopies').value='1';
+     byId('includeExpiry').checked=p.expiry_required===true;
+     byId('expiry').value='';
+     byId('includeSingleLocation').checked=false;
+     byId('singleLocationInput').value='';
+     byId('location').value='';
+     updatePreview();
+     addToBasket();
+   }finally{
+     for(const [id,value] of Object.entries(saved)){
+       const el=byId(id);if(!el)continue;
+       if(el.type==='checkbox')el.checked=value===true;else el.value=value;
+     }
+     for(const [el,barcode,initials] of warningState){if(!el)continue;if(barcode===undefined)delete el.dataset.barcodeChecked;else el.dataset.barcodeChecked=barcode;if(initials===undefined)delete el.dataset.initialsChecked;else el.dataset.initialsChecked=initials;}
+     multiBarcodeCount=previousCount;syncMultiBarcodeInputs();setEditingState(previousEdit);setType(previousType);refreshProductBarcodeErrors();fitPreview();
+   }
+   if(docketBasket.length>before){
+     const item=docketBasket[docketBasket.length-1];
+     const errors=docketValidationErrors(item.type,item.values);
+     const feedback=errors.length?'Added to basket · '+errors.join(' · '):'Added to basket';
+     const notice=button.parentElement.querySelector('.pp-db-add-feedback');
+     if(notice){notice.textContent=feedback;notice.hidden=false;}
+     button.disabled=true;
+     const animated=window.ppActionMotion?.(button,'add')===true;
+     if(!animated)button.textContent='Added to basket';
+     setTimeout(()=>{button.disabled=false;button.textContent='Add to basket';if(notice)notice.hidden=true;},2000);
+   }
+ }
  function refresh(){
    const list=byId('savedProductDescriptions');list.replaceChildren();
    const picker=byId('singleProductPicker');
@@ -8543,11 +8584,18 @@ window.addEventListener('afterprint', () => {
      const retention=Date.parse(p.retention_until||'');
      if(Number.isFinite(retention)){const pill=ppExpiryPill(retention,'product');pill.classList.add('pp-product-retention');pill.dataset.productBarcode=String(p.barcode);meta.append(pill);}
      name.append(strong,details,qty,meta);item.append(name);
+     const actions=document.createElement('div');actions.className='pp-product-db-actions';
      if(password){
        const edit=document.createElement('button');edit.type='button';edit.className='action';edit.textContent='Edit';edit.onclick=()=>{editingId=p.id;byId('productDbDescription').value=p.description;byId('productDbBarcode').value=p.barcode;byId('productDbQty').value=p.quantity;byId('productDbExpiryRequired').checked=p.expiry_required===true;byId('productDbCategory').value=p.category||'Other';const info=byId('ppProductRetentionEdit');const date=v=>Number.isFinite(Date.parse(v||''))?new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not yet recorded';info.textContent='Last used: '+date(p.last_used_at)+' · Database retention until: '+date(p.retention_until);info.hidden=false;byId('productDbDescription').focus();};
        const remove=document.createElement('button');remove.type='button';remove.className='action';remove.textContent='Remove';remove.onclick=async()=>{if(!confirm('Remove '+p.description+'?'))return;try{await request('DELETE',{id:p.id});await load();status('Product removed.');}catch(e){status(e.message);}};
-       item.append(edit,remove);
+       actions.classList.add('is-admin');actions.append(edit,remove);
+     }else{
+       const add=document.createElement('button');add.type='button';add.className='action primary pp-product-db-add';add.textContent='Add to basket';add.setAttribute('aria-label','Add '+p.description+' to basket');
+       add.onclick=()=>addDatabaseProduct(p,add);
+       const notice=document.createElement('div');notice.className='hint pp-db-add-feedback';notice.setAttribute('role','status');notice.hidden=true;
+       actions.append(add,notice);
      }
+     item.append(actions);
      const bucket=sections.get(category);bucket.items.appendChild(item);bucket.total++;
    });
    for(const bucket of sections.values())if(bucket.total){
@@ -16876,6 +16924,33 @@ html body.v3-app #v3Topbar #ppVoiceFloating.pp-voice-ready .pp-voice-megaphone{a
 }
 @media(prefers-reduced-motion:reduce){#ppRadioExpand .pp-radio-expand-chevron{transition:none!important;}}
 @media screen and (forced-colors:active){html body.v3-app #ppBottomNav{background:Canvas!important;box-shadow:none!important;}}
+</style>
+
+<style id="pp-product-db-actions-v1">
+/* Full-width details and independent action row in both login states. */
+html body.v3-app #productDbList .product-db-item{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ align-items:stretch!important;gap:10px!important;min-width:0!important;
+}
+html body.v3-app #productDbList .product-db-item .product-db-name{
+ width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+html body.v3-app #productDbList .product-db-meta{
+ display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;justify-content:space-between!important;gap:4px 8px!important;
+}
+html body.v3-app #productDbList .product-db-meta>div{flex:1 1 auto;min-width:0;}
+html body.v3-app #productDbList .pp-product-retention{margin-left:auto!important;align-self:flex-end!important;white-space:nowrap;}
+html body.v3-app #productDbList .pp-product-db-actions{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%!important;min-width:0!important;
+}
+html body.v3-app #productDbList .pp-product-db-actions.is-admin{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html body.v3-app #productDbList .pp-product-db-actions>button{width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+html body.v3-app #productDbList .pp-product-db-actions>button.primary{
+ background:var(--pp-accent-fill,var(--v3-accent)) border-box no-repeat!important;
+ border-color:var(--pp-gradient-border,var(--v3-accent))!important;background-clip:border-box!important;color:#fff!important;
+}
+html body.v3-app #productDbList .pp-db-add-feedback{font-size:12px!important;line-height:1.35;}
+html body.v3-app #productDbList .pp-db-add-feedback[hidden]{display:none!important;}
 </style>
 </body>
 </html>
