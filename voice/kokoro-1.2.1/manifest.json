@@ -1,0 +1,47 @@
+{
+  "runtime/ort-wasm-simd-threaded.jsep.wasm": {
+    "size": 21596019,
+    "parts": [
+      {
+        "file": "runtime/ort-wasm-simd-threaded.jsep.wasm.part01",
+        "size": 20971520,
+        "sha256": "7d9de3af80443f79f79d9a567724599be61a682480413147cc81170f17b73ef8"
+      },
+      {
+        "file": "runtime/ort-wasm-simd-threaded.jsep.wasm.part02",
+        "size": 624499,
+        "sha256": "33b3ad378032775739cc23d0273275122e3e9e68791dc5df863e7f18cfd9a15c"
+      }
+    ]
+  },
+  "hub/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx": {
+    "size": 92361116,
+    "parts": [
+      {
+        "file": "hub/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx.part01",
+        "size": 20971520,
+        "sha256": "66c70ebf9d505502851a9316b3dd81d1e00c9bf6d9232e5c1ed1cb66ca4d847f"
+      },
+      {
+        "file": "hub/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx.part02",
+        "size": 20971520,
+        "sha256": "4793ad6ef4a249d909e315843c7b5d1fb4ec364dc52cfa8ae27dbac9eaf34690"
+      },
+      {
+        "file": "hub/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx.part03",
+        "size": 20971520,
+        "sha256": "11ef5498fcb27f47597631b293712d3a0c2aa9c6a24f198b4667859cbf99d3fc"
+      },
+      {
+        "file": "hub/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx.part04",
+        "size": 20971520,
+        "sha256": "46cc37347a6ddd92919b625f6ca9fedc3a4e6b6636b6e6bff20b976318ca31a0"
+      },
+      {
+        "file": "hub/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx.part05",
+        "size": 8475036,
+        "sha256": "6a38f960b86121c94c201cab83953f49a0b42f238e63b66c7739f76c0b123ad9"
+      }
+    ]
+  }
+}

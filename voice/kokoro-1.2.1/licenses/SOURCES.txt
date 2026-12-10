@@ -1,0 +1,7 @@
+Kokoro JS 1.2.1: https://github.com/hexgrad/kokoro/tree/main/kokoro.js
+Model (Apache-2.0): https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231
+Transformers.js 3.5.1: https://github.com/huggingface/transformers.js
+ONNX Runtime Web 1.22.0-dev.20250409-89f8206ba4: https://github.com/microsoft/onnxruntime
+Phonemizer 1.2.1 (includes eSpeak NG): https://github.com/xenova/phonemizer.js
+Upstream eSpeak NG source and licensing: https://github.com/espeak-ng/espeak-ng
+Official npm distributions used without changes to their browser bundle. See the included package metadata and license notices.
