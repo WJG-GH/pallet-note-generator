@@ -1,0 +1,183 @@
+name: Build and install Night Shift FM voice pack
+on:
+  workflow_dispatch:
+    inputs:
+      install:
+        description: Commit the tested voice files to main (leave enabled to install automatically)
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: night-shift-fm-voice-pack
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download and split verified voice assets
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/build_voice.py" <<'PYVOICE'
+          from pathlib import Path
+          import hashlib, json, re, shutil, subprocess, tempfile, urllib.request, os
+
+          LOADER="// First-party-only Kokoro asset loader, used inside the dedicated DJ worker.\nconst root = new URL('./', import.meta.url);\nconst realFetch = self.fetch.bind(self);\nconst modelPrefix = '/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/';\nconst supported = new Set(['config.json','tokenizer.json','tokenizer_config.json','README.md','onnx/model_quantized.onnx','voices/af_heart.bin','voices/af_bella.bin','voices/bm_daniel.bin']);\nconst manifestResponse = await realFetch(new URL('manifest.json', root));\nif (!manifestResponse.ok) throw Error('Hosted voice pack is missing');\nconst manifest = await manifestResponse.json();\nconst hex = bytes => Array.from(bytes, x => x.toString(16).padStart(2,'0')).join('');\nfunction joined(entry, mime, signal, method) {\n  const headers = {'Content-Type':mime,'Content-Length':String(entry.size)};\n  if (method === 'HEAD') return new Response(null,{status:200,headers});\n  let i = 0;\n  const body = new ReadableStream({async pull(controller){\n    try {\n      if (i >= entry.parts.length) { controller.close(); return; }\n      const part = entry.parts[i++];\n      const response = await realFetch(new URL(part.file,root),{signal});\n      if (!response.ok) throw Error('Missing voice file: '+part.file);\n      const bytes = await response.arrayBuffer();\n      if (bytes.byteLength !== part.size) throw Error('Voice file size mismatch: '+part.file);\n      if (hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))) !== part.sha256) throw Error('Voice file checksum mismatch: '+part.file);\n      controller.enqueue(new Uint8Array(bytes));\n    } catch(e) { controller.error(e); }\n  }});\n  return new Response(body,{status:200,headers});\n}\nself.fetch = async (input,options) => {\n  const request = input instanceof Request ? input : null;\n  let url = new URL(request ? request.url : String(input),root);\n  if (url.hostname === 'huggingface.co' && url.pathname.startsWith(modelPrefix)) {\n    const suffix = url.pathname.slice(modelPrefix.length);\n    const file = suffix.slice(suffix.indexOf('/')+1);\n    if (!supported.has(file)) return new Response('Not found',{status:404});\n    url = new URL('hub'+modelPrefix+'main/'+file,root);\n  }\n  // No third-party network requests from the voice worker.\n  if (url.origin !== root.origin && !['data:','blob:'].includes(url.protocol)) throw Error('Non-hosted voice dependency: '+url.hostname);\n  if (url.origin === root.origin && url.pathname.startsWith(root.pathname)) {\n    const relative = url.pathname.slice(root.pathname.length);\n    const split = Object.hasOwn(manifest,relative) ? manifest[relative] : null;\n    if (split) return joined(split,relative.endsWith('.wasm')?'application/wasm':'application/octet-stream',options?.signal??request?.signal,options?.method??request?.method??'GET');\n  }\n  return realFetch(request ? new Request(url,request) : url,options);\n};\nconst kokoro = await import('./kokoro.web.mjs');\nif (!kokoro.env || !('wasmPaths' in kokoro.env)) throw Error('Unsupported Kokoro runtime');\nkokoro.env.wasmPaths = new URL('runtime/',root).href;\nexport const KokoroTTS = kokoro.KokoroTTS;\n"
+
+          ROOT=Path(os.environ['RUNNER_TEMP'])/'voice-pack'/'voice'/'kokoro-1.2.1'
+          ROOT.mkdir(parents=True,exist_ok=True)
+          MODEL='onnx-community/Kokoro-82M-v1.0-ONNX'
+          REV='1939ad2a8e416c0acfeecc08a694d14ef25f2231'
+          HASH='fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478'
+          LIMIT=20*1024*1024
+          manifest={}
+
+          def command(*args,**kw):
+              return subprocess.check_output(args,text=True,**kw).strip()
+
+          def pack(spec,work):
+              result=json.loads(command('npm','pack','--ignore-scripts','--json','--pack-destination',str(work),spec))[0]
+              dest=work/(spec.replace('@','_').replace('/','_'))
+              dest.mkdir()
+              subprocess.run(['tar','-xzf',str(work/result['filename']),'-C',str(dest),'--strip-components=1'],check=True)
+              print('Packed',spec,flush=True)
+              return dest
+
+          def put(src,relative):
+              path=ROOT/relative
+              path.parent.mkdir(parents=True,exist_ok=True)
+              if src.stat().st_size<=LIMIT:
+                  shutil.copyfile(src,path)
+                  return
+              parts=[]
+              with src.open('rb') as f:
+                  for i,buf in enumerate(iter(lambda:f.read(LIMIT),b''),1):
+                      part=relative+f'.part{i:02d}'
+                      (ROOT/part).write_bytes(buf)
+                      parts.append({'file':part,'size':len(buf),'sha256':hashlib.sha256(buf).hexdigest()})
+              manifest[relative]={'size':src.stat().st_size,'parts':parts}
+              print('Split',relative,'into',len(parts),'parts',flush=True)
+
+          with tempfile.TemporaryDirectory() as d:
+              work=Path(d)
+              kokoro=pack('kokoro-js@1.2.1',work)
+              bundle=kokoro/'dist/kokoro.web.js'
+              source=bundle.read_text()
+              # Match the runtime to the version embedded in the official browser bundle.
+              candidates=set(re.findall(r'''(?:\bversion|["']version["'])\s*:\s*["'](3\.\d+\.\d+)["']''',source))
+              if len(candidates)!=1:
+                  candidates=set(re.findall(r'''["'](3\.\d+\.\d+)["']''',source))
+              if len(candidates)!=1:
+                  # 1.2.1 declared 3.5.1; this is accepted only if present in the bundle.
+                  if '3.5.1' in candidates: candidates={'3.5.1'}
+                  else: raise RuntimeError(f'Could not identify matching Transformers version: {candidates}')
+              version=candidates.pop()
+              print('Transformers version:',version,flush=True)
+              hf=pack('@huggingface/transformers@'+version,work)
+              ort_version=json.loads((hf/'package.json').read_text())['dependencies']['onnxruntime-web']
+              if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:[-.][A-Za-z0-9.-]+)?',ort_version):
+                  raise RuntimeError('ONNX runtime must have an exact version: '+ort_version)
+              ort=pack('onnxruntime-web@'+ort_version,work)
+              phonemizer=pack('phonemizer@1.2.1',work)
+              # Runtime .mjs and .wasm files must come from the matching ONNX package.
+              files={p.name:p for p in (ort/'dist').glob('ort-wasm*') if p.suffix in ('.mjs','.wasm')}
+              # Prefer the exact copies included by Transformers itself when available.
+              files.update({p.name:p for p in (hf/'dist').glob('ort-wasm*') if p.suffix in ('.mjs','.wasm')})
+              if not any(x.endswith('.wasm') for x in files) or not any(x.endswith('.mjs') for x in files):
+                  raise RuntimeError('Missing WebAssembly runtime files')
+              for name,p in sorted(files.items()): put(p,'runtime/'+name)
+              # Keep the published JS intact. Its public env.wasmPaths setter selects local assets.
+              if bundle.stat().st_size>LIMIT: raise RuntimeError('Browser module exceeds browser upload limit')
+              put(bundle,'kokoro.web.mjs')
+              for name in ['config.json','tokenizer.json','tokenizer_config.json','README.md','onnx/model_quantized.onnx','voices/af_heart.bin','voices/af_bella.bin','voices/bm_daniel.bin']:
+                  dest=work/'download'
+                  url=f'https://huggingface.co/{MODEL}/resolve/{REV}/{name}'
+                  subprocess.run(['curl','--fail','--location','--retry','3','--connect-timeout','30','--max-time','900',url,'-o',str(dest)],check=True)
+                  if name.endswith('.onnx'):
+                      with dest.open('rb') as f: actual=hashlib.file_digest(f,'sha256').hexdigest()
+                      if actual!=HASH: raise RuntimeError('Model checksum mismatch')
+                  elif name.endswith('.json'): json.loads(dest.read_text())
+                  elif name.endswith('.bin') and dest.stat().st_size<1024: raise RuntimeError('Invalid voice embedding')
+                  put(dest,f'hub/{MODEL}/resolve/main/{name}')
+              # Keep license notices and published source references with redistributed assets.
+              licenses=ROOT/'licenses';licenses.mkdir()
+              for pkg,folder in [('kokoro',kokoro),('transformers',hf),('onnxruntime',ort),('phonemizer',phonemizer)]:
+                  for p in folder.iterdir():
+                      if p.is_file() and (p.name.lower().startswith(('license','notice','thirdpartynotices','copying')) or p.name=='package.json'):
+                          put(p,'licenses/'+pkg+'-'+p.name)
+              (licenses/'SOURCES.txt').write_text(f'''Kokoro JS 1.2.1: https://github.com/hexgrad/kokoro/tree/main/kokoro.js\nModel (Apache-2.0): https://huggingface.co/{MODEL}/tree/{REV}\nTransformers.js {version}: https://github.com/huggingface/transformers.js\nONNX Runtime Web {ort_version}: https://github.com/microsoft/onnxruntime\nPhonemizer 1.2.1 (includes eSpeak NG): https://github.com/xenova/phonemizer.js\nUpstream eSpeak NG source and licensing: https://github.com/espeak-ng/espeak-ng\nOfficial npm distributions used without changes to their browser bundle. See the included package metadata and license notices.\n''')
+              (ROOT/'manifest.json').write_text(json.dumps(manifest,indent=2))
+              (ROOT/'loader.mjs').write_text(LOADER)
+              for p in ROOT.rglob('*'):
+                  if p.is_file() and p.stat().st_size>LIMIT: raise RuntimeError(f'File exceeds limit: {p}')
+              subprocess.run(['node','--check',str(ROOT/'loader.mjs')],check=True)
+              subprocess.run(['node','--check',str(ROOT/'kokoro.web.mjs')],check=True)
+              print('Pack ready:',sum(p.stat().st_size for p in ROOT.rglob('*') if p.is_file()),'bytes',flush=True)
+
+          PYVOICE
+          python3 "$RUNNER_TEMP/build_voice.py"
+      - name: Test speech generation without external network access
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/voice-test" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/voice-test/node_modules/.bin/playwright" install --with-deps chromium
+          printf '<!doctype html><title>Voice pack test</title>' > "$RUNNER_TEMP/voice-pack/index.html"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/voice-pack" > "$RUNNER_TEMP/voice-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          cat > "$RUNNER_TEMP/voice_smoke.cjs" <<'JSVOICE'
+          // Fresh browser test, using the same blob module worker as index.html.
+          const {chromium}=require(process.env.RUNNER_TEMP+'/voice-test/node_modules/playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+           const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+           try {
+            const ctx=await browser.newContext({serviceWorkers:'block'});
+            const bad=[];
+            await ctx.route('**/*',r=>{if(r.request().url().startsWith('http://127.0.0.1:8765/'))return r.continue();bad.push(r.request().url());return r.abort();});
+            const page=await ctx.newPage();
+            page.on('console',m=>console.log(m.type(),m.text()));
+            await page.goto('http://127.0.0.1:8765/');
+            const result=await page.evaluate(()=>new Promise((resolve,reject)=>{
+             const timer=setTimeout(()=>reject(Error('Voice smoke test timed out')),480000);
+             const source=`self.onmessage=async()=>{try{const {KokoroTTS}=await import(new URL('/voice/kokoro-1.2.1/loader.mjs',self.location.origin).href);const model=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});const results=[];for(const voice of ['af_heart','af_bella','bm_daniel']){const audio=await model.generate('You are listening to Night Shift FM.',{voice,speed:1.03});let peak=0;for(const x of audio.audio){if(!Number.isFinite(x))throw Error('Nonfinite sample');peak=Math.max(peak,Math.abs(x));}results.push({voice,samples:audio.audio.length,peak});}self.postMessage({results});}catch(e){self.postMessage({error:String(e.stack||e)});}}`;
+             const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+             const worker=new Worker(url,{type:'module'});
+             worker.onmessage=e=>{clearTimeout(timer);worker.terminate();URL.revokeObjectURL(url);e.data.error?reject(Error(e.data.error)):resolve(e.data.results);};
+             worker.onerror=e=>{clearTimeout(timer);reject(Error(e.message));};
+             worker.postMessage('start');
+            }));
+            assert.equal(result.length,3);
+            for(const r of result){assert.ok(r.samples>2400&&r.peak>0.01,JSON.stringify(r));}
+            assert.deepEqual(bad,[]);
+            console.log('PASS: all three voices generated non-silent audio with no external requests',result);
+           } finally {await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1);});
+          JSVOICE
+          node "$RUNNER_TEMP/voice_smoke.cjs"
+      - name: Save tested voice pack for manual upload if needed
+        uses: actions/upload-artifact@v4
+        with:
+          name: Night-Shift-FM-voice-pack
+          path: ${{ runner.temp }}/voice-pack/voice
+          retention-days: 3
+          compression-level: 0
+      - name: Install tested voice pack on main
+        if: inputs.install
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mkdir -p voice/kokoro-1.2.1
+          cp -a "$RUNNER_TEMP/voice-pack/voice/kokoro-1.2.1/." voice/kokoro-1.2.1/
+          git add -f voice/kokoro-1.2.1
+          if git diff --cached --quiet; then echo 'Voice pack already installed'; exit 0; fi
+          git commit -m 'Install tested first-party Night Shift FM voice pack'
+          git push origin HEAD:main
