@@ -6007,13 +6007,12 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
    <div id="ppMusicQueue" class="pp-music-list" role="list"></div><button id="ppMusicQueueExpand" type="button" aria-expanded="false" aria-controls="ppMusicQueue" hidden>Show full queue</button>
    <div id="ppMusicNextEmpty" class="pp-music-next-empty" hidden><span class="pp-music-next-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 11 7-11 7V5zm14 0v14"/></svg></span><strong id="ppMusicNextTitle">No queued requests</strong></div>
   </div>
-  <div class="pp-music-quick-actions"><button type="button" id="ppMusicJumpRequest"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Request song</button><button type="button" id="ppMusicJumpLibrary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg> Find music</button><button type="button" id="ppMusicCopyTrack" aria-label="Copy current song link" title="Copy current song link" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div><p id="ppMusicQuickStatus" class="pp-music-muted" role="status"></p>
   <div id="ppMusicPlayer" hidden></div>
   <p id="ppMusicPlayerHint" class="pp-music-muted" hidden></p>
   <div id="ppMusicVotePanel" class="pp-music-vote-panel" hidden>
    <button type="button" id="ppMusicLike" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V21m0-12h3l4-6c2 0 3 1 2 4l-1 2h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7M2 21h5V9H2z"/></svg><span id="ppMusicLikeLabel">Like song</span><span id="ppMusicLikeCount" class="pp-music-vote-count">0</span></button>
    <button type="button" id="ppMusicDislike" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15V3m0 12h3l4 6c2 0 3-1 2-4l-1-2h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7M2 3h5v12H2z"/></svg><span id="ppMusicDislikeLabel">Dislike</span><span id="ppMusicDislikeCount" class="pp-music-vote-count">0</span></button>
-    <button type="button" id="ppMusicVoteSkip" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 11 7-11 7V5zm14 0v14"/></svg><span>Vote to skip</span><span id="ppMusicVoteCount" class="pp-music-vote-count">0 / 1</span></button>
+    <button type="button" id="ppMusicVoteSkip" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 11 7-11 7V5zm14 0v14"/></svg><span>Skip</span><span id="ppMusicVoteCount" class="pp-music-vote-count">0/1</span></button>
    <p id="ppMusicVoteHint" class="pp-music-muted" aria-live="polite"></p>
   </div>
   <div class="pp-music-actions" id="ppMusicSaveDiscoveryRow" hidden><button type="button" class="pp-music-primary" id="ppMusicSaveDiscovery">+ Add to Staff Playlist</button></div>
@@ -15329,7 +15328,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function roomStatus(text,live=false){const el=$('ppMusicRoomStatus');el.classList.toggle('live',live);el.lastElementChild.textContent=text;}
  let musicQueueExpanded=false,musicHistoryRoom=null,musicLastHeard=null,musicRecent=[],musicRecentSignature='';
- function musicResetExtras(){musicQueueExpanded=false;musicHistoryRoom=null;musicLastHeard=null;musicRecent=[];musicRecentSignature='';$('ppMusicJoined').open=false;$('ppMusicRecent').open=false;$('ppMusicRecentCard').hidden=true;$('ppMusicRecentList').replaceChildren();$('ppMusicRequestStatus').textContent='';$('ppMusicQuickStatus').textContent='';}
+ function musicResetExtras(){musicQueueExpanded=false;musicHistoryRoom=null;musicLastHeard=null;musicRecent=[];musicRecentSignature='';$('ppMusicJoined').open=false;$('ppMusicRecent').open=false;$('ppMusicRecentCard').hidden=true;$('ppMusicRecentList').replaceChildren();$('ppMusicRequestStatus').textContent='';}
  function musicQueueView(count){const el=$('ppMusicQueueExpand');if(count<=2)musicQueueExpanded=false;el.hidden=count<=2;el.setAttribute('aria-expanded',String(musicQueueExpanded));el.textContent=musicQueueExpanded?'Show less':'Show all '+count+' requests';$('ppMusicQueue').classList.toggle('pp-queue-preview',!musicQueueExpanded);$('ppMusicQueueCount').textContent=count?count+' '+(count===1?'request':'requests'):'';}
  function musicObserveHeard(item,playing){
    if(!room||!item||!playing||!videoId(item.url))return;
@@ -15507,7 +15506,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
     return;
    }
    const item=state?.current;
-   $('ppMusicCopyTrack').disabled=!videoId(item?.url);musicRenderRecent();
+   musicRenderRecent();
    $('ppMusicStationName').textContent=djStationName();
    const presenter=hosting&&djSettings.enabled?djPresenterName():'';
    $('ppMusicStationInfo').textContent=(presenter?'With '+presenter+' · ':'')+(state?.connected??1)+' joined';
@@ -15535,7 +15534,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    $('ppMusicStart').textContent=running?'Resume playback':'Start playback';
    $('ppMusicSkip').disabled=!item||busy||!hosting;
    const votePanel=$('ppMusicVotePanel'),voteButton=$('ppMusicVoteSkip'),voted=!!state?.skip_voted,votes=Number(state?.skip_votes)||0,needed=state?.skip_needed==null?1:Math.max(0,Number(state.skip_needed)||0);
-   const hostCannotVote=hosting||!!state?.is_host;votePanel.hidden=!item;voteButton.hidden=hostCannotVote;voteButton.disabled=hostCannotVote||!item||busy||!state?.host_active;voteButton.setAttribute('aria-pressed',String(voted));voteButton.querySelector('span').textContent=voted?'Withdraw skip vote':'Vote to skip';$('ppMusicVoteCount').textContent=votes+' / '+needed;$('ppMusicVoteHint').textContent=hostCannotVote?'':state?.host_active?(voted?'Vote saved while you remain joined':''):'Waiting for host';
+   const hostCannotVote=hosting||!!state?.is_host;votePanel.hidden=!item;voteButton.hidden=false;voteButton.disabled=!item||busy||(hostCannotVote?(!hosting||voicePlaying):!state?.host_active);voteButton.setAttribute('aria-pressed',String(!hostCannotVote&&voted));voteButton.querySelector('span').textContent='Skip';voteButton.setAttribute('aria-label',hostCannotVote?'Skip track':voted?'Withdraw skip vote':'Vote to skip');voteButton.title=hostCannotVote?'Skip track':voted?'Withdraw skip vote':'Vote to skip';$('ppMusicVoteCount').hidden=hostCannotVote;$('ppMusicVoteCount').textContent=votes+'/'+needed;$('ppMusicVoteHint').textContent=hostCannotVote?'':state?.host_active?(voted?'Vote saved while you remain joined':''):'Waiting for host';
    $('ppMusicStart').disabled=busy||!hosting||!!(item&&!widgetReady&&!trackFailed);
    $('ppMusicClaim').disabled=busy;
    $('ppMusicRequest').disabled=busy;$('ppMusicRequestSave').disabled=busy;
@@ -15840,14 +15839,11 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function musicInputURL(value){try{const u=new URL(String(value).trim());if(u.protocol!=='https:')return null;let id=null;if(u.hostname==='youtu.be')id=u.pathname.split('/')[1];else if(['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)){id=u.pathname==='/watch'?u.searchParams.get('v'):/^\/(shorts|live|embed)\//.test(u.pathname)?u.pathname.split('/')[2]:null;}return /^[A-Za-z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:null;}catch(_){return null;}}
  function musicRequestFeedback(text,error=false){const el=$('ppMusicRequestStatus');el.textContent=text;el.classList.toggle('error',error);}
  function musicJump(id,focus=false){const el=$(id);el.scrollIntoView({block:'start',behavior:window.ppReducedMotion?.matches?'auto':'smooth'});if(focus)el.focus({preventScroll:true});}
- $('ppMusicJumpRequest').addEventListener('click',()=>musicJump('ppMusicRequestCard'));
- $('ppMusicJumpLibrary').addEventListener('click',()=>musicJump('ppMusicSearch',true));
  $('ppMusicQueueExpand').addEventListener('click',()=>{musicQueueExpanded=!musicQueueExpanded;musicQueueView(state?.queue?.length||0);});
- $('ppMusicCopyTrack').addEventListener('click',async()=>{const id=videoId(state?.current?.url);if(!id)return;const url='https://www.youtube.com/watch?v='+id;const el=$('ppMusicQuickStatus');try{await navigator.clipboard.writeText(url);el.textContent='Song link copied.';}catch(_){el.textContent='Copy this link: '+url;}});
  $('ppMusicPaste').addEventListener('click',async()=>{const input=$('ppMusicUrl');try{const value=musicInputURL(await navigator.clipboard.readText());if(!value){musicRequestFeedback('Clipboard does not contain a supported YouTube link.',true);return;}input.value=value;musicRequestFeedback('');}catch(_){musicRequestFeedback('Paste the link directly into the YouTube field.',true);input.focus();}});
  async function enqueue(url,button=$('ppMusicRequest'),saveToPlaylist=true,fromForm=button.id==='ppMusicRequest'||button.id==='ppMusicRequestSave'){
    if(!open||busy||!room)return;const name=$('ppMusicInitials').value.trim();url=musicInputURL(url);if(!url){musicRequestFeedback('Enter a valid YouTube video link.',true);musicJump('ppMusicRequestCard');return;}if(!name){musicRequestFeedback('Enter your initials before requesting a song.',true);musicJump('ppMusicInitials',true);return;}musicRequestFeedback('Adding request…');
-   const gen=generation;busy=true;render();try{const data=await serial(()=>request('request',{url,requested_by:name,dedication:fromForm?$('ppMusicDedication').value.trim():'',save_to_playlist:saveToPlaylist}));if(gen!==generation)return;if(button?.isConnected){button.disabled=false;musicActionMotion(button,'add');}accept(data);if(fromForm){$('ppMusicUrl').value='';$('ppMusicDedication').value='';$('ppMusicDedicationDetails').open=false;}try{localStorage.setItem('png-music-initials-v1',name);}catch(_){}musicRequestFeedback(saveToPlaylist?'Added to queue and Staff Playlist.':'One-time request added to queue.');if(!fromForm){$('ppMusicQuickStatus').textContent='Request added to queue.';message('Request added to queue.');}}
+   const gen=generation;busy=true;render();try{const data=await serial(()=>request('request',{url,requested_by:name,dedication:fromForm?$('ppMusicDedication').value.trim():'',save_to_playlist:saveToPlaylist}));if(gen!==generation)return;if(button?.isConnected){button.disabled=false;musicActionMotion(button,'add');}accept(data);if(fromForm){$('ppMusicUrl').value='';$('ppMusicDedication').value='';$('ppMusicDedicationDetails').open=false;}try{localStorage.setItem('png-music-initials-v1',name);}catch(_){}musicRequestFeedback(saveToPlaylist?'Added to queue and Staff Playlist.':'One-time request added to queue.');if(!fromForm){message('Request added to queue.');}}
    catch(e){if(gen===generation){musicRequestFeedback(e.message,true);if(!fromForm)message(e.message,true);}}finally{busy=false;render();}
  }
  const lobbyUrl=$('ppMusicLobbyUrl'),lobbyAdd=$('ppMusicLobbyAdd'),lobbyAddStatus=$('ppMusicLobbyAddStatus');
@@ -15873,7 +15869,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});
  $('ppMusicStart').addEventListener('click',()=>{if(!hosting||busy||voicePlaying)return;djKUnlock();djKWarm();mixIncomingFinish(playback);mixRestore();if(djActive)djStop(false);if(voiceAutoplayBlocked&&voiceBlockedId===voiceLoaded&&voiceEnabled===true){voiceTryPlay(true);if(voicePlaying)return;}running=true;message('');void keepAwake();if(widget&&widgetReady&&state?.current?.id===currentWidgetId&&!trackFailed){if(djIOS&&!djKVoice()&&djSettings.enabled&&!djUnlocked&&!djStartAttempted&&activePlayback(playback)){djVoiceList();djStartAttempted=true;if(djSpeak(djStationIdentity()+' The DJ is ready.',playback,true,true)){render();return;}}startVideo(playback);render();return;}if(trackFailed){clearPlayer();void keepAwake();}if(state?.current){void reconcile();}else void advance(false,null);render();});
  $('ppMusicSkip').addEventListener('click',()=>{if(!hosting||busy||voicePlaying||!state?.current)return;mixIncomingFinish(playback);djRiseCancel();mixRestore();if(djActive)djStop(false);running=true;const p=playback;if(p){finishSent=true;clearTimeout(transitionTimer);try{widget?.pauseVideo();}catch(_){}}void advance(false,state.current.id,preferredNext(p));});
- $('ppMusicVoteSkip').addEventListener('click',()=>{if(hosting||state?.is_host||!open||!room||busy||!state?.current||!state?.host_active)return;const id=state.current.id,gen=generation,token=room.token,roomId=room.room;busy=true;render();void serial(async()=>{try{const data=await request('vote_skip',{id},token,roomId,'',true);if(gen!==generation||!open||room?.room!==roomId||room?.token!==token)return;accept(data);message(data.vote_skipped?'Song skipped by majority vote.':data.skip_voted?'Skip vote added.':'Skip vote withdrawn.');await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
+ $('ppMusicVoteSkip').addEventListener('click',()=>{if(hosting){$('ppMusicSkip').click();return;}if(state?.is_host||!open||!room||busy||!state?.current||!state?.host_active)return;const id=state.current.id,gen=generation,token=room.token,roomId=room.room;busy=true;render();void serial(async()=>{try{const data=await request('vote_skip',{id},token,roomId,'',true);if(gen!==generation||!open||room?.room!==roomId||room?.token!==token)return;accept(data);message(data.vote_skipped?'Song skipped by majority vote.':data.skip_voted?'Skip vote added.':'Skip vote withdrawn.');await reconcile();}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
  $('ppMusicAuto').addEventListener('change',e=>{if(!hosting||busy)return;const gen=generation,enabled=e.target.checked;busy=true;render();void serial(async()=>{try{if(gen===generation)accept(await request('auto',{enabled}));}catch(err){if(gen===generation)message(err.message,true);}finally{busy=false;render();}});});
  $('ppMusicRelease').addEventListener('click',()=>{const token=hostToken,roomId=room?.room;if(!token)return;running=false;hosting=false;hostToken=null;voiceReset();clearPlayer();render();void serial(async()=>{try{const data=await request('release',{},token,roomId);if(open&&room?.room===roomId)accept(data);}catch(_){if(open)message('Host stopped on this device. The shared lease expires automatically.',true);}});});
  page.addEventListener('click',e=>{const btn=e.target.closest('button[data-music-action]');if(!btn)return;const action=btn.dataset.musicAction,url=btn.dataset.url;if(action==='request'){void enqueue(url,btn,false);return;}if(action==='dislike'){const item=visibleLibrary().find(t=>t.url===url);if(item&&rememberDislike(item,!dislikes.has(url))){btn.setAttribute('aria-pressed',String(dislikes.has(url)));musicActionMotion(btn,'dislike');render();void syncRoomFavourites();}return;}if(action==='favourite'){const item=visibleLibrary().find(t=>t.url===url);if(item&&rememberFavourite(item,!favourites.has(url))){btn.setAttribute('aria-pressed',String(favourites.has(url)));musicActionMotion(btn,'like');render();void syncRoomFavourites();}return;}if(action==='playlist_remove'||action==='playlist_block'){
@@ -17413,7 +17409,7 @@ html body.v3-app #productDatabasePanel #productDbList .pp-product-db-actions > b
  #ppMusicPage .pp-music-room-summary .pp-music-muted{font-size:11px!important;}
  #ppMusicPage .pp-music-room-chevron{width:8px;height:8px;border-right:2px solid var(--v3-muted);border-bottom:2px solid var(--v3-muted);transform:rotate(45deg);margin:0 4px 4px;flex:none;}
  #ppMusicPage .pp-music-room-details[open] .pp-music-room-chevron{transform:rotate(225deg);margin-bottom:0;}
- #ppMusicPage #ppMusicNotice:empty,#ppMusicPage #ppMusicQuickStatus:empty,#ppMusicPage #ppMusicRequestStatus:empty{display:none!important;}
+ #ppMusicPage #ppMusicNotice:empty,#ppMusicPage #ppMusicRequestStatus:empty{display:none!important;}
  #ppMusicPage #ppMusicNotice:not(.error){font-size:11px!important;}
  #ppMusicPage #ppMusicNowCard .pp-music-station-heading{margin-bottom:13px;}
  #ppMusicPage #ppMusicNowCard .pp-music-player-surface{padding:15px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--v3-accent) 18%,var(--v3-surface2)),var(--v3-surface2) 85%);border-radius:15px;}
@@ -17426,20 +17422,29 @@ html body.v3-app #productDatabasePanel #productDbList .pp-product-db-actions > b
  #ppMusicPage #ppMusicQueueCount{font-size:11px!important;}
  #ppMusicPage #ppMusicQueue.pp-queue-preview>.pp-music-list-row:nth-child(n+3){display:none!important;}
  html body.v3-app #ppMusicPage #ppMusicQueueExpand{min-height:35px!important;font-size:11px!important;padding:5px 8px!important;}
- #ppMusicPage .pp-music-quick-actions{display:grid;grid-template-columns:1fr 1fr 44px;gap:7px;margin:10px 0 0;}
- html body.v3-app #ppMusicPage .pp-music-quick-actions button{min-height:42px!important;font-size:11px!important;padding:7px!important;white-space:normal;}
- #ppMusicPage .pp-music-quick-actions svg,#ppMusicPage #ppMusicPaste svg{width:17px;height:17px;flex:none;}
- html body.v3-app #ppMusicPage #ppMusicJumpRequest{background:color-mix(in srgb,var(--v3-accent) 12%,var(--v3-surface2))!important;color:var(--v3-text)!important;border-color:color-mix(in srgb,var(--v3-accent) 45%,var(--v3-line))!important;}
+ #ppMusicPage #ppMusicPaste svg{width:17px;height:17px;flex:none;}
  #ppMusicPage #ppMusicVotePanel{margin:10px 0 0;}
  #ppMusicPage #ppMusicRequestCard,#ppMusicPage #ppMusicSearch,#ppMusicPage #ppMusicInitials{scroll-margin-top:100px;scroll-margin-bottom:120px;}
  #ppMusicPage .pp-music-paste-wrap{position:relative;min-width:0;}
  html body.v3-app #ppMusicPage #ppMusicUrl{padding-right:45px!important;}
  html body.v3-app #ppMusicPage #ppMusicPaste{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:35px!important;width:36px!important;padding:5px!important;border:0!important;background:transparent!important;color:var(--v3-muted)!important;}
- #ppMusicPage #ppMusicRequestStatus,#ppMusicPage #ppMusicQuickStatus{overflow-wrap:anywhere;color:var(--v3-accent)!important;}
+ #ppMusicPage #ppMusicRequestStatus{overflow-wrap:anywhere;color:var(--v3-accent)!important;}
  #ppMusicPage #ppMusicRequestStatus.error{color:#d65a5a!important;}
  #ppMusicPage #ppMusicRecentList .pp-music-list-row{flex-direction:column;align-items:stretch;}
  #ppMusicPage #ppMusicRecentList .pp-music-row-actions button{width:100%!important;}
- @media(max-width:380px){#ppMusicPage #ppMusicNowCard .pp-music-art{width:76px;height:76px;flex-basis:76px;}#ppMusicPage #ppMusicNowCard .pp-music-player-surface{padding:11px!important;}#ppMusicPage #ppMusicTrack{font-size:18px;}html body.v3-app #ppMusicPage .pp-music-quick-actions button{font-size:10px!important;}}
+ @media(max-width:380px){#ppMusicPage #ppMusicNowCard .pp-music-art{width:76px;height:76px;flex-basis:76px;}#ppMusicPage #ppMusicNowCard .pp-music-player-surface{padding:11px!important;}#ppMusicPage #ppMusicTrack{font-size:18px;}}
+}
+</style>
+<style id="pp-music-three-actions">
+@media screen {
+html body #ppMusicPage #ppMusicVotePanel {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px;margin:10px 0 0;}
+html body #ppMusicPage #ppMusicVotePanel[hidden]{display:none!important;}
+html body.v3-app #ppMusicPage #ppMusicVotePanel button{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;gap:4px!important;padding:6px 3px!important;font-size:clamp(9px,2.7vw,12px)!important;white-space:nowrap;min-height:43px!important;}
+html body #ppMusicPage #ppMusicVotePanel #ppMusicVoteSkip{grid-column:auto;}
+html body #ppMusicPage #ppMusicVoteSkip>span:first-of-type{flex:0 1 auto;text-align:center;}
+html body #ppMusicPage #ppMusicVotePanel button svg{width:15px;height:15px;flex:0 0 15px;}
+html body #ppMusicPage #ppMusicVoteCount[hidden]{display:none!important;}
+html body #ppMusicPage #ppMusicVoteHint{grid-column:1/-1;}
 }
 </style>
 </body>
