@@ -6017,7 +6017,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   </div><!-- hero -->
   <div class="pp-music-next" id="ppMusicUpcoming" aria-labelledby="ppMusicUpcomingHeading">
    <div class="pp-music-queue-heading"><span class="pp-music-track-state" id="ppMusicUpcomingHeading">UP NEXT</span><span id="ppMusicQueueCount" class="pp-music-muted"></span></div>
-   <div id="ppMusicQueue" class="pp-music-list" role="list"></div><button id="ppMusicQueueExpand" type="button" aria-expanded="false" aria-controls="ppMusicQueue" hidden>Show full queue</button>
+   <div id="ppMusicQueue" class="pp-music-list" role="list"></div>
    <div id="ppMusicNextEmpty" class="pp-music-next-empty" hidden><span class="pp-music-next-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 11 7-11 7V5zm14 0v14"/></svg></span><strong id="ppMusicNextTitle">No queued requests</strong></div>
   </div>
   <div id="ppMusicPlayer" hidden></div>
@@ -6116,8 +6116,8 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
   <form id="ppMusicRequestForm" class="pp-music-form">
    <div class="pp-music-input-row"><div class="pp-music-field"><label for="ppMusicUrl">YouTube link</label><div class="pp-music-paste-wrap"><input type="url" id="ppMusicUrl" placeholder="YouTube link" autocomplete="off" maxlength="700" required><button type="button" id="ppMusicPaste" title="Paste YouTube link" aria-label="Paste YouTube link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h6"/></svg></button></div></div><div class="pp-music-field"><label for="ppMusicInitials">Initials</label><input id="ppMusicInitials" placeholder="WG" maxlength="12" autocomplete="off" autocapitalize="characters" required></div></div>
    <details class="pp-music-disclosure" id="ppMusicDedicationDetails"><summary>Add dedication (optional)</summary><div class="pp-music-detail"><label for="ppMusicDedication">Dedication · 100 characters</label><input id="ppMusicDedication" maxlength="100" autocomplete="off" placeholder="A shout-out to the team"></div></details>
-   <button class="pp-music-primary" id="ppMusicRequest" type="submit">+ Request once</button>
-   <button id="ppMusicRequestSave" type="submit">+ Request &amp; save to playlist</button>
+   <button class="pp-music-primary" id="ppMusicRequestSave" type="submit">+ Request &amp; save to playlist</button>
+   <button id="ppMusicRequest" type="submit">+ Request once</button>
   </form>
   <p id="ppMusicRequestStatus" class="pp-music-muted" role="status" aria-live="polite"></p>
   <p class="pp-music-muted">Initials are visible to other users.</p>
@@ -15354,7 +15354,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  $('ppMusicRoomSheet').addEventListener('pointerdown',e=>{roomSheetBackdropDown=e.target===$('ppMusicRoomSheet');});
  $('ppMusicRoomSheet').addEventListener('click',e=>{if(roomSheetBackdropDown&&e.target===$('ppMusicRoomSheet'))closeRoomSheet();roomSheetBackdropDown=false;});
  function musicResetExtras(){musicQueueExpanded=false;musicRequestOpen(false);musicHistoryRoom=null;musicLastHeard=null;musicRecent=[];musicRecentSignature='';closeRoomSheet();$('ppMusicRecent').open=false;$('ppMusicRecentCard').hidden=true;$('ppMusicRecentList').replaceChildren();$('ppMusicRequestStatus').textContent='';}
- function musicQueueView(count){const el=$('ppMusicQueueExpand');el.hidden=count<=1;el.setAttribute('aria-expanded',String(musicQueueExpanded));$('ppMusicOpenQueue').setAttribute('aria-expanded',String(musicQueueExpanded));el.textContent=musicQueueExpanded?'Show less':'Show all '+count+' requests';$('ppMusicQueue').classList.toggle('pp-queue-preview',!musicQueueExpanded);$('ppMusicUpcoming').classList.toggle('pp-queue-open',musicQueueExpanded);$('ppMusicQueueCount').textContent=count?count+' '+(count===1?'request':'requests'):'';}
+ function musicQueueView(count){$('ppMusicOpenQueue').setAttribute('aria-expanded',String(musicQueueExpanded));$('ppMusicQueue').classList.toggle('pp-queue-preview',!musicQueueExpanded);$('ppMusicUpcoming').classList.toggle('pp-queue-open',musicQueueExpanded);$('ppMusicQueueCount').textContent=count?count+' '+(count===1?'request':'requests'):'';}
  function musicRequestOpen(show){const dialog=$('ppMusicRequestDialog');if(show){if(!open||!room||dialog.open)return;dialog.showModal();}else if(dialog.open){dialog.close();}$('ppMusicOpenRequest').setAttribute('aria-expanded',String(dialog.open));}
  $('ppMusicRequestClose').addEventListener('click',()=>musicRequestOpen(false));
  $('ppMusicRequestDialog').addEventListener('close',()=>{$('ppMusicOpenRequest').setAttribute('aria-expanded',String($('ppMusicRequestDialog').open));});
@@ -15882,7 +15882,6 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function musicInputURL(value){try{const u=new URL(String(value).trim());if(u.protocol!=='https:')return null;let id=null;if(u.hostname==='youtu.be')id=u.pathname.split('/')[1];else if(['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)){id=u.pathname==='/watch'?u.searchParams.get('v'):/^\/(shorts|live|embed)\//.test(u.pathname)?u.pathname.split('/')[2]:null;}return /^[A-Za-z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:null;}catch(_){return null;}}
  function musicRequestFeedback(text,error=false){const el=$('ppMusicRequestStatus');el.textContent=text;el.classList.toggle('error',error);}
  function musicJump(id,focus=false){if(id==='ppMusicRequestCard'||id==='ppMusicInitials'||id==='ppMusicUrl'){musicRequestOpen(true);if(focus)$(id).focus();return;}const el=$(id);el.scrollIntoView({block:'start',behavior:window.ppReducedMotion?.matches?'auto':'smooth'});if(focus)el.focus({preventScroll:true});}
-  $('ppMusicQueueExpand').addEventListener('click',()=>{musicQueueExpanded=!musicQueueExpanded;musicQueueView(state?.queue?.length||0);});
   $('ppMusicOpenQueue').addEventListener('click',()=>{musicQueueExpanded=!musicQueueExpanded;musicQueueView(state?.queue?.length||0);});
   $('ppMusicOpenRequest').addEventListener('click',()=>{if(!$('ppMusicRequestDialog').open){musicRequestFeedback('');musicRequestOpen(true);}});
 
@@ -15906,7 +15905,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    }catch(err){lobbyMessage(err.message,true);}
    finally{lobbyAdding=false;lobbyAdd.disabled=false;lobbyUrl.disabled=false;lobbyAdd.textContent='+ Add to Staff Playlist';}
  });
- $('ppMusicRequestForm').addEventListener('submit',e=>{e.preventDefault();const button=e.submitter||$('ppMusicRequest');void enqueue($('ppMusicUrl').value.trim(),button,button.id==='ppMusicRequestSave');});
+ $('ppMusicRequestForm').addEventListener('submit',e=>{e.preventDefault();const button=e.submitter||$('ppMusicRequestSave');void enqueue($('ppMusicUrl').value.trim(),button,button.id==='ppMusicRequestSave');});
  $('ppMusicThumbnail').addEventListener('load',()=>{const img=$('ppMusicThumbnail');if(appearanceVideo&&img.getAttribute('src')==='https://i.ytimg.com/vi/'+appearanceVideo+'/mqdefault.jpg')img.hidden=false;});
  $('ppMusicThumbnail').addEventListener('error',()=>{$('ppMusicThumbnail').hidden=true;});
  function setHostSetup(value){hostSetup=value;if(value)openRoomSheet();if(!value)$('ppMusicPermission').checked=false;render();if(value)bounceMusic($('ppMusicHostLogin'));}
@@ -17489,7 +17488,6 @@ html body.v3-app #productDatabasePanel #productDbList .pp-product-db-actions > b
  #ppMusicPage .pp-music-queue-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;}
  #ppMusicPage #ppMusicQueueCount{font-size:11px!important;}
  #ppMusicPage #ppMusicQueue.pp-queue-preview>.pp-music-list-row:nth-child(n+3){display:none!important;}
- html body.v3-app #ppMusicPage #ppMusicQueueExpand{min-height:35px!important;font-size:11px!important;padding:5px 8px!important;}
  #ppMusicPage #ppMusicPaste svg{width:17px;height:17px;flex:none;}
  #ppMusicPage #ppMusicVotePanel{margin:10px 0 0;}
  #ppMusicPage #ppMusicRequestCard,#ppMusicPage #ppMusicSearch,#ppMusicPage #ppMusicInitials{scroll-margin-top:100px;scroll-margin-bottom:120px;}
