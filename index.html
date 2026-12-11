@@ -6124,7 +6124,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
  </div>
  <div class="pp-music-card pp-music-library-card">
   <div id="ppMusicLibrary" class="pp-music-library pp-music-search-first"><div class="pp-music-heading pp-music-library-heading"><h2><button id="ppMusicBrowse" type="button" aria-expanded="false" aria-controls="ppMusicPlaylist" aria-label="Browse full staff playlist"><span>Music library <span id="ppMusicPlaylistCount" class="pp-music-count" hidden>0</span></span><span class="pp-music-library-chevron" aria-hidden="true"></span></button></h2></div><div class="pp-music-detail">
-   <div class="pp-music-library-filters" role="group" aria-label="Music library filters"><button type="button" id="ppMusicAllFilter" aria-pressed="true"><span>All songs</span><small id="ppMusicAllCount">0</small></button><button type="button" id="ppMusicLikedFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V21m0-12h3l4-6c2 0 3 1 2 4l-1 2h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7M2 21h5V9H2z"/></svg><span>Liked</span><small id="ppMusicFavouritesCount">0</small></button><button type="button" id="ppMusicDislikedFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15V3m0 12h3l4 6c2 0 3-1 2-4l-1-2h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7M2 3h5v12H2z"/></svg><span>Disliked</span><small id="ppMusicDislikesCount">0</small></button></div>
+   <div class="pp-music-library-filters" role="group" aria-label="Music library filters"><button type="button" id="ppMusicAllFilter" aria-pressed="true"><span>ALL</span><small id="ppMusicAllCount">0</small></button><button type="button" id="ppMusicLikedFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V21m0-12h3l4-6c2 0 3 1 2 4l-1 2h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7M2 21h5V9H2z"/></svg><span>Liked</span><small id="ppMusicFavouritesCount">0</small></button><button type="button" id="ppMusicDislikedFilter" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15V3m0 12h3l4 6c2 0 3-1 2-4l-1-2h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7M2 3h5v12H2z"/></svg><span>Disliked</span><small id="ppMusicDislikesCount">0</small></button></div>
    <label class="pp-music-search-label" for="ppMusicSearch">Search music library</label><div class="pp-music-search-wrap"><svg class="pp-music-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="ppMusicSearch" type="search" placeholder="Search songs or artists" autocomplete="off" aria-controls="ppMusicPlaylist"><button id="ppMusicClearSearch" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
    <div id="ppMusicPlaylistAdmin" class="pp-music-admin">
     <button id="ppMusicManage" type="button">Manage playlist</button>
@@ -15490,9 +15490,9 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    }while(title!==previous);
    return title||original;
  }
- let likedOnly=false,dislikedOnly=false,libraryExpanded=false,lobbyPlaylist=null,upcomingSignature='';
+ let likedOnly=false,dislikedOnly=false,libraryExpanded=true,lobbyPlaylist=null,upcomingSignature='';
  function visibleLibrary(){return room?(state?.playlist||[]):(lobbyPlaylist||[]);}
- function resetLibraryView(){upcomingSignature='';$('ppMusicQueue').replaceChildren();$('ppMusicNextEmpty').hidden=true;libraryExpanded=false;likedOnly=false;dislikedOnly=false;$('ppMusicSearch').value='';lastSignature='';}
+ function resetLibraryView(){upcomingSignature='';$('ppMusicQueue').replaceChildren();$('ppMusicNextEmpty').hidden=true;libraryExpanded=true;likedOnly=false;dislikedOnly=false;$('ppMusicSearch').value='';lastSignature='';}
  function libraryItem(url){return visibleLibrary().find(t=>t.url===url)||favourites.get(url)||dislikes.get(url);}
  function libraryMatches(items,query,liked,disliked,expanded){
    if(liked||disliked){const saved=liked?favourites:dislikes;const staff=new Map(items.map(t=>[t.url,t]));items=[...saved.values()].map(t=>staff.get(t.url)||t);}
@@ -15505,7 +15505,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    const list=$('ppMusicPlaylist'), browse=$('ppMusicBrowse'), help=$('ppMusicLibraryHint');
    const items=libraryMatches(visibleLibrary(),query,likedOnly,dislikedOnly,libraryExpanded);
    const mode=likedOnly?'Liked songs':dislikedOnly?'Disliked songs':query?'Search results':'All songs';
-   $('ppMusicAllCount').textContent=!room&&lobbyPlaylist===null?'…':String(visibleLibrary().length);
+   const loading=room?!Array.isArray(state?.playlist):lobbyPlaylist===null;
+   $('ppMusicAllCount').textContent=loading?'…':String(visibleLibrary().length);
    $('ppMusicFavouritesCount').textContent=String(favourites.size);$('ppMusicDislikesCount').textContent=String(dislikes.size);
    $('ppMusicAllFilter').setAttribute('aria-pressed',String(!likedOnly&&!dislikedOnly));
    $('ppMusicLikedFilter').setAttribute('aria-pressed',String(likedOnly));$('ppMusicDislikedFilter').setAttribute('aria-pressed',String(dislikedOnly));
@@ -15515,9 +15516,9 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    browse.setAttribute('aria-label',visible?'Collapse music library':'Browse music library');
    $('ppMusicClearSearch').hidden=!$('ppMusicSearch').value;
    list.hidden=!visible;
-   const summary=!room&&lobbyPlaylist===null&&!likedOnly&&!dislikedOnly?'Loading Staff Playlist…':visible?items.length+' '+(items.length===1?'song':'songs')+(query?' found':''):'Search or tap All songs to browse.';
+   const summary=loading&&!likedOnly&&!dislikedOnly?'Loading Staff Playlist…':visible?items.length+' '+(items.length===1?'song':'songs')+(query?' found':''):'Search or tap All to browse.';
    if(help.textContent!==summary)help.textContent=summary;
-   return {visible,items};
+   return {visible,items,loading};
  }
  function musicMorphActive(el){return !!el?.querySelector('.pp-action-morph-source');}
  function musicActionMotion(button,kind){
@@ -15577,8 +15578,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    mixRender();voiceRender();djRender();
    const query=$('ppMusicSearch').value.trim().toLowerCase();
    const view=renderLibraryView(query);
-   const signature=JSON.stringify([view.items,[...favourites.keys()],[...dislikes.keys()],state?.like_counts,state?.dislike_counts,hosting,!!playlistPassword,query,likedOnly,dislikedOnly,libraryExpanded]);
-   if(signature!==lastSignature){if(!musicMorphActive($('ppMusicPlaylist')))lastSignature=signature;if(view.visible)renderList($('ppMusicPlaylist'),view.items,true,likedOnly?'No matching liked songs.':dislikedOnly?'No matching disliked songs.':query?'No matching songs.':'No saved songs yet.');else if(!musicMorphActive($('ppMusicPlaylist')))$('ppMusicPlaylist').replaceChildren();}
+   const signature=JSON.stringify([view.loading,view.items,[...favourites.keys()],[...dislikes.keys()],state?.like_counts,state?.dislike_counts,hosting,!!playlistPassword,query,likedOnly,dislikedOnly,libraryExpanded]);
+   if(signature!==lastSignature){if(!musicMorphActive($('ppMusicPlaylist')))lastSignature=signature;if(view.visible)renderList($('ppMusicPlaylist'),view.items,true,view.loading&&!likedOnly&&!dislikedOnly?'Loading Staff Playlist…':likedOnly?'No matching liked songs.':dislikedOnly?'No matching disliked songs.':query?'No matching songs.':'No saved songs yet.');else if(!musicMorphActive($('ppMusicPlaylist')))$('ppMusicPlaylist').replaceChildren();}
  }
  function renderUpcoming(){
    const queue=Array.isArray(state?.queue)?state.queue:[],autoNext=queue.length?null:plannedAutoNext(),upcoming=queue.length?queue:autoNext?[{...autoNext,source:'auto'}]:[];
