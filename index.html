@@ -3,6 +3,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<!-- Startup: prevent the legacy shell from painting before the current interface is ready. -->
+<style id="pp-startup-visibility">@media screen{html[data-pp-starting] body{opacity:0!important;pointer-events:none!important;}}</style>
+<script id="pp-startup-guard">(function(){var root=document.documentElement;root.setAttribute('data-pp-starting','');function reveal(){root.removeAttribute('data-pp-starting');}document.addEventListener('DOMContentLoaded',reveal,{once:true});window.addEventListener('pageshow',reveal,{once:true});})();</script>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <title>PALLET NOTE GENERATOR</title>
 <script id="pp-reduced-motion-v388">
@@ -128,8 +131,8 @@ textarea { min-height:65px; resize:vertical; }
 .single-mixed-row { display:grid; grid-template-columns:minmax(0,1fr) 21mm 3mm 47mm; gap:1mm; height:48mm; min-height:0; padding-top:2mm; }
 :is(#singleSheet,:is(#soldSheet,#pendingSheet)) .single-mixed-row > .mixed-code { grid-column:1; }
 :is(#singleSheet,:is(#soldSheet,#pendingSheet)) .single-mixed-row > .mixed-qr { grid-column:2; }
-:is(#singleSheet,:is(#soldSheet,#pendingSheet)) .single-mixed-row > .greybar { grid-column:3; }
-:is(#singleSheet,:is(#soldSheet,#pendingSheet)) .single-mixed-row > .qty-cells { grid-column:4; }
+
+
 .single-mixed-row .mixed-code span { font-size:26pt; }
 .single-mixed-row .qty-cells span { font-size:29pt; }
 .single-info { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1.25fr 1fr; gap:3mm; flex:1; min-height:0; padding-top:3mm; }
@@ -179,8 +182,8 @@ textarea { min-height:65px; resize:vertical; }
 .basket-single-sheet .qty-cells { background:linear-gradient(to right,transparent calc(33.333% - .75px),#111 calc(33.333% - .75px),#111 calc(33.333% + .75px),transparent calc(33.333% + .75px),transparent calc(66.666% - .75px),#111 calc(66.666% - .75px),#111 calc(66.666% + .75px),transparent calc(66.666% + .75px)); }
 .basket-single-sheet .single-mixed-row > .mixed-code { grid-column:1; }
 .basket-single-sheet .single-mixed-row > .mixed-qr { grid-column:2; }
-.basket-single-sheet .single-mixed-row > .greybar { grid-column:3; }
-.basket-single-sheet .single-mixed-row > .qty-cells { grid-column:4; }
+
+
 .basket-single-sheet .single-mixed-row { grid-template-columns:minmax(0,1fr) 21mm 3mm 47mm; }
 .basket-single-sheet .mixed-code { display:flex!important; width:100%; min-width:0; overflow:hidden; padding:0; }
 .basket-single-sheet .mixed-code > span { display:flex; flex:0 0 calc(100% / 13); width:calc(100% / 13); max-width:calc(100% / 13); min-width:0; box-sizing:border-box; border:0; border-right:1.5px solid #111; }
@@ -1275,7 +1278,7 @@ textarea { min-height:65px; resize:vertical; }
   grid-template-rows:minmax(0,1fr)!important;gap:1.5mm!important;
   height:100%!important;min-height:0!important;overflow:hidden!important;
 }
-.sheet:is(#mixedSheet,.basket-mixed-sheet) .multi-stable-divider {display:none!important;}
+
 .sheet:is(#mixedSheet,.basket-mixed-sheet) .multi-stable-code,
 .sheet:is(#mixedSheet,.basket-mixed-sheet) .multi-stable-qty {
   position:relative!important;grid-row:1!important;min-width:0!important;
