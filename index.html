@@ -13844,6 +13844,17 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
  },true);
  // One common CSS contract within previously embedded module shadow trees.
  const moduleCss=`
+ /* Stage 5: match the main interface typeface inside the integrated generators. */
+ @layer ppInterfaceTypography {
+  @media screen {
+   #printout {font-family:var(--site-font,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif)!important;}
+   :host, .module-document, .module-body,
+   .module-body :not(:where(.a4-preview-paper,.a4-preview-paper *,#printout,#printout *,#preview,#preview *,svg,svg *,canvas)) {
+    font-family:"PalletCalibriBold",Calibri,Carlito,sans-serif!important;
+   }
+  }
+ }
+
  @media screen {
  :host{--v3-accent:var(--user-accent,#3478f6)}
  .module-document{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;background:transparent!important;color:var(--v3-text,#f5f5f7)!important}
@@ -18001,6 +18012,17 @@ html body.v3-app #ppMusicPage #ppMusicRoomSheet #ppMusicManage{display:flex!impo
 #ppMusicPage #ppMusicRoomSheet #ppMusicManage svg{flex:none;}
 #ppMusicPage #ppMusicRoomSheet #ppMusicAdminForm{margin:0 0 8px;}
 
+
+/* Stage 5: one interface typeface; preserve every existing document and print style. */
+@layer ppInterfaceTypography {
+ @media screen {
+  #basketPrint,#bayPrintSheet,#pendingSecondPreviewSheet {font-family:var(--v3-font,system-ui,-apple-system,"Segoe UI",Arial,sans-serif)!important;}
+  html, body,
+  body :not(:where(.sheet,.sheet *, .scan-sheet,.scan-sheet *, #basketPrint,#basketPrint *, #bayPrintSheet,#bayPrintSheet *, #pendingSecondPreviewSheet,#pendingSecondPreviewSheet *, svg,svg *, canvas)) {
+   font-family:"PalletCalibriBold",Calibri,Carlito,sans-serif!important;
+  }
+ }
+}
 </style>
 </body>
 </html>
