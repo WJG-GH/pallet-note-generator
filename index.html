@@ -16230,7 +16230,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   djEngineLoading=djEngineRequest('speak','Staff Radio voice check.').then(wav=>{if(!(wav instanceof ArrayBuffer)||wav.byteLength<44)throw Error('Voice check failed');djEngineReady=true;if(!djActive&&djUsesGenerated()&&djSettings.enabled&&djUnlocked){djNotice='Audio voice ready';djRender();}}).catch(e=>{djEngineReady=false;if(djUsesGenerated()&&djSettings.enabled){djNotice='Title voice unavailable · Backup DJ ready';djRender();}throw e;}).finally(()=>{djEngineLoading=null;});return djEngineLoading;
  }
  function djReleaseGenerated(a){if(!a?.generated)return;clearInterval(a.audioWatch);if(a.audioSource){a.audioSource.onended=null;try{a.audioSource.stop();a.audioSource.disconnect();}catch(_){}a.audioSource=null;}for(const [ev,fn] of a.audioHandlers||[])djAudio.removeEventListener(ev,fn);try{djAudio.pause();}catch(_){}if(a.wavURL){djAudio.removeAttribute('src');try{djAudio.load();}catch(_){}URL.revokeObjectURL(a.wavURL);a.wavURL=null;}a.audioHandlers=[];}
- function djGeneratedStarted(a){if(djActive!==a||a.started)return;a.started=true;djBridgeStarted(a);if(a.kokoro&&!a.bridge&&!a.intercom&&!a.preview&&!a.reminder&&activePlayback(a.p)){djLastId=a.p.id;djStationCount++;if(a.p.djRetryClip?.withTime)djLastTimeAnnouncement=Date.now();a.p.djRetryClip=null;}djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Audio timed out · Test DJ voice'),a.intercom?35000:25000);djRender();bounceMusic($('ppRadioSpeaking'));}
+ function djGeneratedStarted(a){if(djActive!==a||a.started)return;a.started=true;djTrackSpeechStarted(a);djBridgeStarted(a);if(a.kokoro&&!a.bridge&&!a.intercom&&!a.preview&&!a.reminder&&activePlayback(a.p)){djLastId=a.p.id;djStationCount++;a.p.djRetryClip=null;}djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Audio timed out · Test DJ voice'),a.intercom?35000:25000);djRender();bounceMusic($('ppRadioSpeaking'));}
  // Kokoro produces mono 16-bit PCM WAV. Play through a persistent Web Audio
  // context on iOS so switching the YouTube video does not replace its media element.
  function djKPlayContext(a,wav){
@@ -16359,8 +16359,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const index=upcoming.findIndex(item=>!djKPrepared.has(djKClipKey(item)));if(index<0||index===1&&p.duration-p.lastPos<30)return;
   const item=upcoming[index],key=djKClipKey(item),voice=djKVoice();
   // A speculative second clip deliberately omits time checks, which could be stale by airtime.
-  const withTime=index===0&&!djIsDiscovery(item)&&!item.dedication&&Date.now()-djLastTimeAnnouncement>=1800000;
-  const line=djSongLine(item,{},withTime),entry={key,line,withTime,wav:null};djKPrepared.set(key,entry);
+  const withTime=index===0&&p.duration-p.lastPos<=90&&djTimeEligible(item);
+  const line=djSongLine(item,{},withTime),entry={key,line,withTime,preparedAt:Date.now(),wav:null};djKPrepared.set(key,entry);
   djKRequest(line,voice,90000).then(wav=>{if(djKPrepared.get(key)===entry&&djKVoice()===voice){entry.wav=wav;}if(voiceLoaded)voiceTryPlay();}).catch(()=>{if(djKPrepared.get(key)===entry)djKPrepared.delete(key);if(voiceLoaded)voiceTryPlay();});
  }
  function djKPlay(a,wav){
@@ -16394,7 +16394,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   a.timer=setTimeout(retire,90000);
   djKRequest(a.line,voice,90000).then(wav=>{if(!pending||djActive!==a||djKVoice()!==voice)return;pending=false;clearTimeout(a.timer);a.preparing=false;
    if(!a.intercom&&(!activePlayback(a.p)||a.p.ended||document.hidden||!running||a.p.lastPos>35&&!a.reminder)){djComplete(a);return;}
-   if(!a.intercom&&!a.reminder&&!a.preview&&a.p)a.p.djRetryClip={wav,line:a.line,withTime:false};
+   if(!a.intercom&&!a.reminder&&!a.preview&&a.p)a.p.djRetryClip={wav,line:a.line,withTime:a.withTime,preparedAt:a.preparedAt};
+   if(a.withTime&&!djTimeClipValid({withTime:true,preparedAt:a.preparedAt},state.current)){if(a.p)a.p.djRetryClip=null;djComplete(a);return;}
    djKInfo('Kokoro · local AI voice');djKPlay(a,wav);
   }).catch(retire);return true;
  }
@@ -16512,14 +16513,14 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(hosting&&voiceLoaded&&voiceLoaded===voiceNotes[0]?.id&&voiceBlockedId!==voiceLoaded){voiceTryPlay();if(voicePlaying){voiceResume=voiceResume||canResume;return;}}
   if(canResume&&!voicePlaying&&playerStateValue()!==1)startVideo(resumePlayer);
  }
- function djSpeak(line,p,preview=false,resumeAfterPreview=false,afterIntro=null,sender='',manual=false,reminder=false,bridge=null,preparedWav=null){
+ function djSpeak(line,p,preview=false,resumeAfterPreview=false,afterIntro=null,sender='',manual=false,reminder=false,bridge=null,preparedWav=null,withTime=false){
   const intercom=typeof afterIntro==='function';
   if(!djSupported||(!intercom&&!djSettings.enabled)||!hosting||!open||document.hidden||djActive||voiceActionBusy||voicePending)return false;
   if(intercom?(!voicePlaying||voiceEnabled!==true||voiceToggleBusy):(voicePlaying||(voiceNotes.length&&voiceBlockedId!==voiceNotes[0]?.id)))return false;
   if(!intercom&&!preview&&!activePlayback(p))return false;
   const baseline=intercom?(voiceVolumeBaseline??djRise?.original??mixFade?.original):(djRise?.original??mixFade?.original);
   if(!bridge){djRiseCancel();mixRestore();}
-  const a={preparedWav,bridgeOriginalVolume:baseline,p,id:state?.current?.id||null,line,preview,intercom,afterIntro,sender,reminder,bridge,resumeAfterPreview,resume:intercom?voiceResume:!bridge&&!!(p&&activePlayback(p)&&running&&playerStateValue()===1),timer:0,launch:0,started:false,utterance:null};
+  const a={preparedWav,withTime:!!(bridge?.withTime||withTime),preparedAt:Date.now(),bridgeOriginalVolume:baseline,p,id:state?.current?.id||null,line,preview,intercom,afterIntro,sender,reminder,bridge,resumeAfterPreview,resume:intercom?voiceResume:!bridge&&!!(p&&activePlayback(p)&&running&&playerStateValue()===1),timer:0,launch:0,started:false,utterance:null};
   if(djKVoice())return djKSpeak(a,manual);
   if(djUsesGenerated())return djSpeakGenerated(a);
   return djSpeakNative(a,manual);
@@ -16537,7 +16538,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
     if(!djDuck(a))widget.pauseVideo();
     else if(a.intercom&&activePlayback(a.p)&&playerStateValue()===2)startVideo(a.p);
    }
-   u.onstart=()=>{if(djActive!==a)return;if(a.waitingForVoice){a.waitingForVoice=false;if(!activePlayback(a.p)||actualVideo()!==a.p.video||!running||document.hidden){djStop(false);return;}if(playerStateValue()===1&&!djDuck(a))try{widget.pauseVideo();}catch(_){}}a.started=true;djBridgeStarted(a);djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Voice timed out · Test DJ voice'),a.intercom?35000:25000);djRender();bounceMusic($('ppRadioSpeaking'));};
+   u.onstart=()=>{if(djActive!==a)return;if(a.waitingForVoice){a.waitingForVoice=false;if(!activePlayback(a.p)||actualVideo()!==a.p.video||!running||document.hidden){djStop(false);return;}if(playerStateValue()===1&&!djDuck(a))try{widget.pauseVideo();}catch(_){}}a.started=true;djTrackSpeechStarted(a);djBridgeStarted(a);djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Voice timed out · Test DJ voice'),a.intercom?35000:25000);djRender();bounceMusic($('ppRadioSpeaking'));};
    u.onend=()=>djComplete(a,a.started?'':'Voice did not start · Test DJ voice');
    u.onerror=e=>djComplete(a,(e.error==='not-allowed'?'Voice blocked · Tap Test DJ voice':e.error==='voice-unavailable'||e.error==='language-unavailable'?'Select another DJ voice':'DJ error: '+(e.error||'unknown')+' · Test DJ voice'));
    a.timer=setTimeout(()=>djComplete(a,'Voice did not start · Test DJ voice'),a.waitingForVoice?4000:7000);
@@ -16630,7 +16631,27 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   return djStationIdentity()+' '+djPick(isAuto?'station-track-auto':'station-track-request',lines).line;
  }
  function djIntercomPhrase(initials){const by=djLetters(initials).join(' ');return by?djPick('intercom-text',djIntercomPrefixes).line.replace(/Staff Radio/g,()=>djStationName())+' '+by+'.':'We have a staff announcement.';}
- let djLastTimeAnnouncement=0;
+ // Room-scoped DJ time checks, persisted across reloads. Only audible speech
+ // consumes the allowance; preparing a speculative clip does not.
+ const djTimeGap=60*60*1000,djTimeIntroGap=6;
+ let djTimeScope=null,djTimeState=null;
+ function djTimeHistory(now=Date.now()){
+  const scope='png-dj-time-v2:'+String(room?.room||'local');
+  if(scope!==djTimeScope||!djTimeState){
+   djTimeScope=scope;let saved=null;try{saved=JSON.parse(localStorage.getItem(scope)||'null');}catch(_){}
+   djTimeState={last:Number.isFinite(saved?.last)&&saved.last>0&&saved.last<=now?saved.last:now,normal:Number.isFinite(saved?.normal)?Math.max(0,Math.min(djTimeIntroGap,saved.normal)):0};djSaveTimeHistory();
+  }
+  return djTimeState;
+ }
+ function djSaveTimeHistory(){try{localStorage.setItem(djTimeScope,JSON.stringify(djTimeState));}catch(_){}}
+ function djTimeEligible(item,now=Date.now()){
+  const h=djTimeHistory(now);return !djIsDiscovery(item)&&!item?.dedication&&now-h.last>=djTimeGap&&h.normal>=djTimeIntroGap;
+ }
+ function djTimeClipValid(clip,item,now=Date.now()){return !clip?.withTime||(djTimeEligible(item,now)&&Number.isFinite(clip.preparedAt)&&now-clip.preparedAt<=120000);}
+ function djTrackSpeechStarted(a){
+  if(a.timeAccounted||a.preview||a.intercom||a.reminder)return;a.timeAccounted=true;
+  const h=djTimeHistory();if(a.withTime&&!a.fallback){h.last=Date.now();h.normal=0;}else h.normal=Math.min(djTimeIntroGap,h.normal+1);djSaveTimeHistory();
+ }
  function djTimePhrase(now=new Date()){
   const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'numeric',minute:'2-digit',hour12:true}).format(now).replace(/am/i,' A M').replace(/pm/i,' P M');
   const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',hourCycle:'h23'}).format(now));
@@ -16659,8 +16680,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const {title,artist}=djTrackName(item,info),by=djLetters(item?.requested_by).join(' '),name=title+(artist&&title!=='another song'?' by '+artist:'');
   if(djIsDiscovery(item))return djDiscoveryPhrase(name);
   const request=by?', requested by '+by:'',from=by?', a request from '+by:'',pick=by?', picked by '+by:'';
-  const auto=[`Up next on Staff Radio, ${name}.`,`Keeping the music going, here's ${name}, from the Staff Playlist.`,`Time for another Staff Radio favourite. ${name}, coming right up.`,`Let's get straight into ${name}.`,`Here's another selection from the Staff Playlist, ${name}.`,`Next in the mix, ${name}.`,`You're tuned in to Staff Radio. Here's ${name}.`,`And the music continues with ${name}.`,`Coming your way now, ${name}.`,`Back to the tunes, with ${name}.`,`Another one for the team. Here's ${name}.`,`On Staff Radio, it's time for ${name}.`,`Taking us into the next track, ${name}.`,`Here comes ${name}, from our Staff Playlist.`,`Let's keep those tunes coming. This is ${name}.`,`Next up, we've got ${name}.`];
-  const requested=[`Up next, ${name}${request}.`,`You're listening to Staff Radio. Here's ${name}${from}.`,`Coming right up, ${name}${pick}.`,`Next in the queue, ${name}${request}.`,by?`This one's a choice from ${by}. Here's ${name}.`:`Here's the next track, ${name}.`,by?`Over to a request from ${by}, with ${name}.`:`Coming your way, ${name}.`,`Keeping the tunes coming, here's ${name}${request}.`,by?`Thanks for the request, ${by}. This is ${name}.`:`Thanks for listening. This is ${name}.`,`We've got ${name} coming your way${request}.`,by?`A pick from ${by} is next. ${name}.`:`Another pick is next. ${name}.`,`Staff Radio, with ${name}${from}.`,by?`Let's get to that request from ${by}. Here's ${name}.`:`Let's get to the next song. Here's ${name}.`,`Taking us into the next track, ${name}${pick}.`,`And now, ${name}${request}.`,by?`Next up, a selection from ${by}. This is ${name}.`:`Next up, this is ${name}.`,`Back to the music, with ${name}${from}.`];
+  const auto=[`Up next on Staff Radio, ${name}.`,`Keeping the music going, here's ${name}, from the Staff Playlist.`,`Time for another Staff Radio favourite. ${name}, coming right up.`,`Let's get straight into ${name}.`,`Here's another selection from the Staff Playlist, ${name}.`,`Next in the mix, ${name}.`,`You're tuned in to Staff Radio. Here's ${name}.`,`And the music continues with ${name}.`,`Coming your way now, ${name}.`,`Back to the tunes, with ${name}.`,`Another one for the team. Here's ${name}.`,`On Staff Radio, it's time for ${name}.`,`Taking us into the next track, ${name}.`,`Here comes ${name}, from our Staff Playlist.`,`Let's keep those tunes coming. This is ${name}.`,`Next up, we've got ${name}.`,`A little something to keep the shift moving. Here's ${name}.`,`Straight out of the music library, this is ${name}.`,`Wherever you're working, here's ${name} for you.`,`Let's keep the good music rolling with ${name}.`,`On the air and into our next tune, ${name}.`,`One for everyone working away. This is ${name}.`,`Here's something from the mix, ${name}.`,`More music for the team. Coming up, ${name}.`];
+  const requested=[`Up next, ${name}${request}.`,`You're listening to Staff Radio. Here's ${name}${from}.`,`Coming right up, ${name}${pick}.`,`Next in the queue, ${name}${request}.`,by?`This one's a choice from ${by}. Here's ${name}.`:`Here's the next track, ${name}.`,by?`Over to a request from ${by}, with ${name}.`:`Coming your way, ${name}.`,`Keeping the tunes coming, here's ${name}${request}.`,by?`Thanks for the request, ${by}. This is ${name}.`:`Thanks for listening. This is ${name}.`,`We've got ${name} coming your way${request}.`,by?`A pick from ${by} is next. ${name}.`:`Another pick is next. ${name}.`,`Staff Radio, with ${name}${from}.`,by?`Let's get to that request from ${by}. Here's ${name}.`:`Let's get to the next song. Here's ${name}.`,`Taking us into the next track, ${name}${pick}.`,`And now, ${name}${request}.`,by?`Next up, a selection from ${by}. This is ${name}.`:`Next up, this is ${name}.`,`Back to the music, with ${name}${from}.`,by?`${by} has chosen our next tune. This is ${name}.`:`Our next tune is ${name}.`,by?`A shout out to ${by} for this one. Here's ${name}.`:`Here's one for the team, ${name}.`,`Keeping the shift moving with ${name}${request}.`,by?`This one's going out to the team, courtesy of ${by}. ${name}.`:`This one's going out to the team. ${name}.`,`Another listener selection, ${name}${from}.`,by?`Handing the music choices over to ${by}. Here's ${name}.`:`Here's another listener selection, ${name}.`,`On ${djStationName()}, we've got ${name}${pick}.`,`Let's hear what's been requested. This is ${name}${from}.`];
   if(djStationCount%3===0)return djStationTrackIntro(name,by,item?.source==='auto');
   return djPick(item?.source==='auto'?'music-auto':'music-request',item?.source==='auto'?auto:requested).line.replace(/Staff Radio/g,()=>djStationName());
  }
@@ -16707,7 +16728,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function djBridgeStarted(a){
   const plan=a.bridge;if(!plan||plan.started)return;
-  plan.started=true;a.bridgeStartedClock=performance.now();plan.startedAtPos=a.p?.lastPos;djStationCount++;if(plan.withTime)djLastTimeAnnouncement=Date.now();
+  plan.started=true;a.bridgeStartedClock=performance.now();plan.startedAtPos=a.p?.lastPos;djStationCount++;
   if(!a.incoming&&activePlayback(a.p)&&running&&widgetReady&&playerStateValue()===1){
    a.resume=true;
    if(mixFade?.p===a.p)a.bridgeOriginalVolume=mixFade.original;
@@ -16730,9 +16751,10 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    plan={url:item.url,item,key,frequency:f,selected,started:false,withTime:false,waiting:selected};p.bridgePlan=plan;
   }
   if(!plan.selected||!plan.waiting)return false;
-  plan.withTime=!djIsDiscovery(item)&&!(item.source==='request'&&item.dedication)&&Date.now()-djLastTimeAnnouncement>=1800000&&(!djUsesGenerated()||djEngineReady);
+  plan.withTime=djTimeEligible(item)&&(!djUsesGenerated()||djEngineReady);
   if(djKVoice()){
    const clipKey=djKClipKey(item),pre=djKPrepared.get(clipKey);
+   if(pre?.wav&&!djTimeClipValid(pre,item)){djKPrepared.delete(clipKey);return false;}
    if(!pre?.wav){djKInfo('Preparing AI speech · continuing music');return false;}
    // Allow for leading silence and device audio startup. Longer intros should
    // have several seconds on the outgoing track; short clips get a smaller lead.
@@ -16759,15 +16781,15 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(p.lastPos>35){djLastId=p.id;return false;}
   if(Date.now()<(p.djRetryAt||0))return false;
   if(djKVoice()){
-   const key=djKClipKey(state.current),pre=p.djRetryClip||djKPrepared.get(key);
-   if(pre?.wav){p.djRetryClip=pre;const started=djSpeak(pre.line,p,false,false,null,'',false,false,null,pre.wav);if(started){djKPrepared.delete(key);}return started;}
+   const key=djKClipKey(state.current);let pre=p.djRetryClip||djKPrepared.get(key);
+   if(pre&&!djTimeClipValid(pre,state.current)){p.djRetryClip=null;djKPrepared.delete(key);pre=null;}
+   if(pre?.wav){p.djRetryClip=pre;const started=djSpeak(pre.line,p,false,false,null,'',false,false,null,pre.wav,pre.withTime);if(started){djKPrepared.delete(key);}return started;}
    if(!djKReady||djKJob||Date.now()<djKRetryAt)return false;
   }
   let info={};try{info=widget.getVideoData?.()||{};}catch(_){}
   if(!info.title&&(!state.current.title||/^YouTube video(?:\s|$)/i.test(state.current.title))&&p.lastPos<2)return false;
-  const hasDedication=state.current.source==='request'&&!!state.current.dedication;
-  const withTime=!djIsDiscovery(state.current)&&!hasDedication&&Date.now()-djLastTimeAnnouncement>=1800000&&(!djUsesGenerated()||djEngineReady);
-  const started=djSpeak(djSongLine(state.current,info,withTime),p);if(started&&!djKVoice()){djLastId=p.id;djStationCount++;if(withTime)djLastTimeAnnouncement=Date.now();}return started;
+  const withTime=djTimeEligible(state.current)&&(!djUsesGenerated()||djEngineReady);
+  const started=djSpeak(djSongLine(state.current,info,withTime),p,false,false,null,'',false,false,null,null,withTime);if(started&&!djKVoice()){djLastId=p.id;djStationCount++;}return started;
  }
  djVoiceList();djFrequency.value=djSettings.frequency;djMix.value=djSettings.mix;if(djIOS){$('ppRadioMixHint').hidden=false;$('ppRadioIOSHint').hidden=false;}
  $('ppRadioExpand').addEventListener('click',()=>{if(!djToggle.checked||!hosting)return;djOptionsOpen=!djOptionsOpen;djRender();if(djOptionsOpen)bounceMusic($('ppRadioSettings'));});
