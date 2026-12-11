@@ -10156,15 +10156,6 @@ body.theme-light .category-manager {background:#f8fafc;color:#172334;border-colo
 .database-bottom-nav-label {display:none;}
 @media print {.database-bottom-nav-label{display:none!important;}}
 </style>
-<script id="database-single-navigation-tab-script">
-(function(){
- const el=document.createElement('div');
- el.className='database-bottom-nav-label';
- el.setAttribute('aria-label','Current page: Database');
- el.innerHTML='<span>DATABASE</span>';
- document.body.appendChild(el);
-})();
-</script>
 <style id="settings-single-navigation-tab">@media screen and (max-width:650px) {
  body.settings-page.nav-position-top > .mobile-top-nav-row > .tabs {
    display:flex!important;align-items:center!important;justify-content:center!important;
@@ -10198,15 +10189,6 @@ body.theme-light .category-manager {background:#f8fafc;color:#172334;border-colo
 .settings-bottom-nav-label {display:none;}
 @media print {.settings-bottom-nav-label{display:none!important;}}
 </style>
-<script id="settings-single-navigation-tab-script">
-(function(){
- const el=document.createElement('div');
- el.className='settings-bottom-nav-label';
- el.setAttribute('aria-label','Current page: Settings');
- el.innerHTML='<span>SETTINGS</span>';
- document.body.appendChild(el);
-})();
-</script>
 <style id="stock-count-single-navigation-tab">@media screen and (max-width:650px) {
  body.stock-count-page.nav-position-top > .mobile-top-nav-row > .tabs {
    display:flex!important;align-items:center!important;justify-content:center!important;
@@ -10240,15 +10222,6 @@ body.theme-light .category-manager {background:#f8fafc;color:#172334;border-colo
 .stock-count-bottom-nav-label {display:none;}
 @media print {.stock-count-bottom-nav-label{display:none!important;}}
 </style>
-<script id="stock-count-single-navigation-tab-script">
-(function(){
- const el=document.createElement('div');
- el.className='stock-count-bottom-nav-label';
- el.setAttribute('aria-label','Current page: Equipment Count');
- el.innerHTML='<span>EQUIPMENT COUNT</span>';
- document.body.appendChild(el);
-})();
-</script>
 <style id="pp-consolidated-css-13">
 /* full-width-single-page-mobile-navigation */
 @media screen and (max-width:650px) {
@@ -12574,29 +12547,6 @@ html body.theme-dark #headerMenuPopover .header-menu-item[aria-current="page"] {
  body:not(.theme-light) header #headerMenuPopover .header-menu-item + .header-menu-item{border-top-color:#48484a!important;}
 }
 </style>
-<script id="header-menu-charcoal-runtime-v234">
-(function(){
- const menu=document.getElementById('headerMenuPopover');
- if(!menu)return;
- const keys=['background','background-color','background-image','border-color','color'];
- function paint(){
-  const b=document.body;
-  const dark=b.classList.contains('theme-dark') || (!b.classList.contains('theme-light') && matchMedia('(prefers-color-scheme: dark)').matches);
-  if(dark){
-   const vals=['#252525','#252525','none','#48484a','#f5f5f7'];
-   keys.forEach((k,i)=>menu.style.setProperty(k,vals[i],'important'));
-  }else if(menu.dataset.charcoalNavV234==='1'){
-   keys.forEach(k=>menu.style.removeProperty(k));
-  }
-  menu.dataset.charcoalNavV234=dark?'1':'0';
- }
- paint();
- new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']});
- new MutationObserver(paint).observe(menu,{attributes:true,attributeFilter:['hidden','class']});
- document.getElementById('headerMenuButton')?.addEventListener('click',paint);
- window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',paint);
-})();
-</script>
 
 <!-- v235: Actual mobile page-navigation menu (not the hidden legacy header popover). -->
 <style id="actual-mobile-menu-charcoal-v235">
@@ -14104,7 +14054,7 @@ body.v3-app #singleDatabaseInline :is(details,summary){border-color:var(--v3-lin
   const computed=getComputedStyle(document.body);
   for(const id of ['stockCountFrame','handoverFrame']){
    const host=document.getElementById(id),root=host?.shadowRoot;if(!root)continue;
-   let st=root.getElementById('v34Accent');if(!st){st=document.createElement('style');st.id='v34Accent';root.append(st)}st.textContent=css;
+   let st=root.getElementById('v34Accent');if(!st){st=document.createElement('style');st.id='v34Accent';root.append(st)}if(st.textContent!==css)st.textContent=css;
    for(const prop of ['--v3-accent','--v3-line','--v3-surface2']){
     const val=prop==='--v3-accent'?'var(--user-accent,#3478f6)':computed.getPropertyValue(prop).trim();if(val)host.style.setProperty(prop,val);
    }
@@ -14147,9 +14097,6 @@ html body.v3-app label.expiry-toggle input[type="checkbox"]:checked{background:v
  .a4-preview-title:before,.handover-preview-title:before{background:var(--v35-live-accent)!important}
  `;
  function sync(){
-  const header=document.getElementById('v3SiteHeader');
-  const pill=document.querySelector('#v3PagePill > span');
-  const fallback=getComputedStyle(document.body).getPropertyValue('--v3-accent').trim();
   const accent='var(--user-accent,#3478f6)';
   for(const id of ids){
    const host=document.getElementById(id);if(!host)continue;
@@ -14202,13 +14149,7 @@ html body.v3-app #singleDatabaseInline:not([open]) {margin-bottom:16px!important
  ;background-clip:border-box!important;}
  `;
  function sync(){
-  const header=document.querySelector('#v3SiteHeader, .v3-site-header');
-  const pill=document.querySelector('#v3PagePill > span');
-  const read=(el)=>el?getComputedStyle(el).backgroundColor:'';
-  const valid=(c)=>c && c!=='transparent' && c!=='rgba(0, 0, 0, 0)';
-  const body=getComputedStyle(document.body);
   const accent='var(--user-accent,#3478f6)';
-  if(!accent)return;
   for(const id of ['stockCountFrame','handoverFrame']){
    const host=document.getElementById(id);if(!host)continue;
    for(const prop of ['--v36-accent','--v35-live-accent','--v3-accent','--sc-accent'])host.style.setProperty(prop,accent,'important');
@@ -14244,13 +14185,8 @@ html body.v3-app #singleDatabaseInline:not([open]) {margin-bottom:16px!important
 <script id="v37-equipment-accent-follow-header">
 (function(){
  const cssId='v37EquipmentAccent';
- let last='';
  function sync(){
-  const header=document.getElementById('v3SiteHeader');
-  const pill=document.querySelector('#v3PagePill > span');
-  function color(el){if(!el)return '';const c=getComputedStyle(el).backgroundColor;return c==='transparent'||c==='rgba(0, 0, 0, 0)'?'':c}
   const accent='var(--user-accent,#3478f6)';
-  if(!accent)return;
   const host=document.getElementById('stockCountFrame');
   const root=host?.shadowRoot||host?.contentDocument;
   if(!root)return;
@@ -14266,8 +14202,8 @@ html body.v3-app #singleDatabaseInline:not([open]) {margin-bottom:16px!important
  document.addEventListener('DOMContentLoaded',sync);
  window.addEventListener('load',sync);
  document.getElementById('stockCountFrame')?.addEventListener('load',sync);
- const watch=()=>{const header=document.getElementById('v3SiteHeader');if(header)new MutationObserver(sync).observe(header,{attributes:true,attributeFilter:['style','class']});};
- watch();document.addEventListener('DOMContentLoaded',watch);
+ // The permanent Stage 3 header already exists here; observe it once.
+ const header=document.getElementById('v3SiteHeader');if(header)new MutationObserver(sync).observe(header,{attributes:true,attributeFilter:['style','class']});
  sync();
 })();
 </script>
@@ -14818,7 +14754,9 @@ html body #mixedSheet.sheet#mixedSheet :is(.date-label,.qty-head,.scan-barcode-h
  }
  function bind(root){if(!root||installed.has(root))return;installed.add(root);root.addEventListener('click',e=>pop(e),true);root.addEventListener('change',e=>pop(e,true),true);}
  function scan(){bind(document);for(const id of ['handoverFrame','stockCountFrame']){const host=document.getElementById(id);if(!host)continue;bind(host.shadowRoot);try{bind(host.contentDocument)}catch(e){}}}
- function init(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});for(const id of ['handoverFrame','stockCountFrame'])document.getElementById(id)?.addEventListener('load',scan);}
+ // Delegated listeners cover new controls automatically. The fixed module hosts
+ // emit load when their contents are rebuilt; no whole-page DOM observer is needed.
+ function init(){scan();for(const id of ['handoverFrame','stockCountFrame'])document.getElementById(id)?.addEventListener('load',scan);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();window.addEventListener('load',scan);
  window.ppReducedMotion?.addEventListener('change',()=>{if(window.ppReducedMotion.matches)document.querySelectorAll('.v334-burst-layer').forEach(e=>e.remove());});
 })();
