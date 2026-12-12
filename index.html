@@ -7332,27 +7332,76 @@ function valsparClear(keepInitials=false){valsparRows=[];valsparPage=0;if(!keepI
 function valsparMarkup(v){const stage=document.createElement('div');stage.style.cssText='position:fixed;left:-20000px;top:0;width:297mm;visibility:hidden;pointer-events:none;';const pages=valsparPages(v);stage.append(...pages);document.body.append(stage);try{fitTextToBoxes(stage);return pages.map(p=>p.outerHTML).join('');}finally{stage.remove();}}
 function valsparAdd(){if(BasketState.locked||valsparBusy)return;if(editingBasketIndex<0&&docketBasket.length>=200){alert('Basket limit: 200 dockets.');return;}const values=valsparValues();if(!values.valsparRows.length){alert('Add at least one product.');return;}const item={type:'valspar',values,label:'Valspar pallet',copies:1,markup:valsparMarkup(values)};BasketState.forgetUndo();if(editingBasketIndex>=0&&editingBasketIndex<docketBasket.length)docketBasket[editingBasketIndex]=item;else docketBasket.push(item);setEditingState(-1);valsparClear(true);renderBasket();}
 async function valsparPrint(){if(valsparBusy)return;const v=valsparValues();if(!v.valsparRows.length){alert('Add at least one product.');return;}const errors=valsparErrors(v);if(errors.length&&!await confirmPrintErrors([{label:'Valspar pallet',errors}]))return;const area=prepareIsolatedPrintArea();area.innerHTML=valsparMarkup(v).replace(/(<section\b[\s\S]*?<\/section>)/g,'<div class="print-page">$1</div>');document.body.classList.remove('printing-scan-sheet');document.body.classList.add('printing-basket');await fitPreparedPrintFooters();await Promise.all([...area.querySelectorAll('img.linear-ean13-image')].map(img=>img.decode().catch(()=>{})));window.print();}
-// OCR uses the actual far-right dispatched-units column, never a guessed case count.
-function valsparExtract(data){
- const words=(data.words||[]).filter(w=>w.bbox&&w.text?.trim());const cx=w=>(w.bbox.x0+w.bbox.x1)/2,cy=w=>(w.bbox.y0+w.bbox.y1)/2;
- const units=words.filter(w=>/^units?$/i.test(w.text.replace(/[^a-z]/gi,''))).sort((a,b)=>cx(b)-cx(a));
- const dispatched=words.filter(w=>/dispatch/i.test(w.text));
- const anchor=units.find(w=>dispatched.some(d=>Math.abs(cy(d)-cy(w))<Math.max(100,(w.bbox.y1-w.bbox.y0)*7)&&Math.abs(cx(d)-cx(w))<Math.max(220,(w.bbox.x1-w.bbox.x0)*7)));
- const candidates=words.filter(w=>/^\d{13}$/.test(w.text.trim())).sort((a,b)=>cy(a)-cy(b));
- // Anchor product code column to its repeated 13-digit rows; leave uncertain quantities blank.
- const productAnchors=words.filter(w=>/^customer$/i.test(w.text.replace(/[^a-z]/gi,'')));
- const codes=productAnchors.length?candidates.filter(w=>productAnchors.some(p=>cy(p)<cy(w)&&Math.abs(cx(w)-cx(p))<Math.max(180,(w.bbox.x1-w.bbox.x0)*1.3))):candidates;
- return (codes.length?codes:candidates).map(w=>{
-  const height=w.bbox.y1-w.bbox.y0, match=anchor?words.filter(n=>/^\d{1,3}$/.test(n.text.trim())&&Math.abs(cy(n)-cy(w))<Math.max(8,height*.65)&&cx(n)>cx(w)&&Math.abs(cx(n)-cx(anchor))<Math.max(32,(anchor.bbox.x1-anchor.bbox.x0)*1.1)).sort((a,b)=>Math.abs(cx(a)-cx(anchor))-Math.abs(cx(b)-cx(anchor))):[];
-  return {code:w.text.trim(),qty:match.length===1&&Number(match[0].confidence)>=65?match[0].text.trim():''};
- });
+// Delivery-note OCR: use physical column positions, not the OCR reading order.
+const vpMedian=a=>{const s=[...a].sort((a,b)=>a-b);return s.length?s[Math.floor(s.length/2)]:0;};
+function vpWords(data,offsetX=0,offsetY=0,scale=1){return (data.words||[]).filter(w=>w.bbox&&w.text?.trim()).map(w=>{const b=w.bbox;return {text:w.text.trim(),conf:Number(w.confidence)||0,x:(b.x0+b.x1)/2/scale+offsetX,y:b.y1/scale+offsetY,width:(b.x1-b.x0)/scale,height:(b.y1-b.y0)/scale};});}
+function vpCode(w){const s=w.text.replace(/^[,.;:]+|[,.;:]+$/g,'');return /^\d{13}$/.test(s)?s:'';}
+function vpChecksum(s){return /^\d{13}$/.test(s)&&[...s].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0)%10===0;}
+function vpQty(w){const s=w.text.trim().replace(/[,;.]$/,'').replace(',','.');return /^\d{1,3}(?:\.0+)?$/.test(s)&&Number(s)>0&&Number(s)<=999?String(Number(s)):'';}
+function vpGeometry(words,width,height){
+ const codes=words.filter(w=>vpCode(w)),pairs=[];
+ for(const a of codes)for(const b of codes){const dx=b.x-a.x;if(dx>1.12*a.width&&dx<2.05*a.width&&Math.abs(a.y-b.y)<a.width*.24&&vpCode(a)===vpCode(b))pairs.push({a,b,dx});}
+ if(!pairs.length)throw Error('Could not locate the two customer product code columns. Retake the whole delivery note straight-on with all columns visible');
+ const sep=vpMedian(pairs.map(p=>p.dx)),right=vpMedian(pairs.map(p=>p.b.x)),slope=vpMedian(pairs.map(p=>(p.b.y-p.a.y)/p.dx));
+ const consistent=pairs.filter(p=>Math.abs(p.dx-sep)<sep*.22&&Math.abs(p.b.x-right)<sep*.45);
+ if(!consistent.length)throw Error('Could not confidently identify the delivery-note columns');
+ const left=right-sep, align=w=>w.y-slope*(w.x-right);
+ const nearCode=codes.filter(w=>Math.min(Math.abs(w.x-right),Math.abs(w.x-left))<sep*.43);
+ const y0=Math.min(...nearCode.map(align)),y1=Math.max(...nearCode.map(align));
+ // The fixed Sherwin-Williams layout has four quantity columns beyond units in cases.
+ // Dispatched units is the last one, ~3.4 barcode-column gaps to the right.
+ const expected=right+3.4*sep;
+ const qtyCandidates=words.filter(w=>vpQty(w)&&Math.abs(w.x-expected)<sep*.23&&align(w)>=y0-sep*.2&&align(w)<=y1+sep*.2);
+ const qtyX=qtyCandidates.length?vpMedian(qtyCandidates.map(w=>w.x)):expected;
+ if(qtyX+sep*.22>width||qtyX-sep*.22<=right)throw Error('The dispatched-units column is outside the photo. Include the full right edge');
+ const header=words.filter(w=>/^(customer|product|code|dispatch(?:ed)?|units)$/i.test(w.text.replace(/[^a-z]/gi,''))&&w.y<y0&&w.y>y0-sep*.7&&w.x>left-sep*.5);
+ const top=Math.max(0,Math.floor(header.length?Math.max(...header.map(w=>w.y))+sep*.025:y0-sep*.22));
+ const bottom=Math.min(height,Math.ceil(y1+sep*.20+Math.max(0,slope*(qtyX-right))));
+ return {sep,right,left,qtyX,slope,align,top,bottom,y0,y1};
+}
+function vpReadColumns(full,codeWords,qtyWords,g){
+ const {sep,right,left,qtyX,align,top,bottom}=g, tol=sep*.115;
+ const inY=w=>w.y>=top&&w.y<=bottom;
+ const rightFull=full.filter(w=>vpCode(w)&&inY(w)&&Math.abs(w.x-right)<sep*.43);
+ const leftFull=full.filter(w=>vpCode(w)&&inY(w)&&Math.abs(w.x-left)<sep*.43);
+ const codeCrop=codeWords.filter(w=>vpCode(w)&&inY(w));
+ const qtyFull=full.filter(w=>vpQty(w)&&inY(w)&&Math.abs(w.x-qtyX)<sep*.22);
+ const qtyCrop=qtyWords.filter(w=>vpQty(w)&&inY(w));
+ // Row locations come from either printed barcode column. Only the RIGHT column supplies the code.
+ const rows=[];
+ for(const w of [...rightFull,...codeCrop,...leftFull].sort((a,b)=>align(a)-align(b))){const y=align(w);if(!rows.some(r=>Math.abs(r-y)<tol))rows.push(y);}
+ rows.sort((a,b)=>a-b);
+ const pick=(list,y)=>list.filter(w=>Math.abs(align(w)-y)<tol).sort((a,b)=>Math.abs(align(a)-y)-Math.abs(align(b)-y)||b.conf-a.conf)[0];
+ return rows.map(y=>{
+  const c=pick(codeCrop,y),f=pick(rightFull,y),l=pick(leftFull,y),q=pick(qtyCrop,y),fq=pick(qtyFull,y);
+  // If competing readings disagree, require the duplicate printed barcode to corroborate the right-side reading.
+  let code=c?vpCode(c):f?vpCode(f):'';
+  if(c&&f&&vpCode(c)!==vpCode(f)){const check=l&&vpCode(l);code=check===vpCode(c)?vpCode(c):check===vpCode(f)?vpCode(f):vpChecksum(vpCode(c))&&!vpChecksum(vpCode(f))?vpCode(c):vpChecksum(vpCode(f))&&!vpChecksum(vpCode(c))?vpCode(f):'';}
+  else if(!c&&f&&f.conf<50&&(!l||vpCode(l)!==code))code='';
+  let qty='';
+  if(q&&fq&&vpQty(q)===vpQty(fq))qty=vpQty(q);
+  else if(q&&fq&&q.conf>=85&&/^\d{1,3}\.0+$/.test(q.text)&&/^\d{2,3}$/.test(fq.text)&&Number(fq.text)===Number(vpQty(q))*10)qty=vpQty(q);
+  else if(q&&q.conf>=50&&(!fq||fq.conf<65))qty=vpQty(q);
+  else if(fq&&fq.conf>=65&&(!q||q.conf<50))qty=vpQty(fq);
+  return {code,qty};
+ }).filter(r=>r.code||r.qty);
+}
+async function vpScanImage(file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const ratio=Math.min(2.5,2400/img.naturalWidth,3500/img.naturalHeight);const canvas=document.createElement('canvas');canvas.width=Math.round(img.naturalWidth*ratio);canvas.height=Math.round(img.naturalHeight*ratio);const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.filter='grayscale(1) contrast(1.18)';ctx.drawImage(img,0,0,canvas.width,canvas.height);return canvas;}finally{URL.revokeObjectURL(url);}}
+function vpColumn(canvas,x,half,g){const x0=Math.max(0,Math.floor(x-half)),y0=g.top,w=Math.min(canvas.width-x0,Math.ceil(x+half)-x0),h=g.bottom-y0,scale=2;const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(canvas,x0,y0,w,h,0,0,c.width,c.height);return {canvas:c,x0,y0,scale};}
+async function valsparExtract(worker,file,stage){
+ const canvas=await vpScanImage(file);stage('Finding columns');await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''});
+ const {data}=await worker.recognize(canvas);const full=vpWords(data),g=vpGeometry(full,canvas.width,canvas.height);
+ const code=vpColumn(canvas,g.right,g.sep*.44,g),qty=vpColumn(canvas,g.qtyX,g.sep*.22,g);
+ await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789.'});
+ stage('Reading product codes');const a=await worker.recognize(code.canvas);stage('Reading dispatched units');const b=await worker.recognize(qty.canvas);
+ return vpReadColumns(full,vpWords(a.data,code.x0,code.y0,code.scale),vpWords(b.data,qty.x0,qty.y0,qty.scale),g);
 }
 async function valsparScan(files){
  if(valsparBusy||!files.length)return;valsparBusy=true;const status=vpId('valsparScanStatus');vpId('valsparScan').disabled=true;vpId('valsparUpload').disabled=true;vpId('valsparAddRow').disabled=true;let worker,added=0;
  try{
   status.textContent='Loading OCR…';if(!window.Tesseract){if(!valsparOCRLoader)valsparOCRLoader=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>{valsparOCRLoader=null;script.remove();reject(Error('OCR library could not load'));};document.head.append(script);});await valsparOCRLoader;}
-  let page=0;worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')status.textContent='Scanning '+page+' / '+files.length+' · '+Math.round(m.progress*100)+'%';}});await worker.setParameters({tessedit_pageseg_mode:'6'});
-  for(const file of files){page++;status.textContent='Scanning '+page+' / '+files.length;const {data}=await worker.recognize(file);const rows=valsparExtract(data);valsparRows=valsparRows.filter(r=>r.code||r.qty);const allowed=rows.slice(0,Math.max(0,VALSPAR_MAX-valsparRows.length));valsparRows.push(...allowed);added+=allowed.length;valsparRenderRows();if(valsparRows.length>=VALSPAR_MAX)break;}
+  let page=0,phase='Finding columns';worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')status.textContent='Page '+page+' / '+files.length+' · '+phase+' · '+Math.round(m.progress*100)+'%';}});
+  for(const file of files){page++;status.textContent='Scanning '+page+' / '+files.length;const rows=await valsparExtract(worker,file,name=>{phase=name;status.textContent='Page '+page+' / '+files.length+' · '+phase;});valsparRows=valsparRows.filter(r=>r.code||r.qty);const allowed=rows.slice(0,Math.max(0,VALSPAR_MAX-valsparRows.length));valsparRows.push(...allowed);added+=allowed.length;valsparRenderRows();if(valsparRows.length>=VALSPAR_MAX)break;}
   status.textContent=added?'Imported '+added+' rows. Check every barcode and dispatched-unit quantity against the delivery note. Blank quantities need manual entry.':'No product barcodes found. Try a clearer, straight-on image or enter products manually.';
  }catch(e){status.textContent='Scan unavailable: '+e.message+'. You can enter products manually.';}finally{if(worker)try{await worker.terminate();}catch{}valsparBusy=false;vpId('valsparScan').disabled=false;vpId('valsparUpload').disabled=false;vpId('valsparAddRow').disabled=false;}
 }
