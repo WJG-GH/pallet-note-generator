@@ -6411,6 +6411,7 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <button id="mixedTab" type="button"><span>MULTI</span></button>
 <button id="locationTab" type="button"><span>LOCATION</span></button>
 <button id="otherTab" type="button"><span>LABEL</span></button>
+<button id="valsparTab" type="button" hidden><span>VALSPAR</span></button>
 <button id="soldTab" type="button" hidden><span>SOLD</span></button><button id="pendingTab" type="button" hidden><span>PENDING</span></button>
 </div>
 <section class="panel">
@@ -6464,6 +6465,13 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <input id="mixedLocated" type="hidden" value=""/>
 <input id="mixedLocation" type="hidden" value=""/>
 </div>
+<div class="fields" id="valsparForm" hidden>
+<div class="valspar-scan-actions"><button class="action primary" type="button" id="valsparScan">SCAN DELIVERY NOTE</button><button class="action" type="button" id="valsparUpload">UPLOAD PHOTOS</button></div>
+<input id="valsparCamera" type="file" accept="image/*" capture="environment" hidden><input id="valsparFiles" type="file" accept="image/*" multiple hidden>
+<p id="valsparScanStatus" class="hint" role="status" aria-live="polite"></p>
+<div class="valspar-summary"><strong>PRODUCTS</strong><span id="valsparCount" class="hint"></span></div><div id="valsparLines"></div><button class="action" type="button" id="valsparAddRow">＋ ADD PRODUCT</button>
+<label>Completed by<input id="valsparCompleted" placeholder="Name or initials" maxlength="60"></label><label id="valsparDateField" for="valsparDate">Completed date<span class="valspar-date-control"><span id="valsparDateDisplay" aria-hidden="true"></span><input id="valsparDate" type="date" aria-label="Completed date"></span></label>
+</div>
 <div class="fields" hidden="" id="otherForm">
 <label style="grid-column:1/-1">Choose A4 sign
         <select id="otherSign" onchange="updateOtherPreview()">
@@ -6503,7 +6511,8 @@ html body.v3-app :is(#recentLabelsCard,#recentBasketsCard) [hidden]{display:none
 <span hidden="" id="pLocation"></span><span hidden="" id="pMixedLocation"></span><span hidden="" id="pLocated"></span><span hidden="" id="pMixedLocated"></span>
 <div aria-hidden="true" id="basketPrint"></div>
 <h2 class="preview-title">LABEL PREVIEW</h2>
-<div id="previewWrap">
+<div id="valsparPreviewNav" hidden><button class="action" type="button" id="valsparPrev" aria-label="Previous docket">‹</button><strong id="valsparPageLabel"></strong><button class="action" type="button" id="valsparNext" aria-label="Next docket">›</button></div>
+<div id="previewWrap"><section class="sheet valspar-header basket-single-sheet" id="valsparSheet" hidden></section>
 <section class="sheet preview-active" id="singleSheet">
 <h2 class="mixed-title">PALLET NOTE</h2>
 <div class="single-mixed-row">
@@ -6938,6 +6947,7 @@ function docketBarcodeIds(kind,count=4){
   return kind==='single'?['singleCode']:kind==='mixed'?Array.from({length:Math.max(0,Math.min(4,Number(count)||4))},(_,i)=>'mcode'+(i+1)):kind==='pending'?Array.from({length:5},(_,i)=>'pendingMissing'+(i+1)):[];
 }
 function docketValidationErrors(kind,values={}){
+  if(kind==='valspar')return valsparErrors(values);
   const errors=[];
   if(kind==='single'&&!String(values.singleCode||'').trim())errors.push('Missing barcode');
   if(kind==='single'&&(values.includeExpiry===true||values.includeExpiry==='true')&&!String(values.expiry||'').trim())errors.push('Missing expiry date');
@@ -6949,6 +6959,7 @@ function docketValidationErrors(kind,values={}){
   return errors;
 }
 function validateCurrentDocket(){
+  if(type==='valspar')return valsparErrors(valsparValues());
   for(const id of docketBarcodeIds(type,multiBarcodeCount)){
     const el=document.getElementById(id);if(!el)continue;el.dataset.barcodeChecked='1';showProductBarcodeError(el,true);
   }
@@ -7261,8 +7272,101 @@ function pendingMissingPage(values){
  }
  return sheet;
 }
+// VALSPAR: one identification docket and five product rows per subsequent page.
+const VALSPAR_ROWS=5, VALSPAR_MAX=120;
+let valsparRows=[], valsparPage=0, valsparBusy=false, valsparOCRLoader=null;
+const vpId=id=>document.getElementById(id);
+function valsparValues(){return {valsparCompleted:vpId('valsparCompleted').value.trim().toUpperCase(),valsparDate:vpId('valsparDate').value||currentDateString(),valsparRows:valsparRows.filter(r=>r.code||r.qty).map(r=>({code:r.code.trim(),qty:r.qty.trim()}))};}
+function valsparErrors(v={}){
+ const errors=[];if(!String(v.valsparCompleted||'').trim())errors.push('Missing initials');
+ const rows=Array.isArray(v.valsparRows)?v.valsparRows:[];if(!rows.length)errors.push('No products');
+ rows.forEach((r,i)=>{if(!r.code||productBarcodeError(r.code))errors.push('Invalid barcode (row '+(i+1)+')');if(!/^\d{1,3}$/.test(r.qty)||Number(r.qty)<1)errors.push('Invalid quantity (row '+(i+1)+')');});return errors;
+}
+function valsparPages(v){
+ const header=vpId('singleSheet').cloneNode(true);header.removeAttribute('id');header.hidden=false;header.className='sheet basket-single-sheet valspar-header no-expiry no-single-location';header.removeAttribute('style');
+ header.querySelector('.mixed-title').textContent='VALSPAR PALLET NOTE';header.querySelector('.single-mixed-row').remove();header.querySelector('.single-right-stack').remove();header.querySelector('.single-location-item').remove();header.querySelector('.single-expiry-item').remove();
+ const middle=header.querySelector('.single-description-qty');middle.style.setProperty('display','grid','important');middle.style.setProperty('flex','1 1 0','important');middle.style.setProperty('height','auto','important');middle.style.setProperty('min-height','0','important');middle.style.setProperty('max-height','none','important');middle.style.setProperty('margin','0','important');middle.style.setProperty('grid-template-columns','minmax(0,1fr)','important');middle.style.setProperty('grid-template-rows','minmax(0,1fr)','important');const descBox=middle.querySelector('.single-description');descBox.style.setProperty('grid-column','1/-1','important');descBox.style.setProperty('width','100%','important');descBox.style.setProperty('max-width','none','important');const desc=header.querySelector('.single-description .date-value');desc.textContent='MIXED VALSPAR PAINT';desc.dataset.fitOriginal='MIXED VALSPAR PAINT';
+ const footer=header.querySelector('.single-bottom-row');for(const [prop,value] of Object.entries({'flex':'0 0 32mm','height':'32mm','min-height':'32mm','max-height':'32mm','box-sizing':'border-box','padding-top':'1.5mm','margin-top':'0','grid-template-columns':'repeat(2,minmax(0,1fr))'}))footer.style.setProperty(prop,value,'important');header.querySelector('.single-bottom-row .date-label').textContent='COMPLETED DATE';header.querySelector('#pLocatedDate').textContent=formatDocketDate(v.valsparDate);header.querySelector('#pForklifted').textContent=v.valsparCompleted;
+ header.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ const pages=[header], rows=v.valsparRows||[];
+ for(let start=0;start<rows.length;start+=VALSPAR_ROWS){
+  const sheet=vpId('mixedSheet').cloneNode(true);sheet.hidden=false;sheet.removeAttribute('id');sheet.removeAttribute('style');sheet.className='sheet basket-mixed-sheet valspar-products';sheet.querySelector('.mixed-title').remove();sheet.querySelector('.completed').remove();
+  const host=sheet.querySelector('.multi-stable-rows');host.removeAttribute('id');host.replaceChildren();host.dataset.rowCount=String(VALSPAR_ROWS);host.style.setProperty('grid-template-rows',`repeat(${VALSPAR_ROWS},minmax(0,1fr))`,'important');
+  Array.from({length:VALSPAR_ROWS},(_,i)=>rows[start+i]||{code:'',qty:''}).forEach((r,i)=>{
+   const row=document.createElement('div');row.className='multi-stable-row '+(i%2?'qr-left':'qr-right');
+   const code=document.createElement('div');code.className='multi-stable-code';const heading=document.createElement('div');heading.className='multi-row-heading';heading.textContent='BARCODE';code.append(heading);
+   for(let j=0;j<13;j++){const span=document.createElement('span');span.textContent=r.code[j]||'';code.append(span);}addBarcodeDividers(code);
+   const qrBox=document.createElement('div');qrBox.className='multi-stable-qr';const scanHeading=document.createElement('div');scanHeading.className='scan-barcode-heading';scanHeading.textContent='BARCODE';const img=document.createElement('img');img.className='mixed-qr';qrBox.append(scanHeading,img);
+   const qty=document.createElement('div');qty.className='multi-stable-qty';const qHead=document.createElement('div');qHead.className='multi-row-heading';qHead.textContent='QTY';qty.append(qHead);const q=/^\d{1,3}$/.test(r.qty)?r.qty.padStart(3,'0'):'';qty.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important');for(let j=0;j<3;j++){const span=document.createElement('span');span.textContent=q[j]||'';qty.append(span);}
+   const divider=document.createElement('div');divider.className='multi-stable-divider';row.append(code,qrBox,divider,qty);host.append(row);setQrImage(img,r.code);
+  });pages.push(sheet);
+ }
+ return pages;
+}
+function valsparSyncDateDisplay(){
+ const field=vpId('valsparDate'), display=vpId('valsparDateDisplay');
+ const value=field.value;const parts=value.split('-');
+ display.textContent=parts.length===3 ? new Date(+parts[0],+parts[1]-1,+parts[2],12).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase() : 'SELECT DATE';
+}
+function valsparUpdate(){
+ valsparSyncDateDisplay();
+ if(type!=='valspar')return;const v=valsparValues(), pages=valsparPages(v);valsparPage=Math.max(0,Math.min(valsparPage,pages.length-1));
+ const sheet=pages[valsparPage];sheet.id='valsparSheet';sheet.classList.add('preview-active');vpId('valsparSheet').replaceWith(sheet);
+ vpId('valsparPageLabel').textContent=(valsparPage===0?'HEADER DOCKET':'PRODUCT DOCKET '+valsparPage)+' · '+(valsparPage+1)+' / '+pages.length;
+ vpId('valsparPrev').disabled=valsparPage===0;vpId('valsparNext').disabled=valsparPage===pages.length-1;
+ vpId('valsparCount').textContent=v.valsparRows.length+' products · '+pages.length+' pages';
+ requestAnimationFrame(()=>{if(type==='valspar'){fitTextToBoxes(sheet);fitPreview();}});
+}
+function valsparRenderRows(){
+ const host=vpId('valsparLines');host.replaceChildren();if(!valsparRows.length)valsparRows.push({code:'',qty:''});
+ valsparRows.forEach((r,i)=>{
+  const group=document.createElement('div');group.className='valspar-input-row';
+  const codeLabel=document.createElement('label');codeLabel.textContent='Barcode '+(i+1);const code=document.createElement('input');code.inputMode='numeric';code.maxLength=13;code.placeholder='Enter barcode';code.value=r.code;codeLabel.append(code);
+  const qtyLabel=document.createElement('label');qtyLabel.textContent='Qty';const qty=document.createElement('input');qty.inputMode='numeric';qty.maxLength=3;qty.placeholder='Qty';qty.value=r.qty;qtyLabel.append(qty);
+  const remove=document.createElement('button');remove.type='button';remove.className='action';remove.textContent='×';remove.setAttribute('aria-label','Remove product '+(i+1));remove.onclick=()=>{valsparRows.splice(i,1);valsparRenderRows();};
+  const check=()=>{code.classList.toggle('valspar-invalid',!!(r.code||r.qty)&&(!r.code||!!productBarcodeError(r.code)));qty.classList.toggle('valspar-invalid',!!(r.code||r.qty)&&(!/^\d{1,3}$/.test(r.qty)||Number(r.qty)<1));};
+  code.oninput=()=>{r.code=code.value=code.value.replace(/\D/g,'').slice(0,13);check();valsparUpdate();};qty.oninput=()=>{r.qty=qty.value=qty.value.replace(/\D/g,'').slice(0,3);check();valsparUpdate();};check();group.append(codeLabel,qtyLabel,remove);host.append(group);
+ });valsparUpdate();
+}
+function valsparClear(keepInitials=false){valsparRows=[];valsparPage=0;if(!keepInitials)vpId('valsparCompleted').value='';vpId('valsparDate').value=currentDateString();vpId('valsparScanStatus').textContent='';valsparRenderRows();}
+function valsparMarkup(v){const stage=document.createElement('div');stage.style.cssText='position:fixed;left:-20000px;top:0;width:297mm;visibility:hidden;pointer-events:none;';const pages=valsparPages(v);stage.append(...pages);document.body.append(stage);try{fitTextToBoxes(stage);return pages.map(p=>p.outerHTML).join('');}finally{stage.remove();}}
+function valsparAdd(){if(BasketState.locked||valsparBusy)return;if(editingBasketIndex<0&&docketBasket.length>=200){alert('Basket limit: 200 dockets.');return;}const values=valsparValues();if(!values.valsparRows.length){alert('Add at least one product.');return;}const item={type:'valspar',values,label:'Valspar pallet',copies:1,markup:valsparMarkup(values)};BasketState.forgetUndo();if(editingBasketIndex>=0&&editingBasketIndex<docketBasket.length)docketBasket[editingBasketIndex]=item;else docketBasket.push(item);setEditingState(-1);valsparClear(true);renderBasket();}
+async function valsparPrint(){if(valsparBusy)return;const v=valsparValues();if(!v.valsparRows.length){alert('Add at least one product.');return;}const errors=valsparErrors(v);if(errors.length&&!await confirmPrintErrors([{label:'Valspar pallet',errors}]))return;const area=prepareIsolatedPrintArea();area.innerHTML=valsparMarkup(v).replace(/(<section\b[\s\S]*?<\/section>)/g,'<div class="print-page">$1</div>');document.body.classList.remove('printing-scan-sheet');document.body.classList.add('printing-basket');await fitPreparedPrintFooters();await Promise.all([...area.querySelectorAll('img.linear-ean13-image')].map(img=>img.decode().catch(()=>{})));window.print();}
+// OCR uses the actual far-right dispatched-units column, never a guessed case count.
+function valsparExtract(data){
+ const words=(data.words||[]).filter(w=>w.bbox&&w.text?.trim());const cx=w=>(w.bbox.x0+w.bbox.x1)/2,cy=w=>(w.bbox.y0+w.bbox.y1)/2;
+ const units=words.filter(w=>/^units?$/i.test(w.text.replace(/[^a-z]/gi,''))).sort((a,b)=>cx(b)-cx(a));
+ const dispatched=words.filter(w=>/dispatch/i.test(w.text));
+ const anchor=units.find(w=>dispatched.some(d=>Math.abs(cy(d)-cy(w))<Math.max(100,(w.bbox.y1-w.bbox.y0)*7)&&Math.abs(cx(d)-cx(w))<Math.max(220,(w.bbox.x1-w.bbox.x0)*7)));
+ const candidates=words.filter(w=>/^\d{13}$/.test(w.text.trim())).sort((a,b)=>cy(a)-cy(b));
+ // Anchor product code column to its repeated 13-digit rows; leave uncertain quantities blank.
+ const productAnchors=words.filter(w=>/^customer$/i.test(w.text.replace(/[^a-z]/gi,'')));
+ const codes=productAnchors.length?candidates.filter(w=>productAnchors.some(p=>cy(p)<cy(w)&&Math.abs(cx(w)-cx(p))<Math.max(180,(w.bbox.x1-w.bbox.x0)*1.3))):candidates;
+ return (codes.length?codes:candidates).map(w=>{
+  const height=w.bbox.y1-w.bbox.y0, match=anchor?words.filter(n=>/^\d{1,3}$/.test(n.text.trim())&&Math.abs(cy(n)-cy(w))<Math.max(8,height*.65)&&cx(n)>cx(w)&&Math.abs(cx(n)-cx(anchor))<Math.max(32,(anchor.bbox.x1-anchor.bbox.x0)*1.1)).sort((a,b)=>Math.abs(cx(a)-cx(anchor))-Math.abs(cx(b)-cx(anchor))):[];
+  return {code:w.text.trim(),qty:match.length===1&&Number(match[0].confidence)>=65?match[0].text.trim():''};
+ });
+}
+async function valsparScan(files){
+ if(valsparBusy||!files.length)return;valsparBusy=true;const status=vpId('valsparScanStatus');vpId('valsparScan').disabled=true;vpId('valsparUpload').disabled=true;vpId('valsparAddRow').disabled=true;let worker,added=0;
+ try{
+  status.textContent='Loading OCR…';if(!window.Tesseract){if(!valsparOCRLoader)valsparOCRLoader=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>{valsparOCRLoader=null;script.remove();reject(Error('OCR library could not load'));};document.head.append(script);});await valsparOCRLoader;}
+  let page=0;worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')status.textContent='Scanning '+page+' / '+files.length+' · '+Math.round(m.progress*100)+'%';}});await worker.setParameters({tessedit_pageseg_mode:'6'});
+  for(const file of files){page++;status.textContent='Scanning '+page+' / '+files.length;const {data}=await worker.recognize(file);const rows=valsparExtract(data);valsparRows=valsparRows.filter(r=>r.code||r.qty);const allowed=rows.slice(0,Math.max(0,VALSPAR_MAX-valsparRows.length));valsparRows.push(...allowed);added+=allowed.length;valsparRenderRows();if(valsparRows.length>=VALSPAR_MAX)break;}
+  status.textContent=added?'Imported '+added+' rows. Check every barcode and dispatched-unit quantity against the delivery note. Blank quantities need manual entry.':'No product barcodes found. Try a clearer, straight-on image or enter products manually.';
+ }catch(e){status.textContent='Scan unavailable: '+e.message+'. You can enter products manually.';}finally{if(worker)try{await worker.terminate();}catch{}valsparBusy=false;vpId('valsparScan').disabled=false;vpId('valsparUpload').disabled=false;vpId('valsparAddRow').disabled=false;}
+}
+function valsparBind(){
+ vpId('valsparDate').value=currentDateString();vpId('valsparCompleted').oninput=()=>valsparUpdate();vpId('valsparDate').oninput=()=>valsparUpdate();vpId('valsparDate').onchange=()=>valsparUpdate();
+ vpId('valsparDate').addEventListener('click',function(){if(typeof this.showPicker==='function'){try{this.showPicker();}catch(e){/* Native input remains available. */}}});
+ vpId('valsparAddRow').onclick=()=>{if(valsparRows.length>=VALSPAR_MAX){alert('Maximum '+VALSPAR_MAX+' products per pallet.');return;}valsparRows.push({code:'',qty:''});valsparRenderRows();};
+ vpId('valsparScan').onclick=()=>vpId('valsparCamera').click();vpId('valsparUpload').onclick=()=>vpId('valsparFiles').click();for(const id of ['valsparCamera','valsparFiles'])vpId(id).onchange=e=>{const files=[...e.target.files];e.target.value='';void valsparScan(files);};
+ vpId('valsparPrev').onclick=()=>{valsparPage--;valsparUpdate();};vpId('valsparNext').onclick=()=>{valsparPage++;valsparUpdate();};valsparRenderRows();
+}
+
 function setType(next){
   type=next;
+  vpId('valsparTab').classList.toggle('active',type==='valspar');vpId('valsparForm').hidden=type!=='valspar';vpId('valsparSheet').hidden=type!=='valspar';vpId('valsparPreviewNav').hidden=type!=='valspar';
   document.getElementById('singleTab').classList.toggle('active',type==='single');
   document.getElementById('mixedTab').classList.toggle('active',type==='mixed');
   document.getElementById('locationTab').classList.toggle('active',type==='location');
@@ -7289,8 +7393,8 @@ function setType(next){
     el.classList.toggle('preview-active',kind===type);
     if(kind!==type){el.style.zoom='1';el.style.transform='none';}
   }
-  document.getElementById('formTitle').textContent=type==='single'?'SINGLE PALLET NOTE':type==='mixed'?'MULTI PALLET NOTE':type==='location'?'LOCATION PALLET NOTE':type==='sold'?'SOLD PALLET NOTE':type==='pending'?'PENDING PALLET NOTE':'LABEL';
-  if(type==='other'){updateOtherPreview();ppRenderRecentLabels();void ppSyncRecentLabels();} else if(type==='sold') updateSoldPreview(); else if(type==='pending') updatePendingPreview(); else updatePreview();
+  document.getElementById('formTitle').textContent=type==='single'?'SINGLE PALLET NOTE':type==='mixed'?'MULTI PALLET NOTE':type==='location'?'LOCATION PALLET NOTE':type==='sold'?'SOLD PALLET NOTE':type==='pending'?'PENDING PALLET NOTE':type==='valspar'?'VALSPAR PALLET NOTE':'LABEL';
+  if(type==='valspar'){valsparUpdate();}else if(type==='other'){updateOtherPreview();ppRenderRecentLabels();void ppSyncRecentLabels();} else if(type==='sold') updateSoldPreview(); else if(type==='pending') updatePendingPreview(); else updatePreview();
 }
 let multiBarcodeCount=4;
 function changeMultiBarcodeCount(delta){
@@ -7342,6 +7446,7 @@ function fitVisibleDocketPreview(wrap,sheet){
   return true;
 }
 function fitPreview(){
+  if(type==='valspar'){fitVisibleDocketPreview(vpId('previewWrap'),vpId('valsparSheet'));return;}
   const wrap=document.getElementById('previewWrap');
   const sheet=document.getElementById(type==='single'?'singleSheet':type==='mixed'?'mixedSheet':type==='location'?'locationSheet':type==='sold'?'soldSheet':type==='pending'?'pendingSheet':'otherSheet');
   fitVisibleDocketPreview(wrap,sheet);
@@ -7404,6 +7509,7 @@ function syncOptionalExpiry(){
   return enabled;
 }
 function updatePreview(){
+  if(type==='valspar'){valsparUpdate();return;}
   refreshProductBarcodeErrors();
   const automaticDate=document.getElementById('locatedDate');
   if(automaticDate) automaticDate.value=currentDateString();
@@ -7646,6 +7752,7 @@ function fitTextToBoxes(root=document){
   fitDocketValues(root);
 }
 function clearForm(){
+  if(type==='valspar'){if(!valsparBusy){setEditingState(-1);valsparClear();}return;}
   document.getElementById('otherSign').value='';
   document.getElementById('customSignText').value='';
   document.querySelectorAll('#singleForm input, #mixedForm input, #locationForm input, #soldForm input, #pendingForm input').forEach(el=>{
@@ -7666,11 +7773,11 @@ function clearForm(){
 // BASKET CORE (v4.14.3): one source of truth for counts, recovery and undo.
 const docketBasket = [];
 const BasketState = (()=>{
-  const key='pp-basket-recovery-v1', types=new Set(['single','mixed','location','sold','pending','other']);
+  const key='pp-basket-recovery-v1', types=new Set(['single','mixed','location','sold','pending','other','valspar']);
   let undo=null, savedSignature='', localSignature='', savedAt=0, localOK=true, busy=false, printing=false;
   const byId=id=>document.getElementById(id);
-  const copies=item=>Math.max(1,Math.min(99,Math.trunc(Number(item.copies)||1)));
-  const pageCount=items=>items.reduce((n,item)=>n+copies(item)*(item.type==='pending'?2:1),0);
+  const copies=item=>item.type==='valspar'?1:Math.max(1,Math.min(99,Math.trunc(Number(item.copies)||1)));
+  const pageCount=items=>items.reduce((n,item)=>n+copies(item)*(item.type==='valspar'?1+Math.ceil((item.values?.valsparRows?.length||0)/VALSPAR_ROWS):item.type==='pending'?2:1),0);
   const payload=items=>items.map(item=>({type:item.type,values:item.values||{},label:item.label||'',markup:item.markup,copies:copies(item),...(item.productRequestSubmitted?{productRequestSubmitted:true}:{})}));
   const signature=items=>JSON.stringify(payload(items));
   const validCode=code=>/^(?:BQ-[0-9]{5}|PLT-[A-F0-9]{12})$/.test(code);
@@ -7691,7 +7798,7 @@ const BasketState = (()=>{
       }
     }
     const roots=[...template.content.children];
-    if(roots.length!==(kind==='pending'?2:1)||roots.some(el=>el.localName!=='section'||!el.classList.contains('sheet')))throw Error('Incomplete or unsupported docket layout');
+    if((kind==='valspar'?(roots.length<2||roots.length>1+Math.ceil(VALSPAR_MAX/VALSPAR_ROWS)||!roots[0].classList.contains('valspar-header')||roots.slice(1).some(el=>!el.classList.contains('valspar-products'))):roots.length!==(kind==='pending'?2:1))||roots.some(el=>el.localName!=='section'||!el.classList.contains('sheet')))throw Error('Incomplete or unsupported docket layout');
     return roots.map(el=>el.outerHTML).join('');
   }
   function normalize(items){
@@ -7699,6 +7806,7 @@ const BasketState = (()=>{
     return items.map(item=>{
       if(!item||!types.has(item.type))throw Error('Unsupported docket type');
       const values={};for(const id of [...basketFieldIds,'multiBarcodeCount']){const v=item.values?.[id];if(typeof v==='string'||typeof v==='boolean'||typeof v==='number')values[id]=typeof v==='string'?v.slice(0,1000):v;}
+      if(item.type==='valspar'){const rows=item.values?.valsparRows;if(!Array.isArray(rows)||!rows.length||rows.length>VALSPAR_MAX)throw Error('Invalid Valspar products');values.valsparRows=rows.map(r=>({code:String(r?.code||'').slice(0,13),qty:String(r?.qty||'').slice(0,3)}));values.valsparCompleted=String(item.values?.valsparCompleted||'').slice(0,60);values.valsparDate=String(item.values?.valsparDate||'').slice(0,10);return {type:item.type,values,label:'Valspar pallet',markup:cleanMarkup(valsparMarkup(values),item.type),copies:1};}
       return {type:item.type,values,label:String(item.label||'').slice(0,200),markup:cleanMarkup(item.markup,item.type),copies:copies(item),...(item.productRequestSubmitted?{productRequestSubmitted:true}:{})};
     });
   }
@@ -7759,6 +7867,7 @@ function setEditingState(index){
 function editBasketDocket(index){
   const item=docketBasket[index];
   if(!item) return;
+  if(item.type==='valspar'){setType('valspar');valsparRows=item.values.valsparRows.map(r=>({...r}));vpId('valsparCompleted').value=item.values.valsparCompleted;vpId('valsparDate').value=item.values.valsparDate;valsparPage=0;setEditingState(index);valsparRenderRows();document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});return;}
   setType(item.type);
   basketFieldIds.forEach(id => {
     const field=document.getElementById(id);
@@ -7809,6 +7918,7 @@ const ProductRetention=(()=>{
 })();
 
 function addToBasket(){
+  if(type==='valspar'){valsparAdd();return;}
   if(BasketState.locked)return;
   if(editingBasketIndex<0&&docketBasket.length>=200){alert("Basket limit: 200 dockets.");return;}
   validateCurrentDocket();
@@ -8081,7 +8191,7 @@ function renderBasket(){
     top.className = 'basket-entry-top';
     const title = document.createElement('span');
     title.className = 'basket-entry-title';
-    title.textContent = (index + 1) + '. ' + (item.type === 'single' ? 'Single Docket' : item.type === 'mixed' ? 'Multi Docket' : item.type === 'location' ? 'Location Docket' : item.type === 'sold' ? 'SOLD Docket' : item.type === 'pending' ? 'PENDING Docket' : (item.values?.otherSign === 'do-not-count' ? 'DO NOT COUNT' : item.values?.otherSign === 'special-buy' ? 'SPECIAL BUY' : (item.values?.otherSign === 'custom' ? ('CUSTOM: ' + (item.values?.customSignText || '').slice(0,45)) : 'BLACK FRIDAY')));
+    title.textContent = (index + 1) + '. ' + (item.type === 'valspar' ? 'Valspar Pallet · '+(1+Math.ceil(item.values.valsparRows.length/VALSPAR_ROWS))+' pages' : item.type === 'single' ? 'Single Docket' : item.type === 'mixed' ? 'Multi Docket' : item.type === 'location' ? 'Location Docket' : item.type === 'sold' ? 'SOLD Docket' : item.type === 'pending' ? 'PENDING Docket' : (item.values?.otherSign === 'do-not-count' ? 'DO NOT COUNT' : item.values?.otherSign === 'special-buy' ? 'SPECIAL BUY' : (item.values?.otherSign === 'custom' ? ('CUSTOM: ' + (item.values?.customSignText || '').slice(0,45)) : 'BLACK FRIDAY')));
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'action';
@@ -8186,10 +8296,11 @@ function renderBasket(){
     viewport.className = 'basket-thumbnail-inner';
     viewport.innerHTML = item.markup;
     if(item.type==='pending')viewport.querySelector('.pending-missing-sheet')?.remove();
+    if(item.type==='valspar')viewport.querySelectorAll('.valspar-products').forEach(p=>p.remove());
     const sheet = viewport.querySelector('.sheet');
     if(sheet){
       sheet.hidden = false;
-      if(item.type !== 'location') {
+      if(item.type !== 'location' && item.type !== 'valspar') {
         if(item.type === 'sold') {
           sheet.classList.remove('basket-mixed-sheet');
           sheet.classList.add('basket-single-sheet','basket-sold-sheet');
@@ -8488,6 +8599,7 @@ function prepareIsolatedPrintArea(){
   return area;
 }
 async function printCurrentDocket(){
+  if(type==='valspar'){await valsparPrint();return;}
   const recentLabelValues=type==='other'?snapshotFields():null;
   const retentionItem={type,values:{...snapshotFields(),multiBarcodeCount}};
   const errors=validateCurrentDocket();
@@ -8653,7 +8765,8 @@ async function printBasket(){
       const sheet = printClone.querySelector('.sheet');
       // Match the printed value sizes to the on-screen fitted typography.
       if(sheet){if(item.type==='sold'||item.type==='pending'){sheet.classList.remove('basket-mixed-sheet');sheet.classList.add('basket-single-sheet','basket-sold-sheet');setSoldPalletNumber(sheet,copy+1,copies);}cleanPrintQrPlaceholders(sheet);sheet.querySelectorAll('.single-bottom-row .date-value, .completed .date-value').forEach(el=>{el.style.removeProperty('font-size');el.style.removeProperty('line-height');});}
-      if(item.type==='pending'){
+      if(item.type==='valspar'){printClone.querySelectorAll('.sheet').forEach(part=>pages.push('<div class="print-page">'+part.outerHTML+'</div>'));}
+      else if(item.type==='pending'){
         const first=printClone.querySelector('.sheet');
         if(first){const x=first.querySelector('#pPendingPallet');if(x)x.textContent=(copy+1)+' OF '+copies;}
         printClone.querySelectorAll('.sheet').forEach(part=>pages.push('<div class="print-page">'+part.outerHTML+'</div>'));
@@ -8692,7 +8805,7 @@ function setDateFieldsToday(){
   });
 }
 setDateFieldsToday();
-buildMixedInputs(); updatePreview(); BasketState.restore(); BasketState.bind(); renderBasket();
+buildMixedInputs(); valsparBind(); updatePreview(); BasketState.restore(); BasketState.bind(); renderBasket();
 ppRenderRecentLabels();
 document.getElementById('recentLabelsCard').addEventListener('toggle',event=>{if(event.currentTarget.open){ppRenderRecentLabels();void ppSyncRecentLabels();}});
 document.getElementById('ppImportLocalLabels').addEventListener('click',()=>void ppImportLocalLabels());
@@ -8708,6 +8821,7 @@ document.addEventListener('click', function(event) {
     case 'soldTab': setType('sold'); break;
     case 'pendingTab': setType('pending'); break;
     case 'mixedTab': setType('mixed'); break;
+    case 'valsparTab': setType('valspar'); break;
     case 'locationTab': setType('location'); break;
     case 'otherTab': setType('other'); break;
     case 'addToBasketButton': {const before=docketBasket.length;addToBasket();if(docketBasket.length>before)window.ppActionMotion?.(button,'add');break;}
@@ -10289,22 +10403,35 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
 </style>
 <script id="navigation-customisation-script">
 (function(){
- const ids=['singleTab','mixedTab','locationTab','otherTab','soldTab','pendingTab'];
- const labels={singleTab:'Single',mixedTab:'Multi',locationTab:'Location',otherTab:'Label',soldTab:'Sold',pendingTab:'Pending'};
+ const ids=['singleTab','mixedTab','locationTab','otherTab','valsparTab','soldTab','pendingTab'];
+ const labels={singleTab:'Single',mixedTab:'Multi',locationTab:'Location',otherTab:'Label',valsparTab:'Valspar',soldTab:'Sold',pendingTab:'Pending'};
  const key='png-navigation-tabs-v1';
  const editor=document.getElementById('navigationTabEditor');
  const reset=document.getElementById('resetNavigationTabs');
  const tabs=document.getElementById('singleTab')?.parentElement || document.querySelector('main > .tabs, .mobile-top-nav-row > .tabs');
  if(!editor||!reset||!tabs)return;
- let config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'}));
+ let config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'&&id!=='valsparTab'}));
  try{
   const stored=JSON.parse(localStorage.getItem(key));
   if(Array.isArray(stored)){
    const valid=stored.filter(x=>x&&ids.includes(x.id));
    const seen=new Set();
    const restored=valid.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true}).map(x=>({id:x.id,visible:x.visible!==false}));
-   config=[...restored,...ids.filter(id=>!seen.has(id)).map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'}))];
+   config=[...restored,...ids.filter(id=>!seen.has(id)).map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'&&id!=='valsparTab'}))];
    if(!config.some(x=>x.visible))config[0].visible=true;
+  }
+ }catch(e){}
+ // One-time migration for the Valspar testing release. Preserve all other preferences.
+ try{
+  const migrationKey=key+'-valspar-testing-v1';
+  if(localStorage.getItem(migrationKey)!=='1'){
+   const index=config.findIndex(x=>x.id==='valsparTab');
+   const [valspar]=config.splice(index,1);
+   valspar.visible=false;
+   config.splice(config.findIndex(x=>x.id==='soldTab'),0,valspar);
+   if(!config.some(x=>x.visible))config.find(x=>x.id==='singleTab').visible=true;
+   save();
+   localStorage.setItem(migrationKey,'1');
   }
  }catch(e){}
  function save(){try{localStorage.setItem(key,JSON.stringify(config));}catch(e){}}
@@ -10366,7 +10493,7 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
    row.append(label,handle);editor.appendChild(row);
   });
  }
- reset.addEventListener('click',()=>{config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'}));save();apply();render();});
+ reset.addEventListener('click',()=>{config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'&&id!=='valsparTab'}));save();apply();render();});
  apply();render();
 })();
 </script>
@@ -18095,6 +18222,72 @@ html body.v3-app #ppMusicPage #ppMusicRoomSheet #ppMusicManage{display:flex!impo
   }
  }
 }
+</style>
+<style id="valspar-pallet-style">
+#valsparForm[hidden],#valsparPreviewNav[hidden],#valsparSheet[hidden],#valsparForm input[type=file]{display:none!important}
+#valsparForm{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+#valsparForm>*{min-width:0;grid-column:1/-1}
+.valspar-scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.valspar-summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#valsparLines{display:grid;gap:10px}.valspar-input-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,95px) 42px;gap:7px;align-items:end}.valspar-input-row button{padding:0!important;height:46px!important;font-size:24px!important}.valspar-invalid{border-color:#e34242!important;outline:1px solid #e34242!important}
+#valsparPreviewNav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}#valsparPreviewNav button{width:46px;min-width:46px;font-size:24px!important;padding:5px!important}#valsparPreviewNav strong{font-size:12px;text-align:center}
+html body .sheet.valspar-header.basket-single-sheet>.mixed-title{border:2px solid #111!important;flex:0 0 27mm!important;height:27mm!important;min-height:27mm!important;font-size:36pt!important;margin:0 0 2mm!important}
+html body .sheet.valspar-header.basket-single-sheet>.single-description-qty,html body.printing-basket #basketPrint .sheet.valspar-header.basket-single-sheet>.single-description-qty{display:flex!important;flex:1 1 0!important;flex-basis:0!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important;margin:0!important;gap:0!important}
+html body .sheet.valspar-header.basket-single-sheet .single-description{width:100%!important;max-width:none!important;flex:1!important;min-height:0!important}
+html body .sheet.valspar-header.basket-single-sheet>.single-bottom-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;flex:0 0 32mm!important;height:32mm!important;min-height:32mm!important;max-height:32mm!important;margin-top:0!important}
+html body .sheet.valspar-products.basket-mixed-sheet>.multi-stable-rows,html body.printing-basket #basketPrint .sheet.valspar-products.basket-mixed-sheet>.multi-stable-rows{display:grid!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;gap:1.5mm!important;margin:0!important;padding:0!important}
+html body .sheet.valspar-products.basket-mixed-sheet .multi-stable-row{height:100%!important;min-height:0!important;max-height:100%!important;grid-template-rows:minmax(0,1fr)!important}
+html body .sheet.valspar-products.basket-mixed-sheet .multi-stable-code,html body .sheet.valspar-products.basket-mixed-sheet .multi-stable-qty,html body .sheet.valspar-products.basket-mixed-sheet .multi-stable-qr{min-height:0!important;max-height:100%!important;height:100%!important;box-sizing:border-box!important}
+/* Valspar: match the constrained native date controls on Sold/Pending.
+   Explicit grid sizing avoids the intrinsic width of iOS WebKit date inputs. */
+html body.v3-app main #valsparForm #valsparDateField {
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;justify-self:stretch!important;align-items:center!important;
+}
+html body.v3-app main #valsparForm #valsparDate {
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:46px!important;min-height:46px!important;max-height:46px!important;
+  box-sizing:border-box!important;margin:0!important;padding:0 12px!important;
+  overflow:hidden!important;line-height:normal!important;text-align:center!important;
+  text-align-last:center!important;-webkit-appearance:none!important;appearance:none!important;
+}
+#valsparDate::-webkit-date-and-time-value {
+  display:block!important;width:100%!important;min-width:0!important;
+  text-align:center!important;margin:0!important;padding:0!important;min-height:0!important;
+}
+#valsparDate::-webkit-datetime-edit {
+  display:inline-flex!important;justify-content:center!important;align-items:center!important;
+  width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+}
+#valsparDate::-webkit-datetime-edit-fields-wrapper {padding:0!important;margin:0!important;}
+@supports (-webkit-touch-callout:none) {
+  #valsparDate::-webkit-date-and-time-value {position:relative!important;top:5px!important;}
+  #valsparDate::-webkit-calendar-picker-indicator {display:none!important;}
+}
+#valsparForm label{min-width:0!important;max-width:100%!important;}
+@media(max-width:650px){html body .tabs:has(#valsparTab:not([hidden])) button{font-size:clamp(9px,2.6vw,12px)!important;padding-left:1px!important;padding-right:1px!important}}
+</style>
+<style id="valspar-date-display-centering">
+/* Native date picker remains the real interactive control; visible text is centred independently of WebKit's internal date layout. */
+html body.v3-app main #valsparDateField .valspar-date-control {
+ display:grid!important; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:46px!important;
+ align-items:stretch!important; position:relative!important; width:100%!important; min-width:0!important;
+ height:46px!important; box-sizing:border-box!important; margin:0!important; padding:0!important;
+}
+html body.v3-app main #valsparDateField #valsparDateDisplay {
+ grid-area:1/1; display:flex!important; align-items:center!important; justify-content:center!important;
+ box-sizing:border-box!important; min-width:0!important; width:100%!important; height:100%!important;
+ background:var(--v3-field)!important; color:var(--v3-text)!important;
+ border:1px solid var(--v3-line)!important; border-radius:12px!important;
+ font-family:var(--v3-font,system-ui)!important; font-size:14px!important; font-weight:700!important; line-height:1.25!important;
+ text-align:center!important; margin:0!important; padding:0 12px!important; pointer-events:none!important;
+}
+html body.v3-app main #valsparForm #valsparDate {
+ grid-area:1/1; position:absolute!important; inset:0!important; z-index:1!important; opacity:0!important;
+ cursor:pointer!important; pointer-events:auto!important;
+}
+html body.v3-app main #valsparDateField .valspar-date-control:focus-within #valsparDateDisplay {outline:2px solid var(--v3-accent)!important;outline-offset:2px!important;}
 </style>
 </body>
 </html>
