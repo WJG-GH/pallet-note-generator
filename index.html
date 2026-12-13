@@ -17845,7 +17845,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function boardRender(){const visible=!!boardScopeNow()&&boardEnabled;const wasHidden=boardLaunch.hidden;boardLaunch.hidden=!visible;if(visible&&wasHidden)boardReposition();const toggle=$('ppHostSoundboard');if(!boardHostWrite)toggle.checked=boardEnabled;toggle.disabled=!hosting||!boardKnown||boardHostWrite;$('ppHostSoundboardStatus').textContent=boardHostError||boardPollError||(boardHostWrite?'Saving…':!boardKnown?'Connecting…':hosting&&boardEnabled?(boardLoading?'Loading sounds '+boardBuffers.size+'/'+Object.keys(boardClips).length+'…':stingContext?.state!=='running'?'Press Resume Playback to unlock sounds':boardDecodeFailed?'Loaded '+boardBuffers.size+'/'+Object.keys(boardClips).length+' — retrying remaining sounds':!boardReady?'Sounds loaded — waiting for playback':'Ready · '+boardBuffers.size+' sounds'):'');if(!visible&&boardDialog.open)boardDialog.close();for(const b of boardPads.children)b.disabled=!visible||!boardReady||boardSendPending>=8||!boardAvailable.has(b.dataset.sound);boardInfo.textContent=!boardAvailable.size?'Host not connected or loading sounds…':!boardReady?'Waiting for host playback…':'Tap a sound to play it through the host speakers.';}
  function boardApply(d){boardKnown=true;boardEnabled=d.enabled===true;boardReady=d.ready===true;boardAvailable=new Set(Array.isArray(d.sounds)?d.sounds:[]);if(!boardEnabled)boardStop();boardRender();}
  async function boardCall(action,sound=null,ready=false){const c=room;if(!c)throw Error('Join a room first');const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),6500);try{const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/pallet-soundboard',{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action,room:c.room,token:c.token,sound,ready}),cache:'no-store',signal:ac.signal});const d=await r.json();if(!r.ok||!d?.ok){const e=Error(d?.error||'Soundboard unavailable');throw e;}return d;}finally{clearTimeout(timer);}}
- const boardFilesLoaded=true,boardFileVersion=5;let boardDecodedVersion=-1,boardDecodeFailed=0,boardRetryAt=0,boardPollError='';
+ const boardFilesLoaded=true,boardFileVersion=6;let boardDecodedVersion=-1,boardDecodeFailed=0,boardRetryAt=0,boardPollError='';
  function boardTrimBuffer(ctx,buffer){
    // Find audible bounds across channels, retaining 10 ms around the effect.
    const sr=buffer.sampleRate,step=Math.max(1,Math.round(sr*.01)),levels=[],channels=Array.from({length:buffer.numberOfChannels},(_,c)=>buffer.getChannelData(c));
@@ -17858,12 +17858,28 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    for(let c=0;c<channels.length;c++){const data=result.getChannelData(c);data.set(channels[c].subarray(start,end));for(let j=0;j<fade;j++){const factor=j/Math.max(1,fade);data[j]*=factor;data[length-1-j]*=factor;}}
    return result;
  }
- function boardLevelBuffer(buffer,key){
+ function boardLegacyLevelBuffer(buffer,key){
    const scale=.72*(boardClipGain[key]??1),limit=.89,step=Math.max(1,Math.round(buffer.sampleRate*.002)),count=Math.ceil(buffer.length/step),targets=new Float32Array(count),channels=Array.from({length:buffer.numberOfChannels},(_,c)=>buffer.getChannelData(c));
    for(let b=0;b<count;b++){let peak=0;for(const data of channels)for(let i=b*step;i<Math.min(buffer.length,(b+1)*step);i++)peak=Math.max(peak,Math.abs(data[i])*scale);targets[b]=peak>limit?limit/peak:1;}
    let previous=1;for(let b=0;b<count;b++){const target=targets[b],start=Math.min(previous,target),end=Math.min(target,targets[b+1]??1,start+(1-start)*(1-Math.exp(-.002/.045)));for(const data of channels)for(let i=b*step;i<Math.min(buffer.length,(b+1)*step);i++){const t=(i-b*step)/step;data[i]*=scale*(start+(end-start)*t);}previous=end;}
    return buffer;
  }
+ function boardLevelBuffer(buffer,key){
+   if(key==='fahhh'||key==='fart')return boardLegacyLevelBuffer(buffer,key);
+   const channels=Array.from({length:buffer.numberOfChannels},(_,c)=>buffer.getChannelData(c));
+   const step=Math.max(1,Math.round(buffer.sampleRate*.01)),blocks=[];let strongest=0;
+   for(let i=0;i<buffer.length;i+=step){const end=Math.min(buffer.length,i+step);let power=0;for(const data of channels)for(let j=i;j<end;j++)power+=data[j]*data[j];const rms=Math.sqrt(power/((end-i)*channels.length));blocks.push({start:i,end,rms});strongest=Math.max(strongest,rms);}
+   if(!strongest)return buffer;
+   // Active-sound RMS, not peak-only matching. A soft knee keeps high-crest-factor effects audible.
+   const active=blocks.filter(b=>b.rms>=strongest*Math.pow(10,-24/20));
+   const isEffect=boardCategories.EFFECTS.includes(key),target=Math.pow(10,(isEffect?-10.5:-11.5)/20);
+   const soft=x=>{const a=Math.abs(x);return Math.sign(x)*(a<=.65?a:.65+.24*Math.tanh((a-.65)/.24));};
+   const rmsAt=g=>{let sum=0,n=0;for(const b of active)for(const data of channels)for(let j=b.start;j<b.end;j++){const v=soft(data[j]*g);sum+=v*v;n++;}return Math.sqrt(sum/Math.max(1,n));};
+   let lo=0,hi=32;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(rmsAt(mid)<target)lo=mid;else hi=mid;}
+   const g=(lo+hi)/2;for(const data of channels)for(let j=0;j<data.length;j++)data[j]=soft(data[j]*g);
+   return buffer;
+ }
+
  // Decode samples even if autoplay has suspended the context. Only actual playback needs it running.
  function boardPrepare(){
    if(!boardFilesLoaded||!hosting)return;
@@ -17879,8 +17895,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function boardUnlockOnGesture(){if(!open||!room||!hosting)return;if(!stingContext||stingContext.state!=='running')stingUnlock();boardPrepare();}
  document.addEventListener('pointerup',boardUnlockOnGesture,true);
  document.addEventListener('keydown',boardUnlockOnGesture,true);
- function boardCanPlay(){if(!open||!room||!hosting||!running||remotePaused||!widgetReady||playerStateValue()!==1||!stingQuiet()||stingActive||mixFade||playback?.mixIncoming||!activePlayback(playback)||stingContext?.state!=='running'||boardContext!==stingContext||!boardBuffers.size)return false;try{if(widget.isMuted?.()||!(Number(widget.getVolume())>0)||!(Number(djSettings.targetVolume)>0))return false;const duration=Number(widget.getDuration()),pos=Number(widget.getCurrentTime()),bounds=trimBounds(trackTrim(state?.current),duration);return Number.isFinite(pos)&&duration>0&&bounds.end-pos>22;}catch(_){return false;}}
- function boardPlay(e){if(!e||!boardEnabled||boardActive.size>=8||!boardCanPlay()||Date.parse(e.expires_at)<=Date.now()||!boardBuffers.has(e.sound))return;let a=null;try{const ctx=boardContext,node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=boardBuffers.get(e.sound);const vol=Math.min(Number(widget.getVolume()),Number(djSettings.targetVolume))/100;gain.gain.value=Math.max(0,Math.min(1,vol));node.connect(gain);gain.connect(boardMixBus(ctx));a={node,gain};boardActive.add(a);node.onended=()=>{boardActive.delete(a);try{node.disconnect();gain.disconnect();}catch(_){} };node.start();}catch(_){if(a){boardActive.delete(a);try{a.node.disconnect();a.gain.disconnect();}catch(_){}}}}
+ function boardCanPlay(){return !!(open&&room&&hosting&&running&&!remotePaused&&stingContext?.state==='running'&&boardContext===stingContext&&boardBuffers.size&&Number(djSettings.targetVolume)>0);}
+ function boardPlay(e){if(!e||!boardEnabled||boardActive.size>=8||!boardCanPlay()||Date.parse(e.expires_at)<=Date.now()||!boardBuffers.has(e.sound))return;let a=null;try{const ctx=boardContext,node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=boardBuffers.get(e.sound);const vol=Number(djSettings.targetVolume)/100;gain.gain.value=Math.max(0,Math.min(1,vol));node.connect(gain);gain.connect(boardMixBus(ctx));a={node,gain};boardActive.add(a);node.onended=()=>{boardActive.delete(a);try{node.disconnect();gain.disconnect();}catch(_){} };node.start();}catch(_){if(a){boardActive.delete(a);try{a.node.disconnect();a.gain.disconnect();}catch(_){}}}}
  async function boardTick(){const sc=boardCheckScope();if(!sc||boardBusy||boardHostWrite)return;if(hosting)boardPrepare();const now=Date.now(),isHost=hosting,interval=isHost?(boardEnabled?500:1000):1500;if(now-boardLastPoll<interval)return;boardLastPoll=now;boardBusy=true;const seq=boardSeq;let drain=false;try{const d=await boardCall(isHost?'host_poll':'status',isHost?[...boardBuffers.keys()].join(','):null,isHost&&boardCanPlay()&&boardActive.size<8);if(seq!==boardSeq||sc!==boardScopeNow()||isHost!==hosting)return;boardPollError='';boardApply(d);if(isHost&&d.event){boardPlay(d.event);drain=boardEnabled&&boardActive.size<8&&boardCanPlay();}}catch(err){if(seq===boardSeq&&sc===boardScopeNow()){boardReady=false;if(hosting)boardPollError=err?.name==='AbortError'?'Soundboard connection timed out':(err?.message||'Soundboard connection failed');boardRender();}}finally{boardBusy=false;boardRender();if(drain&&seq===boardSeq&&sc===boardScopeNow()){boardLastPoll=0;setTimeout(()=>void boardTick(),25);}}}
  async function boardSend(id){const sc=boardCheckScope();if(!sc||!boardEnabled||!boardReady||boardSendPending>=8||!boardAvailable.has(id))return;boardSendPending++;boardRender();const seq=boardSeq;let feedback='';try{await boardCall('send',id);if(seq===boardSeq&&sc===boardScopeNow())feedback='Sent to host.';}catch(e){if(seq===boardSeq&&sc===boardScopeNow()){feedback=e.message;boardLastPoll=0;}}finally{boardSendPending=Math.max(0,boardSendPending-1);boardRender();if(feedback&&seq===boardSeq&&sc===boardScopeNow())boardInfo.textContent=feedback;}}
  // Authoritative shared setting, with the server validating the active host token.
