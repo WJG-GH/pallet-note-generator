@@ -14645,6 +14645,37 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
  menu.innerHTML=pages.map(([short,long],i)=>`<button type="button" data-page="${i}"><span>${long.toUpperCase()}</span><span class="v3-check" aria-hidden="true"></span></button>`).join('');
  const routeClasses=['','stock-count-page','handover-page','bay-labels-page','settings-page','music-page'];
  const routes=['generator','stockcount','handover','baylabels','settings','music'];
+ // Canonical paths share the existing page controller and all same-origin storage.
+ const pagePaths=['/pallet','/equipment','/handover','/location','/settings','/music'];
+ const lastPageKey='png-last-main-page-v1';
+ const webRoutes=location.protocol==='https:'||location.protocol==='http:';
+ let routingReady=false,lastCommitted=-1;
+ function fallbackPage(){return enabledPages[0]?0:4;}
+ function allowedPage(index){return Number.isInteger(index)&&enabledPages[index]?index:fallbackPage();}
+ function requestedPage(initial=false){
+   if(!webRoutes)return currentPage(); // local downloaded HTML remains usable
+   const path=location.pathname.replace(/\/+$/,'').toLowerCase()||'/';
+   const idx=pagePaths.indexOf(path);
+   if(idx>=0)return allowedPage(idx);
+   if(initial&&(path==='/'||path==='/index.html')&&(navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches)){
+     try{const last=localStorage.getItem(lastPageKey);if(last!==null)return allowedPage(Number(last));}catch(_){}
+   }
+   return fallbackPage();
+ }
+ function commitPage(index,mode='push'){
+   if(!routingReady||!enabledPages[index])return;
+   const changed=lastCommitted!==index;lastCommitted=index;
+   try{localStorage.setItem(lastPageKey,String(index));}catch(_){}
+   if(!webRoutes)return;
+   if(location.pathname===pagePaths[index])return;
+   const url=pagePaths[index]+location.search+location.hash;
+   try{if(mode==='replace'||!changed)history.replaceState(history.state,'',url);else history.pushState(null,'',url);}catch(_){}
+ }
+ function restoreRoute(initial=false){
+   if(!routingReady)return;
+   route(requestedPage(initial),'replace');
+ }
+
  function currentPage(){
    for(let i=routes.length-1;i>0;--i)if(body.classList.contains(routeClasses[i]))return i;
    return 0;
@@ -14709,15 +14740,15 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
    pagePreferences.forEach((p,i)=>{if(p){const toggle=document.getElementById(p[0]);if(toggle)toggle.checked=enabledPages[i];}for(const nav of [menu,bottomNav]){const btn=nav.querySelector(`button[data-page="${i}"]`);if(btn)btn.hidden=!enabledPages[i];}});
    bottomNav.style.setProperty('--pp-visible-pages',String(enabledPages.filter(Boolean).length));
    applyPageOrder();renderPageOrder();
-   if(!enabledPages[currentPage()])route(4);
+   if(!enabledPages[currentPage()])route(fallbackPage(),'replace');
  }
 
  function musicVisibility(open){if(musicPage)musicPage.hidden=!open;window.dispatchEvent(new CustomEvent('pp:music-visibility',{detail:{open}}));}
- function route(index){
+ function route(index,historyMode='push'){
    if(!enabledPages[index])return;
    setMenu(false);
    const from=currentPage();
-   if(index===from)return;
+   if(index===from){commitPage(index,historyMode);return;}
    if(from===5){musicVisibility(false);body.classList.remove('music-page');window.returnToPalletNotes?.();}
    if(index===5){
      window.returnToPalletNotes?.();
@@ -14729,6 +14760,7 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
      else [()=>window.returnToPalletNotes(),()=>window.openStockCountPage(),()=>document.getElementById('menuGenerateHandover').click(),()=>window.openBayLabelsPage(),()=>document.getElementById('menuSettings').click()][index]();
    }
    sync();
+   commitPage(currentPage(),historyMode);
    window.scrollTo(0,0);
  }
 
@@ -14756,8 +14788,14 @@ html body.v3-app .v3-enter{animation:v3-content-enter .26s cubic-bezier(.2,.8,.2
  document.addEventListener('click',e=>{if(!top.contains(e.target))setMenu(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
  pagePreferences.forEach((p,i)=>{if(!p)return;const toggle=document.getElementById(p[0]);toggle?.addEventListener('change',()=>{enabledPages[i]=toggle.checked;try{localStorage.setItem(p[1],enabledPages[i]?'on':'off');}catch(_){}applyPageSettings();});});
- window.addEventListener('storage',e=>{let changed=false;pagePreferences.forEach((p,i)=>{if(p&&(e.key===p[1]||e.key===null)){enabledPages[i]=e.newValue===null?p[2]:e.newValue==='on';changed=true;}});if(changed)applyPageSettings();});
- new MutationObserver(()=>{if(!enabledPages[currentPage()])route(4);else sync();}).observe(body,{attributes:true,attributeFilter:['class']});sync();applyBottomNavigation();applyPageSettings();
+ window.addEventListener('storage',e=>{let changed=false;pagePreferences.forEach((p,i)=>{if(p&&(e.key===p[1]||e.key===null)){try{const value=localStorage.getItem(p[1]);enabledPages[i]=value===null?p[2]:value==='on';}catch(_){enabledPages[i]=p[2];}changed=true;}});if(changed)applyPageSettings();});
+ new MutationObserver(()=>{const idx=currentPage();if(!enabledPages[idx])route(fallbackPage(),'replace');else{sync();if(routingReady&&idx!==lastCommitted)commitPage(idx);}}).observe(body,{attributes:true,attributeFilter:['class']});sync();applyBottomNavigation();applyPageSettings();
+ // The Music and other modules register their visibility listeners later in this HTML.
+ // Resolve the URL only after all inline scripts have initialized.
+ function initPageRouting(){if(routingReady)return;routingReady=true;restoreRoute(true);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPageRouting,{once:true});else queueMicrotask(initPageRouting);
+ window.addEventListener('popstate',()=>restoreRoute());
+ window.addEventListener('pageshow',e=>{if(e.persisted)restoreRoute();});
  // Keep the original printed dockets as unmodified descendants. Update only UI labels.
  for (const id of ['qty','mixedQty']){
    const field=document.getElementById(id);const label=field?.closest('label');
