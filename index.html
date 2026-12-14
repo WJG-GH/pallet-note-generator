@@ -6530,7 +6530,7 @@ html[data-pp-reduced-motion] .pp-sb-cool-ring .pp-sb-cool-fill{transition:none;}
  </form></div></dialog>
  <dialog id="ppMusicRequestDialog" aria-labelledby="ppMusicRequestTitle">
  <div class="pp-music-card pp-music-request-card" id="ppMusicRequestCard">
-  <div class="pp-music-heading pp-voice-dialog-heading"><div class="pp-voice-dialog-title"><span class="pp-voice-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg></span><div><h2 id="ppMusicRequestTitle">Add song</h2><span class="pp-music-source">Request or add to playlist</span></div></div><button type="button" id="ppMusicRequestClose" aria-label="Close add song" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="pp-add-song-sheet-heading"><h2 id="ppMusicRequestTitle" tabindex="-1" autofocus>Add song</h2><button type="button" id="ppMusicRequestClose" aria-label="Close add song"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <form id="ppMusicRequestForm" class="pp-music-form">
    <div class="pp-music-input-row"><div class="pp-music-field"><label for="ppMusicUrl">YouTube link</label><div class="pp-music-paste-wrap"><input type="url" id="ppMusicUrl" placeholder="YouTube link" autocomplete="off" maxlength="700" required><button type="button" id="ppMusicPaste" title="Paste YouTube link" aria-label="Paste YouTube link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6m-6 4h6"/></svg></button></div></div><div class="pp-music-field"><label for="ppMusicInitials">Initials</label><input id="ppMusicInitials" placeholder="WG" maxlength="12" autocomplete="off" autocapitalize="characters" required></div></div>
    <details class="pp-music-disclosure" id="ppMusicDedicationDetails"><summary>Add dedication (optional)</summary><div class="pp-music-detail"><label for="ppMusicDedication">Dedication · 100 characters</label><input id="ppMusicDedication" maxlength="100" autocomplete="off" placeholder="A shout-out to the team"></div></details>
@@ -6639,6 +6639,8 @@ html[data-pp-reduced-motion] .pp-sb-cool-ring .pp-sb-cool-fill{transition:none;}
 <option value="A4" selected>A4</option>
 <option value="A5">A5</option>
 <option value="A6">A6</option>
+<option value="SEL">SEL</option>
+<option value="SML">SML</option>
 </select></label>
 <label><span id="labelCopiesTitle">Copies</span><input aria-label="Number of label copies to print" id="otherCopies" inputmode="numeric" max="99" min="1" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,2)" step="1" type="number" value="1"/></label>
 </div>
@@ -6686,7 +6688,151 @@ html[data-pp-reduced-motion] .pp-sb-cool-ring .pp-sb-cool-fill{transition:none;}
 <option value="custom">CUSTOM LABEL</option>
 </select></label>
 <label id="customSignField4" hidden>Custom label text<textarea id="customSignText4" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
-<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation4" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap4" hidden>Location<input id="labelLocationInput4" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError4"/></label><p id="labelLocationError4" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><p class="hint" id="labelSizeHint" aria-live="polite"></p>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation4" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap4" hidden>Location<input id="labelLocationInput4" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError4"/></label><p id="labelLocationError4" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot5" hidden><strong class="pp-label-slot-title">LABEL 5</strong>
+<label>Choose label<select id="otherSign5">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField5" hidden>Custom label text<textarea id="customSignText5" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation5" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap5" hidden>Location<input id="labelLocationInput5" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError5"/></label><p id="labelLocationError5" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot6" hidden><strong class="pp-label-slot-title">LABEL 6</strong>
+<label>Choose label<select id="otherSign6">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField6" hidden>Custom label text<textarea id="customSignText6" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation6" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap6" hidden>Location<input id="labelLocationInput6" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError6"/></label><p id="labelLocationError6" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot7" hidden><strong class="pp-label-slot-title">LABEL 7</strong>
+<label>Choose label<select id="otherSign7">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField7" hidden>Custom label text<textarea id="customSignText7" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation7" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap7" hidden>Location<input id="labelLocationInput7" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError7"/></label><p id="labelLocationError7" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot8" hidden><strong class="pp-label-slot-title">LABEL 8</strong>
+<label>Choose label<select id="otherSign8">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField8" hidden>Custom label text<textarea id="customSignText8" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation8" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap8" hidden>Location<input id="labelLocationInput8" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError8"/></label><p id="labelLocationError8" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot9" hidden><strong class="pp-label-slot-title">LABEL 9</strong>
+<label>Choose label<select id="otherSign9">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField9" hidden>Custom label text<textarea id="customSignText9" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation9" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap9" hidden>Location<input id="labelLocationInput9" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError9"/></label><p id="labelLocationError9" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot10" hidden><strong class="pp-label-slot-title">LABEL 10</strong>
+<label>Choose label<select id="otherSign10">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField10" hidden>Custom label text<textarea id="customSignText10" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation10" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap10" hidden>Location<input id="labelLocationInput10" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError10"/></label><p id="labelLocationError10" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot11" hidden><strong class="pp-label-slot-title">LABEL 11</strong>
+<label>Choose label<select id="otherSign11">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField11" hidden>Custom label text<textarea id="customSignText11" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation11" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap11" hidden>Location<input id="labelLocationInput11" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError11"/></label><p id="labelLocationError11" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot12" hidden><strong class="pp-label-slot-title">LABEL 12</strong>
+<label>Choose label<select id="otherSign12">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField12" hidden>Custom label text<textarea id="customSignText12" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation12" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap12" hidden>Location<input id="labelLocationInput12" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError12"/></label><p id="labelLocationError12" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot13" hidden><strong class="pp-label-slot-title">LABEL 13</strong>
+<label>Choose label<select id="otherSign13">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField13" hidden>Custom label text<textarea id="customSignText13" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation13" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap13" hidden>Location<input id="labelLocationInput13" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError13"/></label><p id="labelLocationError13" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot14" hidden><strong class="pp-label-slot-title">LABEL 14</strong>
+<label>Choose label<select id="otherSign14">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField14" hidden>Custom label text<textarea id="customSignText14" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation14" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap14" hidden>Location<input id="labelLocationInput14" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError14"/></label><p id="labelLocationError14" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot15" hidden><strong class="pp-label-slot-title">LABEL 15</strong>
+<label>Choose label<select id="otherSign15">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField15" hidden>Custom label text<textarea id="customSignText15" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation15" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap15" hidden>Location<input id="labelLocationInput15" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError15"/></label><p id="labelLocationError15" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot16" hidden><strong class="pp-label-slot-title">LABEL 16</strong>
+<label>Choose label<select id="otherSign16">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField16" hidden>Custom label text<textarea id="customSignText16" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation16" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap16" hidden>Location<input id="labelLocationInput16" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError16"/></label><p id="labelLocationError16" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot17" hidden><strong class="pp-label-slot-title">LABEL 17</strong>
+<label>Choose label<select id="otherSign17">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField17" hidden>Custom label text<textarea id="customSignText17" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation17" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap17" hidden>Location<input id="labelLocationInput17" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError17"/></label><p id="labelLocationError17" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot18" hidden><strong class="pp-label-slot-title">LABEL 18</strong>
+<label>Choose label<select id="otherSign18">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField18" hidden>Custom label text<textarea id="customSignText18" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation18" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap18" hidden>Location<input id="labelLocationInput18" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError18"/></label><p id="labelLocationError18" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot19" hidden><strong class="pp-label-slot-title">LABEL 19</strong>
+<label>Choose label<select id="otherSign19">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField19" hidden>Custom label text<textarea id="customSignText19" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation19" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap19" hidden>Location<input id="labelLocationInput19" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError19"/></label><p id="labelLocationError19" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><div class="pp-label-slot" id="ppLabelSlot20" hidden><strong class="pp-label-slot-title">LABEL 20</strong>
+<label>Choose label<select id="otherSign20">
+<option value="">-</option>
+<option value="black-friday">BLACK FRIDAY</option>
+<option value="special-buy">SPECIAL BUY</option>
+<option value="do-not-count">DO NOT COUNT</option>
+<option value="custom">CUSTOM LABEL</option>
+</select></label>
+<label id="customSignField20" hidden>Custom label text<textarea id="customSignText20" maxlength="250" placeholder="Enter your label text" rows="3"></textarea></label>
+<div class="single-optional-field pp-label-location-field"><label class="location-toggle"><input id="includeLabelLocation20" type="checkbox"/><span>LOCATION</span></label><label id="labelLocationInputWrap20" hidden>Location<input id="labelLocationInput20" inputmode="numeric" maxlength="10" placeholder="000-00-000" aria-describedby="labelLocationError20"/></label><p id="labelLocationError20" class="hint pp-label-slot-error" role="status" hidden>Enter a complete 5- or 8-digit location.</p></div></div><p class="hint" id="labelSizeHint" aria-live="polite"></p>
 <details id="recentLabelsCard" class="pp-settings-disclosure">
 <summary><span class="pp-history-title">Recent Labels <span id="recentLabelsCount" class="pp-history-count" title="Count loading">—</span></span></summary>
 <div class="pp-settings-disclosure-body">
@@ -7547,17 +7693,20 @@ function pendingMissingPage(values){
 const LabelLayout=(()=>{
   const byId=id=>document.getElementById(id);
   const input=byId('otherCopies'), size=byId('otherSize');
-  const labelSize=item=>['A5','A6'].includes(item.values?.otherSize)?item.values.otherSize:'A4';
+  const labelSize=item=>['A5','A6','SEL','SML'].includes(item.values?.otherSize)?item.values.otherSize:'A4';
   const isA5=item=>item.type==='other'&&labelSize(item)==='A5';
   const isSmall=item=>item.type==='other'&&labelSize(item)!=='A4';
-  const capacity=labelSize=>labelSize==='A6'?4:labelSize==='A5'?2:1;
+  const capacity=labelSize=>labelSize==='SML'?16:labelSize==='SEL'?20:labelSize==='A6'?4:labelSize==='A5'?2:1;
+  const slotNumbers=Array.from({length:19},(_,i)=>i+2);
+  const isProgressive=value=>value==='SEL'||value==='SML';
+  const selSlotClass=values=>values.otherSize==='SML'?' pp-sml-sign':values.otherSize==='SEL'?' pp-sel-sign':values.otherSize==='A6'?' pp-a6-sign':'';
   const presets=new Map(Array.from(byId('otherSign').options).filter(o=>o.value&&o.value!=='custom').map(o=>[o.value,o.text]));
   const labelText=values=>values.otherSign==='custom'?String(values.customSignText||'').trim():presets.get(values.otherSign)||'';
   const liveValues=()=>({otherSize:size.value,otherSign:byId('otherSign').value,customSignText:byId('customSignText').value,...labelLocationValues()});
   // New small labels describe a whole sheet; old saved individual labels retain their copy semantics.
   let manualCopies=false,legacyEdit=false;
   const copies=()=>Math.max(1,Math.min(99,parseInt(input.value,10)||1));
-  const grouped=values=>['A5','A6'].includes(values?.otherSize)&&values.labelSheetMode==='sheet';
+  const grouped=values=>['A5','A6','SEL','SML'].includes(values?.otherSize)&&values.labelSheetMode==='sheet';
   const suffix=i=>i===1?'':String(i);
   function slots(values){
     if(!grouped(values))return [values];
@@ -7565,14 +7714,30 @@ const LabelLayout=(()=>{
       const n=suffix(index+1);return {otherSize:values.otherSize,otherSign:values['otherSign'+n]||'',customSignText:values['customSignText'+n]||'',includeLabelLocation:values['includeLabelLocation'+n]===true||values['includeLabelLocation'+n]==='true',labelLocationInput:values['labelLocationInput'+n]||''};
     });
   }
-  function formValues(){return {...liveValues(),labelSheetMode:byId('labelSheetMode').value,...Object.fromEntries([2,3,4].flatMap(i=>['otherSign','customSignText','includeLabelLocation','labelLocationInput'].map(k=>{const el=byId(k+i);return [k+i,el.type==='checkbox'?el.checked:el.value]})))};}
+  function formValues(){return {...liveValues(),labelSheetMode:byId('labelSheetMode').value,...Object.fromEntries(slotNumbers.filter(i=>i<=capacity(size.value)).flatMap(i=>['otherSign','customSignText','includeLabelLocation','labelLocationInput'].map(k=>{const el=byId(k+i);return [k+i,el.type==='checkbox'?el.checked:el.value]})))};}
   function syncSlots(){
-    const n=capacity(size.value);byId('labelSheetMode').value=n>1&&!legacyEdit?'sheet':'';
-    byId('ppLabelSlot1Title').hidden=n===1;
-    byId('labelCopiesTitle').textContent=n>1&&!legacyEdit?'Sheet copies':'Copies';
-    input.setAttribute('aria-label',n>1&&!legacyEdit?'Number of copies of the whole sheet':'Number of label copies to print');
-    for(let i=2;i<=4;i++){
-      const active=i<=n,field=byId('labelLocationInput'+i),enabled=byId('includeLabelLocation'+i).checked;
+    const sel=isProgressive(size.value), n=capacity(size.value), sheetMode=n>1&&!legacyEdit;
+    // Keep any existing or partially edited row visible, plus one blank row
+    // once the final occupied row has actual label text. Never show row 21.
+    let visible=n;
+    if(sel){
+      visible=1;
+      if(sheetMode){
+        let last=0,complete=false;
+        for(let i=1;i<=n;i++){
+          const k=suffix(i),v={otherSign:byId('otherSign'+k).value,customSignText:byId('customSignText'+k).value};
+          if(v.otherSign||byId('includeLabelLocation'+k).checked){last=i;complete=!!labelText(v);}
+        }
+        visible=Math.min(n,Math.max(1,last+(complete?1:0)));
+      }
+    }
+    byId('labelSheetMode').value=sheetMode?'sheet':'';
+    byId('ppLabelSlot1').hidden=false;
+    byId('ppLabelSlot1Title').hidden=n===1||(sel&&!sheetMode);
+    byId('labelCopiesTitle').textContent=sheetMode?'Sheet copies':'Copies';
+    input.setAttribute('aria-label',sheetMode?'Number of copies of the whole sheet':'Number of label copies to print');
+    for(let i=2;i<=20;i++){
+      const active=i<=visible,field=byId('labelLocationInput'+i),enabled=byId('includeLabelLocation'+i).checked;
       byId('ppLabelSlot'+i).hidden=!active;
       byId('customSignField'+i).hidden=byId('otherSign'+i).value!=='custom';
       byId('labelLocationInputWrap'+i).hidden=!enabled;field.disabled=!enabled;field.value=formatLocationCode(field.value);
@@ -7580,7 +7745,7 @@ const LabelLayout=(()=>{
       byId('labelLocationError'+i).hidden=!bad;field.setAttribute('aria-invalid',String(bad));
     }
   }
-  function clearExtraSlots(locationsOnly=false){for(let i=2;i<=4;i++){if(!locationsOnly){byId('otherSign'+i).value='';byId('customSignText'+i).value='';}byId('includeLabelLocation'+i).checked=false;byId('labelLocationInput'+i).value='';}syncSlots();}
+  function clearExtraSlots(locationsOnly=false){for(let i=2;i<=20;i++){if(!locationsOnly){byId('otherSign'+i).value='';byId('customSignText'+i).value='';}byId('includeLabelLocation'+i).checked=false;byId('labelLocationInput'+i).value='';}syncSlots();}
   function resetCopies(){manualCopies=false;legacyEdit=false;input.value='1';syncSlots();}
   function edit(item){
     size.value=labelSize(item);legacyEdit=isSmall(item)&&!grouped(item.values);input.value=String(item.copies||1);manualCopies=true;syncSlots();
@@ -7631,7 +7796,7 @@ const LabelLayout=(()=>{
     // within the word instead of forcing the entire sign into tiny type.
     const wrap=/\S{25,}/u.test(text)?'anywhere':'normal';
     span.style.setProperty('overflow-wrap',wrap,'important');
-    const key=(node.classList.contains('pp-a6-sign')?'A6|':'A5|')+(node.classList.contains('pp-label-has-location')?'location|':'plain|')+wrap+'|'+text;
+    const key=(node.classList.contains('pp-sml-sign')?'SML|':node.classList.contains('pp-sel-sign')?'SEL|':node.classList.contains('pp-a6-sign')?'A6|':'A5|')+(node.classList.contains('pp-label-has-location')?'location|':'plain|')+wrap+'|'+text;
     if(sizes.has(key))return sizes.get(key);
     const probe=node.cloneNode(true);
     probe.classList.add('pp-a5-measure');
@@ -7667,7 +7832,7 @@ const LabelLayout=(()=>{
   }
   function sign(values){
     const box=document.createElement('div'),content=document.createElement('div');
-    box.className='pp-a5-sign'+(values.otherSize==='A6'?' pp-a6-sign':'');content.className='pp-a5-text';
+    box.className='pp-a5-sign'+selSlotClass(values);content.className='pp-a5-text';
     box.dataset.custom=values.otherSign==='custom'?"1":"0";
     const text=document.createElement('span');text.textContent=labelText(values);content.append(text);
     box.append(content);
@@ -7677,35 +7842,43 @@ const LabelLayout=(()=>{
   }
   function paper(pair){
     const page=document.createElement('div');
-    page.className='pp-a5-pair'+(pair[0]?.values?.otherSize==='A6'?' pp-a6-grid':'');
-    for(const item of pair){if(item.blank){const blank=document.createElement('div');blank.className='pp-a5-sign pp-label-blank'+(item.values.otherSize==='A6'?' pp-a6-sign':'');page.append(blank);}else page.append(sign(item.values));}
+    const kind=pair[0]?.values?.otherSize, sel=kind==='SEL', sml=kind==='SML';
+    page.className='pp-a5-pair'+(sml?' pp-sml-grid':sel?' pp-sel-grid':kind==='A6'?' pp-a6-grid':'');
+    const entries=isProgressive(kind)?Array.from({length:capacity(kind)},(_,i)=>pair[i]||{values:{otherSize:kind},blank:true}):pair;
+    for(const [i,item] of entries.entries()){
+      let box;if(item.blank){box=document.createElement('div');box.className='pp-a5-sign pp-label-blank'+selSlotClass(item.values);}else box=sign(item.values);
+      if(sel){box.style.setProperty('left',(11.5+(i%4)*68)+'mm','important');box.style.setProperty('top',(19.2+Math.floor(i/4)*34)+'mm','important');box.dataset.selPosition=String(i+1);}
+      // SML initial calibration: centred 180 × 244 mm grid on portrait A4.
+      if(sml){box.style.setProperty('left',(15+(i%4)*45)+'mm','important');box.style.setProperty('top',(26.5+Math.floor(i/4)*61)+'mm','important');box.dataset.smlPosition=String(i+1);}
+      page.append(box);
+    }
     return page;
   }
   function printPage(pair){
     const page=document.createElement('div');
-    page.className='print-page pp-a5-page';
+    page.className='print-page pp-a5-page'+(pair[0]?.values?.otherSize==='SML'?' pp-sml-page':'');
     page.append(paper(pair));
     return page.outerHTML;
   }
   function preview(){
     const active=type==='other',small=active&&size.value!=='A4',perSheet=capacity(size.value);
     const wrap=byId('a5Preview');
-    wrap.hidden=!small;
+    wrap.hidden=!small;wrap.classList.toggle('pp-sml-preview',small&&size.value==='SML');
     byId('otherSheet').hidden=!active||small;
     byId('docketPreviewTitle').textContent=active?size.value+' LABEL PREVIEW':'LABEL PREVIEW';
     if(!active)return;
     syncSlots();const values=formValues(),n=copies(),whole=grouped(values),sheets=whole?n:Math.ceil(n/perSheet);
     const summary=sheets+' A4 '+(sheets===1?'sheet':'sheets');
-    byId('labelSizeHint').textContent=small?summary+' · '+(perSheet===4?'Four landscape positions.':'Two portrait positions.')+(whole?' Leave unused labels blank. Copies repeat the whole sheet.':' Existing individual label copies. Fill another label to use sheet mode.') :summary+' · One landscape label per sheet.';
+    byId('labelSizeHint').textContent=small?summary+' · '+(perSheet===16?'16 SML positions (4 × 4).':perSheet===20?'20 SEL positions (4 × 5).':perSheet===4?'Four landscape positions.':'Two portrait positions.')+(whole?(isProgressive(size.value)?' '+slots(values).filter(v=>labelText(v)).length+' / '+perSheet+' labels. Copies repeat the whole sheet.':' Leave unused labels blank. Copies repeat the whole sheet.'):isProgressive(size.value)?' Existing individual label copies.':' Existing individual label copies. Fill another label to use sheet mode.') :summary+' · One landscape label per sheet.';
     if(small){
-      const item={values};wrap.replaceChildren(paper(whole?pairFor(values):Array.from({length:Math.min(n,perSheet)},()=>item)));
+      const item={values,blank:!labelText(values)};wrap.replaceChildren(paper(whole?pairFor(values):Array.from({length:Math.min(n,perSheet)},()=>item)));
       if(sheets>1)byId('docketPreviewTitle').textContent+=' · FIRST SHEET';
     }else wrap.replaceChildren();
   }
   size.addEventListener('change',()=>{if(legacyEdit||!manualCopies)resetCopies();legacyEdit=false;updateOtherPreview()});
   input.addEventListener('input',()=>{manualCopies=true;preview();fitPreview()});
   input.addEventListener('blur',()=>{input.value=String(copies());preview();fitPreview()});
-  for(let i=2;i<=4;i++)for(const k of ['otherSign','customSignText','includeLabelLocation','labelLocationInput']){
+  for(let i=2;i<=20;i++)for(const k of ['otherSign','customSignText','includeLabelLocation','labelLocationInput']){
     const el=byId(k+i);el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{if(legacyEdit){legacyEdit=false;resetCopies();}updateOtherPreview();});
   }
   const fontReady=document.fonts?document.fonts.load('700 71px "PalletCalibriBold"').catch(()=>[]).then(()=>document.fonts.ready):Promise.resolve();
@@ -8440,11 +8613,16 @@ const BasketState = (()=>{
 })();
 const basketFieldIds = ['soldCustomer','soldOrder','soldDelivery','soldCompleted','soldCopies','pendingCustomer','pendingOrder','pendingDelivery','pendingCompleted','pendingCopies','pendingMissing1','pendingMissing2','pendingMissing3','pendingMissing4','pendingMissing5','otherCopies','singleCopies','description','qty','forklifted','expiry','located','locatedDate','location','singleCode','includeExpiry','includeSingleLocation','singleLocationInput',
   'completedDate','mixedForklifted','mixedLocated','mixedLocation',
-  'mcode1','mcode2','mcode3','mcode4','mqty1','mqty2','mqty3','mqty4','locationDescription','locationShort','otherSign','customSignText','otherSize','includeLabelLocation','labelLocationInput','labelSheetMode',...Array.from({length:3},(_,i)=>i+2).flatMap(i=>['otherSign','customSignText','includeLabelLocation','labelLocationInput'].map(k=>k+i))];
+  'mcode1','mcode2','mcode3','mcode4','mqty1','mqty2','mqty3','mqty4','locationDescription','locationShort','otherSign','customSignText','otherSize','includeLabelLocation','labelLocationInput','labelSheetMode',...Array.from({length:19},(_,i)=>i+2).flatMap(i=>['otherSign','customSignText','includeLabelLocation','labelLocationInput'].map(k=>k+i))];
 let editingBasketIndex = -1;
 function snapshotFields(){
   const values = {};
-  basketFieldIds.forEach(id => { const field=document.getElementById(id); if(field) values[id]=field.type==='checkbox' ? field.checked : field.value; });
+  const size=document.getElementById('otherSize').value, progressive=['SEL','SML'].includes(size), sheet=document.getElementById('labelSheetMode').value==='sheet';
+  basketFieldIds.forEach(id => {
+    const slot=id.match(/^(?:otherSign|customSignText|includeLabelLocation|labelLocationInput)(\d+)$/);
+    if(slot&&((progressive&&!sheet)||Number(slot[1])>(size==='SML'?16:size==='SEL'?20:4)))return;
+    const field=document.getElementById(id);if(field)values[id]=field.type==='checkbox'?field.checked:field.value;
+  });
   return values;
 }
 function setEditingState(index){
@@ -8568,7 +8746,12 @@ function addToBasket(){
   ProductRetention.record([item]);
   setEditingState(-1);
   document.getElementById('singleCopies').value='1';
-  if(type==='other'){LabelLayout.resetCopies();clearLabelLocation();LabelLayout.clearExtraSlots(true);}
+  if(type==='other'){
+    LabelLayout.resetCopies();clearLabelLocation();
+    if(['SEL','SML'].includes(document.getElementById('otherSize').value)){
+      document.getElementById('otherSign').value='';document.getElementById('customSignText').value='';LabelLayout.clearExtraSlots();
+    }else LabelLayout.clearExtraSlots(true);
+  }
   document.getElementById('soldCopies').value='1';
   document.getElementById('pendingCopies').value='1';
   // Clear fields that change from docket to docket, while keeping the operator/location audit fields.
@@ -16455,12 +16638,22 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  $('ppMusicRoomSheet').addEventListener('click',e=>{if(roomSheetBackdropDown&&e.target===$('ppMusicRoomSheet'))dismissRoomSheet();roomSheetBackdropDown=false;});
  function musicResetExtras(){musicQueueExpanded=false;musicRequestOpen(false);musicHistoryRoom=null;musicLastHeard=null;musicRecent=[];musicRecentSignature='';closeRoomSheet();$('ppMusicRecent').open=false;$('ppMusicRecentCard').hidden=true;$('ppMusicRecentList').replaceChildren();$('ppMusicRequestStatus').textContent='';}
  function musicQueueView(count){$('ppMusicOpenQueue').setAttribute('aria-expanded',String(musicQueueExpanded));$('ppMusicQueue').classList.toggle('pp-queue-preview',!musicQueueExpanded);$('ppMusicUpcoming').classList.toggle('pp-queue-open',musicQueueExpanded);$('ppMusicQueueCount').textContent=count?count+' '+(count===1?'request':'requests'):'';}
- function musicRequestOpen(show){const dialog=$('ppMusicRequestDialog');if(show){if(!open||!room||dialog.open)return;dialog.showModal();}else if(dialog.open){dialog.close();}$('ppMusicOpenRequest').setAttribute('aria-expanded',String(dialog.open));}
- $('ppMusicRequestClose').addEventListener('click',()=>musicRequestOpen(false));
- $('ppMusicRequestDialog').addEventListener('close',()=>{$('ppMusicOpenRequest').setAttribute('aria-expanded',String($('ppMusicRequestDialog').open));});
- let requestBackdropDown=false;
- $('ppMusicRequestDialog').addEventListener('pointerdown',e=>{requestBackdropDown=e.target===$('ppMusicRequestDialog');});
- $('ppMusicRequestDialog').addEventListener('click',e=>{if(requestBackdropDown&&e.target===$('ppMusicRequestDialog'))musicRequestOpen(false);requestBackdropDown=false;});
+ let songSheetTimer=0,songDrag=null,requestBackdropDown=false;
+ const songSheet=$('ppMusicRequestDialog'),songHead=songSheet.querySelector('.pp-add-song-sheet-heading');
+ const songReduced=()=>window.ppReducedMotion?.matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function songSheetSize(){if(!songSheet.open||!window.visualViewport)return;const v=window.visualViewport;songSheet.style.setProperty('--pp-song-viewport',Math.max(100,v.height-12)+'px');songSheet.style.setProperty('--pp-song-bottom',Math.max(0,document.documentElement.clientHeight-v.height-v.offsetTop)+'px');}
+ function musicRequestOpen(show){if(show){if(!open||!room||songSheet.open)return;songSheet.showModal();songSheetSize();}else if(songSheet.open){clearTimeout(songSheetTimer);songSheet.close();}$('ppMusicOpenRequest').setAttribute('aria-expanded',String(songSheet.open));}
+ function dismissSongSheet(){if(!songSheet.open||songSheet.classList.contains('pp-room-closing'))return;if(songReduced()){musicRequestOpen(false);return;}songSheet.classList.remove('pp-room-dragging','pp-room-settle');songSheet.classList.add('pp-room-closing');songSheetTimer=setTimeout(()=>musicRequestOpen(false),230);}
+ $('ppMusicRequestClose').addEventListener('click',dismissSongSheet);
+ songSheet.addEventListener('cancel',e=>{e.preventDefault();dismissSongSheet();});
+ songSheet.addEventListener('close',()=>{clearTimeout(songSheetTimer);songDrag=null;requestBackdropDown=false;songSheet.classList.remove('pp-room-closing','pp-room-dragging','pp-room-settle');for(const k of ['--pp-room-drag','--pp-song-viewport','--pp-song-bottom'])songSheet.style.removeProperty(k);$('ppMusicOpenRequest').setAttribute('aria-expanded',String(songSheet.open));});
+ songSheet.addEventListener('pointerdown',e=>{requestBackdropDown=e.target===songSheet;});
+ songSheet.addEventListener('click',e=>{if(requestBackdropDown&&e.target===songSheet)dismissSongSheet();requestBackdropDown=false;});
+ songHead.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||e.target.closest('button')||songSheet.scrollTop>0||songReduced()||songSheet.classList.contains('pp-room-closing'))return;songDrag={id:e.pointerId,y:e.clientY,t:performance.now(),dy:0};songSheet.classList.remove('pp-room-settle');songHead.setPointerCapture(e.pointerId);});
+ songHead.addEventListener('pointermove',e=>{if(!songDrag||e.pointerId!==songDrag.id)return;songDrag.dy=e.clientY-songDrag.y;if(songDrag.dy>4||songSheet.classList.contains('pp-room-dragging')){songSheet.classList.add('pp-room-dragging');songSheet.style.setProperty('--pp-room-drag',Math.max(0,songDrag.dy)+'px');}});
+ function endSongDrag(e,cancel){if(!songDrag||e.pointerId!==songDrag.id)return;const dy=songDrag.dy,elapsed=performance.now()-songDrag.t;songDrag=null;songSheet.classList.remove('pp-room-dragging');if(!cancel&&(dy>90||(dy>35&&dy/Math.max(1,elapsed)>.55)))dismissSongSheet();else{songSheet.classList.add('pp-room-settle');songSheet.style.setProperty('--pp-room-drag','0px');}}
+ songHead.addEventListener('pointerup',e=>endSongDrag(e,false));songHead.addEventListener('pointercancel',e=>endSongDrag(e,true));songHead.addEventListener('lostpointercapture',e=>endSongDrag(e,true));
+ window.visualViewport?.addEventListener('resize',songSheetSize);window.visualViewport?.addEventListener('scroll',songSheetSize);
 
  function musicObserveHeard(item,playing){
    if(!room||!item||!playing||!videoId(item.url))return;
@@ -19426,27 +19619,27 @@ html body.v3-app #ppMusicPage #ppMusicPlaylist .pp-music-track-admin-actions>but
 @media print{#ppMusicRoomSheet{display:none!important;}}
 
 /* pp-music-add-song-dialog */
-
 @media screen {
- html body.v3-app #ppMusicPage #ppMusicRequestDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 28px));max-width:none;max-height:calc(100vh - 36px);max-height:calc(100dvh - max(36px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px));padding:0;border:0;border-radius:17px;background:var(--v3-surface);color:var(--v3-text);overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 65px #0006;}
+ html body.v3-app #ppMusicPage #ppMusicRequestDialog{box-sizing:border-box;position:fixed;inset:auto 0 var(--pp-song-bottom,0px);margin:0 auto;width:min(100%,560px);max-width:none;max-height:85vh;max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top) - 12px),var(--pp-song-viewport,100dvh));padding:0;border:0!important;border-radius:24px 24px 0 0!important;background:var(--v3-surface)!important;color:var(--v3-text)!important;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;box-shadow:none!important;transform:translateY(var(--pp-room-drag,0px));}
  #ppMusicRequestDialog:not([open]){display:none!important;}
- #ppMusicRequestDialog::backdrop{background:rgba(0,0,0,.56);backdrop-filter:blur(4px);}
- #ppMusicRequestDialog[open]{animation:ppVoiceDialogEnter .3s cubic-bezier(.22,1.25,.38,1) both;}
- html body.v3-app #ppMusicPage #ppMusicRequestDialog #ppMusicRequestCard{margin:0!important;padding:18px!important;}
- #ppMusicRequestDialog .pp-voice-dialog-heading{margin-bottom:14px!important;}
- #ppMusicRequestDialog .pp-voice-dialog-title{display:flex;align-items:center;gap:10px;min-width:0;}
- #ppMusicRequestDialog .pp-voice-dialog-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--v3-accent) 14%,var(--v3-surface2));color:var(--v3-accent);}
- #ppMusicRequestDialog .pp-voice-dialog-icon svg{width:24px;height:24px;}
- html body.v3-app #ppMusicPage #ppMusicRequestClose{flex:0 0 38px!important;width:38px!important;min-height:38px!important;padding:7px!important;}
- #ppMusicRequestClose svg{width:20px;height:20px;}
- #ppMusicPage #ppMusicRequestDialog #ppMusicRequestCard{scroll-margin:0;}
+ #ppMusicRequestDialog::backdrop{background:rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+ #ppMusicRequestDialog[open]{animation:ppAccountSheetIn .31s cubic-bezier(.2,.8,.2,1) both;}
+ #ppMusicRequestDialog[open].pp-room-dragging{animation:none!important;transition:none!important;}
+ #ppMusicRequestDialog[open].pp-room-settle{animation:none!important;transition:transform .34s cubic-bezier(.2,1.2,.4,1)!important;}
+ #ppMusicRequestDialog[open].pp-room-closing{animation:ppAccountSheetOut .23s cubic-bezier(.4,0,.8,.3) both!important;transition:none!important;}
+ #ppMusicRequestDialog.pp-room-closing::backdrop{animation:ppAccountBackdropOut .23s ease both;}
+ #ppMusicRequestDialog.pp-room-closing #ppMusicRequestCard{pointer-events:none;}
+ html body.v3-app #ppMusicPage #ppMusicRequestDialog #ppMusicRequestCard{box-sizing:border-box;margin:0!important;padding:14px 16px calc(16px + env(safe-area-inset-bottom))!important;min-width:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;scroll-margin:0!important;}
+ #ppMusicRequestDialog .pp-add-song-sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;min-height:44px;touch-action:none;}
+ html body.v3-app #ppMusicPage #ppMusicRequestTitle{margin:0!important;font-size:18px!important;font-weight:700!important;line-height:1.2!important;text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;outline:none!important;}
+ html body.v3-app #ppMusicPage #ppMusicRequestClose{display:grid!important;place-items:center;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--v3-text)!important;}
+ #ppMusicRequestClose svg{width:21px;height:21px;pointer-events:none;}
+ #ppMusicRequestClose:focus:not(:focus-visible){outline:none!important;}
  #ppMusicPage #ppMusicRequestDialog :is(input,textarea){font-size:16px!important;}
- #ppMusicPage #ppMusicRequestDialog .pp-music-heading h2{margin:0;}
- #ppMusicPage #ppMusicRequestDialog .pp-music-source{display:block;margin-top:3px;}
  #ppMusicPage #ppMusicRequestDialog #ppMusicRequestStatus{margin-bottom:0;}
 }
-@media(prefers-reduced-motion:reduce){#ppMusicRequestDialog{animation:none!important;transition:none!important;}}
-html[data-pp-reduced-motion] #ppMusicRequestDialog{animation:none!important;transition:none!important;}
+@media(prefers-reduced-motion:reduce){#ppMusicRequestDialog,#ppMusicRequestDialog::backdrop{animation:none!important;transition:none!important;}}
+html[data-pp-reduced-motion] #ppMusicRequestDialog,html[data-pp-reduced-motion] #ppMusicRequestDialog::backdrop{animation:none!important;transition:none!important;}
 @media print{#ppMusicRequestDialog{display:none!important;}}
 
 html body.v3-app #ppMusicPage #ppMusicTrimDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 36px);padding:0;border:0;border-radius:17px;background:var(--v3-surface);color:var(--v3-text);overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 65px #0006;}
@@ -19916,14 +20109,14 @@ html[data-pp-reduced-motion] #ppDatabaseOptionsSheet,html[data-pp-reduced-motion
   right:auto!important;bottom:auto!important;width:var(--pp-sheet-lock-width)!important;
   overflow:hidden!important;overscroll-behavior:none!important;
  }
- html[data-pp-sheet-scroll-lock] :is(#ppMusicRoomSheet,#ppMusicLobbyOptionsSheet,#ppVoiceDialog,#ppSoundboardDialog,#ppDatabaseOptionsSheet,#ppProductRequestDialog)[open],
+ html[data-pp-sheet-scroll-lock] :is(#ppMusicRoomSheet,#ppMusicLobbyOptionsSheet,#ppVoiceDialog,#ppSoundboardDialog,#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppMusicRequestDialog)[open],
  html[data-pp-sheet-scroll-lock] #ppSoundboardPads{overscroll-behavior:contain!important;}
 }
 </style>
 <script id="pp-sheet-scroll-lock-script-v511">
 (function(){
  'use strict';
- const ids=['ppMusicRoomSheet','ppMusicLobbyOptionsSheet','ppVoiceDialog','ppSoundboardDialog','ppDatabaseOptionsSheet','ppProductRequestDialog'];
+ const ids=['ppMusicRoomSheet','ppMusicLobbyOptionsSheet','ppVoiceDialog','ppSoundboardDialog','ppDatabaseOptionsSheet','ppProductRequestDialog','ppMusicRequestDialog'];
  const sheets=ids.map(id=>document.getElementById(id)).filter(Boolean);
  const root=document.documentElement, body=document.body;
  let locked=null, printing=false;
@@ -19978,5 +20171,41 @@ html[data-pp-reduced-motion] #ppDatabaseOptionsSheet,html[data-pp-reduced-motion
  sync();
 })();
 </script>
+<style id="pp-sel-label-v511">
+/* Same fixed physical grid as #bayPrintSheet .bay-print-grid (v4.11). */
+html body .pp-sel-grid::before,html body .pp-sel-grid::after{display:none!important;content:none!important;}
+html body .pp-a5-sign.pp-sel-sign{width:68mm!important;height:34mm!important;border:0!important;padding:1.5mm!important;background:#fff!important;}
+html body .pp-sel-sign>.pp-a5-text{letter-spacing:0!important;}
+html body .pp-sel-sign.pp-label-has-location>.pp-a5-text{height:calc(100% - 15mm)!important;}
+html body .pp-sel-sign.pp-label-has-location>.pp-label-location-footer{height:14mm!important;margin-top:1mm!important;gap:.5mm!important;}
+html body .pp-sel-sign .pp-label-location-footer>.pp-label-location-code{height:9mm!important;flex:0 0 9mm!important;max-width:60mm!important;}
+html body .pp-sel-sign .pp-label-location-number{font-size:3.5mm!important;line-height:1.1!important;}
+@media screen{html body #a5Preview .pp-sel-grid>.pp-sel-sign{outline:.2mm solid #b9b9b9!important;outline-offset:-.2mm;visibility:visible!important;}}
+@media print{html body.printing-basket>#basketPrint .pp-sel-grid>.pp-sel-sign.pp-label-blank{visibility:hidden!important;}}
+</style>
+<style id="pp-sml-label-v511">
+/* SML: portrait A4, 4 × 4, 45 × 61 mm. Centred starting calibration. */
+html body #a5Preview.pp-sml-preview,html body .pp-a5-pair.pp-sml-grid{width:210mm!important;height:297mm!important;}
+html body .pp-sml-grid::before,html body .pp-sml-grid::after{display:none!important;content:none!important;}
+html body .pp-a5-sign.pp-sml-sign{width:45mm!important;height:61mm!important;border:0!important;padding:1.5mm!important;background:#fff!important;}
+html body .pp-sml-sign>.pp-a5-text{letter-spacing:0!important;}
+html body .pp-sml-sign.pp-label-has-location>.pp-a5-text{height:calc(100% - 16mm)!important;}
+html body .pp-sml-sign.pp-label-has-location>.pp-label-location-footer{height:15mm!important;margin-top:1mm!important;gap:.5mm!important;}
+html body .pp-sml-sign .pp-label-location-footer>.pp-label-location-code{height:10mm!important;flex:0 0 10mm!important;max-width:42mm!important;}
+html body .pp-sml-sign .pp-label-location-number{font-size:3.5mm!important;line-height:1.1!important;}
+@media screen{html body #a5Preview .pp-sml-grid>.pp-sml-sign{outline:.2mm solid #b9b9b9!important;outline-offset:-.2mm;visibility:visible!important;}}
+@page smlPortrait{size:A4 portrait;margin:0;}
+@page smlLandscape{size:A4 landscape;margin:0;}
+@media print{
+ html:has(body.printing-basket>#basketPrint>.pp-sml-page:first-child),body.printing-basket:has(>#basketPrint>.pp-sml-page:first-child){page:smlPortrait!important;}
+ html body.printing-basket>#basketPrint:has(>.pp-sml-page)>.print-page:not(.pp-sml-page){page:smlLandscape!important;}
+ html:has(body.printing-basket>#basketPrint>.pp-sml-page):not(:has(body.printing-basket>#basketPrint>.print-page:not(.pp-sml-page))),
+ html body.printing-basket:has(>#basketPrint>.pp-sml-page):not(:has(>#basketPrint>.print-page:not(.pp-sml-page))),
+ html body.printing-basket>#basketPrint:has(>.pp-sml-page):not(:has(>.print-page:not(.pp-sml-page))){width:210mm!important;min-width:210mm!important;max-width:210mm!important;}
+ html body.printing-basket>#basketPrint>.print-page.pp-sml-page{page:smlPortrait!important;width:210mm!important;min-width:210mm!important;max-width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;}
+ html body.printing-basket>#basketPrint>.pp-sml-page>.pp-sml-grid{width:210mm!important;height:297mm!important;}
+ html body.printing-basket>#basketPrint .pp-sml-grid>.pp-sml-sign.pp-label-blank{visibility:hidden!important;}
+}
+</style>
 </body>
 </html>
