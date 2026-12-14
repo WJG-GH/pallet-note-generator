@@ -7848,8 +7848,8 @@ const LabelLayout=(()=>{
     for(const [i,item] of entries.entries()){
       let box;if(item.blank){box=document.createElement('div');box.className='pp-a5-sign pp-label-blank'+selSlotClass(item.values);}else box=sign(item.values);
       if(sel){box.style.setProperty('left',(11.5+(i%4)*68)+'mm','important');box.style.setProperty('top',(19.2+Math.floor(i/4)*34)+'mm','important');box.dataset.selPosition=String(i+1);}
-      // SML initial calibration: centred 180 × 244 mm grid on portrait A4.
-      if(sml){box.style.setProperty('left',(15+(i%4)*45)+'mm','important');box.style.setProperty('top',(26.5+Math.floor(i/4)*61)+'mm','important');box.dataset.smlPosition=String(i+1);}
+      // SML test-print calibration: +1.5 mm right, -4 mm up; 45 × 61 mm pitch retained.
+      if(sml){box.style.setProperty('left',(16.5+(i%4)*45)+'mm','important');box.style.setProperty('top',(22.5+Math.floor(i/4)*61)+'mm','important');box.dataset.smlPosition=String(i+1);}
       page.append(box);
     }
     return page;
@@ -20184,14 +20184,14 @@ html body .pp-sel-sign .pp-label-location-number{font-size:3.5mm!important;line-
 @media print{html body.printing-basket>#basketPrint .pp-sel-grid>.pp-sel-sign.pp-label-blank{visibility:hidden!important;}}
 </style>
 <style id="pp-sml-label-v511">
-/* SML: portrait A4, 4 × 4, 45 × 61 mm. Centred starting calibration. */
+/* SML: portrait A4, 4 × 4, 45 × 61 mm. Calibrated from first test print. */
 html body #a5Preview.pp-sml-preview,html body .pp-a5-pair.pp-sml-grid{width:210mm!important;height:297mm!important;}
 html body .pp-sml-grid::before,html body .pp-sml-grid::after{display:none!important;content:none!important;}
-html body .pp-a5-sign.pp-sml-sign{width:45mm!important;height:61mm!important;border:0!important;padding:1.5mm!important;background:#fff!important;}
+html body .pp-a5-sign.pp-sml-sign{width:45mm!important;height:61mm!important;border:0!important;padding:3mm!important;background:#fff!important;}
 html body .pp-sml-sign>.pp-a5-text{letter-spacing:0!important;}
 html body .pp-sml-sign.pp-label-has-location>.pp-a5-text{height:calc(100% - 16mm)!important;}
 html body .pp-sml-sign.pp-label-has-location>.pp-label-location-footer{height:15mm!important;margin-top:1mm!important;gap:.5mm!important;}
-html body .pp-sml-sign .pp-label-location-footer>.pp-label-location-code{height:10mm!important;flex:0 0 10mm!important;max-width:42mm!important;}
+html body .pp-sml-sign .pp-label-location-footer>.pp-label-location-code{height:10mm!important;flex:0 0 10mm!important;max-width:39mm!important;}
 html body .pp-sml-sign .pp-label-location-number{font-size:3.5mm!important;line-height:1.1!important;}
 @media screen{html body #a5Preview .pp-sml-grid>.pp-sml-sign{outline:.2mm solid #b9b9b9!important;outline-offset:-.2mm;visibility:visible!important;}}
 @page smlPortrait{size:A4 portrait;margin:0;}
