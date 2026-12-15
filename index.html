@@ -6195,7 +6195,21 @@ html[data-pp-reduced-motion] .pp-sb-cool-ring .pp-sb-cool-fill{transition:none;}
 <style id="pp-room-pin-placement">@media screen{#ppMusicRoomSheet .pp-music-pin-actions:has(> #ppMusicChangePin[hidden]){display:none!important;}}</style>
 
 <style id="pp-dj-pronunciation-style">@media screen{#ppMusicPage .pp-dj-pron-body{display:grid;gap:10px;padding:12px 0 4px}#ppMusicPage .pp-dj-pron-body p{margin:0}#ppMusicPage #ppDjPronEditor{display:grid;gap:10px}#ppMusicPage #ppDjPronEditor[hidden],#ppMusicPage #ppDjPronCancel[hidden],#ppMusicPage #ppDjPronFile[hidden]{display:none!important}#ppMusicPage .pp-dj-pron-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ppMusicPage .pp-dj-pron-fields>div{display:grid;gap:5px;min-width:0}#ppMusicPage .pp-dj-pron-fields input{width:100%;min-width:0;box-sizing:border-box}#ppMusicPage .pp-dj-pron-actions{display:flex;gap:8px;flex-wrap:wrap}#ppMusicPage .pp-dj-pron-actions>button{flex:1 1 auto;min-height:40px}#ppMusicPage #ppDjPronList{display:grid;gap:8px}#ppMusicPage .pp-dj-pron-item{display:grid;gap:7px;padding:10px;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);border-radius:12px}#ppMusicPage .pp-dj-pron-item strong{overflow-wrap:anywhere}#ppMusicPage .pp-dj-pron-item .pp-music-muted{overflow-wrap:anywhere}}</style>
-</head>
+<style id="pp-metadata-cleanup-ui">@media screen{
+#ppMusicPage #ppMusicMetadataPanel[hidden]{display:none!important}
+#ppMusicPage #ppMusicMetadataPanel{margin:0;border:1px solid var(--border,rgba(128,128,128,.35));border-radius:14px;overflow:hidden}
+#ppMusicPage #ppMusicMetadataPanel>summary{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;list-style:none;font-weight:600}
+#ppMusicPage #ppMusicMetadataPanel>summary::-webkit-details-marker{display:none}
+#ppMusicPage #ppMusicMetadataPanel>summary:after{content:'';width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 3px 4px 4px}
+#ppMusicPage #ppMusicMetadataPanel[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}
+#ppMusicPage #ppMusicMetadataPanel>summary>span:first-child{flex:1}
+#ppMusicPage .pp-metadata-body{display:grid;gap:12px;padding:0 12px 12px;min-width:0}
+#ppMusicPage .pp-metadata-review{display:grid;gap:8px;min-width:0}
+#ppMusicPage .pp-metadata-item{display:grid;gap:8px;border:1px solid var(--border,rgba(128,128,128,.35));border-radius:12px;padding:10px;overflow-wrap:anywhere}
+#ppMusicPage .pp-metadata-original{font-size:.82em;opacity:.72}
+#ppMusicPage .pp-metadata-item strong{font-size:.95em}
+#ppMusicPage .pp-metadata-body p{margin:0}
+}</style></head>
 <body>
 <button id="ppSoundboardOpen" type="button" hidden aria-label="Open soundboard; drag to reposition" title="Soundboard — drag to move" aria-haspopup="dialog" aria-controls="ppSoundboardDialog"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
 <!-- Non-visual compatibility commands. Existing page handlers bind these IDs. -->
@@ -6566,6 +6580,10 @@ html[data-pp-reduced-motion] .pp-sb-cool-ring .pp-sb-cool-fill{transition:none;}
      <div class="pp-music-admin-buttons"><button id="ppMusicUnlock" class="pp-music-primary" type="submit">Unlock</button><button id="ppMusicAdminCancel" type="button">Cancel</button></div>
     </form>
     <p id="ppMusicAdminStatus" class="pp-music-muted" hidden>Management unlocked · All rooms</p>
+    <details id="ppMusicMetadataPanel" class="pp-music-disclosure pp-metadata-panel" hidden><summary><span>Library cleanup</span><span class="pp-music-count" id="ppMusicMetadataReviewCount">0</span></summary><div class="pp-metadata-body">
+    <div class="pp-music-admin-buttons"><button type="button" id="ppMusicMetadataScan" class="pp-music-primary">Scan library</button><button type="button" id="ppMusicMetadataRefresh">Refresh review</button></div>
+    <p id="ppMusicMetadataStatus" class="pp-music-muted" role="status" aria-live="polite">Checks titles and artists against MusicBrainz. Playback timings are preserved.</p>
+    <div id="ppMusicMetadataReview" class="pp-metadata-review"></div></div></details>
     <p id="ppMusicAdminError" class="pp-music-muted" role="status" hidden></p>
    </div></div>
    <p id="ppMusicLibraryHint" class="pp-music-muted pp-music-library-hint" role="status">Search artists or songs.</p>
@@ -16810,7 +16828,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
 
  function adminStatus(text=''){const el=$('ppMusicAdminError');el.textContent=text;el.hidden=!text;}
  function lockPlaylist(){stopAdminQueueHold(true);closeAdminQueueEdit();lobbyManageMode='';roomsSignature='';closeTrimEditor();playlistPassword='';voiceAdminPassword='';roomAdminPassword='';remoteClear();$('ppMusicAdminPassword').value='';$('ppMusicAdminForm').hidden=true;adminStatus();lastSignature='';}
- function renderAdmin(){const unlocked=!!playlistPassword;$('ppMusicManage').querySelector('span').textContent=unlocked?'Lock library':'Manage library';$('ppMusicManage').disabled=busy;$('ppMusicUnlock').disabled=busy;$('ppMusicAdminStatus').hidden=!unlocked;}
+ function renderAdmin(){const unlocked=!!playlistPassword;$('ppMusicManage').querySelector('span').textContent=unlocked?'Lock library':'Manage library';$('ppMusicManage').disabled=busy;$('ppMusicUnlock').disabled=busy;$('ppMusicAdminStatus').hidden=!unlocked;metadataAdminRender();}
 
  function readRoom(){try{const v=JSON.parse(localStorage.getItem(roomKey)||'null');return v&&typeof v.room==='string'&&typeof v.token==='string'?v:null;}catch(_){return null;}}
  function saveRoom(value){room=value;try{if(value)localStorage.setItem(roomKey,JSON.stringify(value));else localStorage.removeItem(roomKey);}catch(_){}window.ppScreenEvents?.setRoom(value);}
@@ -16818,7 +16836,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    if((action==='state'||action==='heartbeat')&&roomId===room?.room&&token===room?.token){if(favouritesInitialised&&!Object.hasOwn(extra,'favourite_ids'))extra={...extra,favourite_ids:[...favourites.keys()].map(videoId).filter(Boolean)};if(dislikesInitialised&&!Object.hasOwn(extra,'dislike_ids'))extra={...extra,dislike_ids:[...dislikes.keys()].map(videoId).filter(Boolean)};}
    if((action==='state'||action==='heartbeat')&&roomId===room?.room&&token===room?.token&&!profile.personalise)extra={...extra,favourite_ids:[],dislike_ids:[]};
    if((action==='state'||action==='heartbeat')&&hosting&&roomId===room?.room&&token===room?.token){const next=plannedAutoNext();extra={...extra,planned_next:next&&state?.current?.id?{id:state.current.id,url:next.url}:null};}
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),action==='metadata_scan'?18000:12000);
    try{const r=await fetch(endpoint,{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json',...(password?{'x-admin-password':password}:{})},body:JSON.stringify({action,token,room:roomId,...extra}),cache:'no-store',signal:controller.signal,keepalive});
      const data=await r.json().catch(()=>null);if(!r.ok||!data?.ok){const err=Error(data?.error||'Music service unavailable.');err.reason=data?.reason;err.status=r.status;adminSessionRejected(password,err);throw err;}return data;
    }finally{clearTimeout(timer);}
@@ -17009,10 +17027,10 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function cleanMusicTitle(value){
    const original=String(value??'').trim();
    if(!original)return '';
-   const tag=String.raw`(?:(?:official\s+)?(?:(?:music\s+|lyric(?:s)?\s+|audio\s+)?video|audio|visuali[sz]er|lyrics?)|radio\s+edit|with\s+lyrics|original\s+mix|full\s+length)`;
+   const tag=String.raw`(?:(?:official\s+)?(?:(?:music\s+|lyric(?:s)?\s+|audio\s+)?video|audio|visuali[sz]er|lyrics?)|with\s+lyrics|full\s+length)`;
    const quality=String.raw`(?:4k|8k|hd|hq|1080p|720p)`;
    const descriptor=new RegExp('^(?:'+tag+'(?:\\s+'+quality+')?|'+quality+'\\s+'+tag+')(?:\\s*[-–—|/,·]\\s*(?:'+tag+'|'+quality+'))*$','i');
-   const trailingTag=String.raw`(?:official\s+(?:(?:music\s+|lyric(?:s)?\s+|audio\s+)?video|audio|visuali[sz]er|lyrics?)|music\s+video|lyric(?:s)?\s+video|radio\s+edit|visuali[sz]er|with\s+lyrics|original\s+mix|full\s+length)`;
+   const trailingTag=String.raw`(?:official\s+(?:(?:music\s+|lyric(?:s)?\s+|audio\s+)?video|audio|visuali[sz]er|lyrics?)|music\s+video|lyric(?:s)?\s+video|visuali[sz]er|with\s+lyrics|full\s+length)`;
    const suffix=new RegExp('\\s+(?:[-–—|/:·]\\s*)?'+trailingTag+'(?:\\s+'+quality+')?\\s*$','i');
    if(descriptor.test(original))return original;
    let title=original, previous;
@@ -17133,7 +17151,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function libraryArtistName(item){return String(item.artist||'').trim()||'Unknown artist';}
  function libraryArtistKey(item){return libraryArtistName(item).toLocaleLowerCase();}
  // Artist portraits: only reuse Commons images with clear public-domain or CC BY/BY-SA terms.
- const artistPhotoCacheKey='pp-music-artist-photos-v1', artistPhotoCache=new Map(), artistPhotoPending=new Map();
+ const artistPhotoCacheKey='pp-music-artist-photos-v2', artistPhotoCache=new Map(), artistPhotoPending=new Map();
  let artistPhotoChain=Promise.resolve(), artistPhotoLast=0,artistPhotoBlockedUntil=0;
  const artistPhotoNorm=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');
  function artistPhotoURL(value,host){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname===host&&!u.username&&!u.password?u.href:'';}catch(_){return '';}}
@@ -19102,15 +19120,51 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   function boardOutside(e){const r=boardDialog.getBoundingClientRect();return e.target===boardDialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);}
   boardDialog.addEventListener('pointerdown',e=>{boardBackdropDown=boardOutside(e);});
   boardDialog.addEventListener('click',e=>{if(boardBackdropDown&&boardOutside(e))dismissBoardSheet();boardBackdropDown=false;});
+ // MusicBrainz metadata cleanup. Runs separately from the playback command queue.
+ let metadataScanning=false,metadataBusy=false,metadataReviewBusy=false,metadataNextAt=0,metadataReviewAt=0,metadataStatusText='',metadataAdminToken='';
+ function metadataCredential(){return adminSession?.expires>Date.now()&&playlistPassword===adminSession.token?adminSession.token:'';}
+ function metadataAdminRender(){
+   const panel=$('ppMusicMetadataPanel');if(!panel)return;const credential=metadataCredential();panel.hidden=!credential;
+   if(!credential){panel.open=false;metadataScanning=false;metadataAdminToken='';$('ppMusicMetadataReview').replaceChildren();$('ppMusicMetadataReviewCount').textContent='0';return;}
+   if(metadataAdminToken!==credential){metadataAdminToken=credential;metadataReviewAt=0;}
+   $('ppMusicMetadataScan').textContent=metadataScanning?'Stop scan':'Scan library';
+ }
+ function metadataNote(text){metadataStatusText=text;$('ppMusicMetadataStatus').textContent=text;}
+ async function metadataReview(force=false){
+   const credential=metadataCredential(),panel=$('ppMusicMetadataPanel');if(!credential||metadataReviewBusy||!open||(!force&&(!panel.open||Date.now()<metadataReviewAt)))return;
+   const gen=generation;metadataReviewBusy=true;metadataReviewAt=Date.now()+12000;$('ppMusicMetadataRefresh').disabled=true;
+   try{const result=await request('metadata_review',{},null,null,credential);if(!open||gen!==generation||metadataCredential()!==credential)return;
+    const counts=result.counts||{},review=result.review||[];const checked=(counts.verified||0)+(counts.approved||0)+(counts.review||0)+(counts.unmatched||0)+(counts.rejected||0);
+    $('ppMusicMetadataReviewCount').textContent=String(review.length);
+    const total=visibleLibrary().length;metadataNote((metadataScanning||hosting?'Automatic scan enabled · ':'')+checked+(total?' / '+total:'')+' checked · '+((counts.verified||0)+(counts.approved||0))+' verified · '+review.length+' to review · '+(counts.unmatched||0)+' unmatched. Timings unchanged.');
+    const frag=document.createDocumentFragment();
+    for(const item of review){const card=document.createElement('div');card.className='pp-metadata-item';const current=visibleLibrary().find(x=>x.url===item.url);const old=document.createElement('div');old.className='pp-metadata-original';old.textContent=(current?.title||item.original_title)+' · '+(current?.artist||item.original_artist||'Unknown artist');const next=document.createElement('strong');next.textContent=item.title+' · '+item.artist;const actions=document.createElement('div');actions.className='pp-music-admin-buttons';for(const [approve,label] of [[true,'Approve'],[false,'Keep existing']]){const button=document.createElement('button');button.type='button';button.textContent=label;if(approve)button.className='pp-music-primary';button.onclick=async()=>{if(metadataCredential()!==credential)return;for(const b of actions.children)b.disabled=true;try{await request('metadata_decide',{url:item.url,approve},null,null,credential);if(metadataCredential()!==credential||!open)return;card.remove();metadataReviewAt=0;void refresh();void metadataReview(true);}catch(e){metadataNote(e.message);for(const b of actions.children)b.disabled=false;}};actions.append(button);}card.append(old,next,actions);frag.append(card);}
+    if(!review.length){const empty=document.createElement('p');empty.className='pp-music-muted';empty.textContent='No suggestions awaiting approval.';frag.append(empty);}$('ppMusicMetadataReview').replaceChildren(frag);
+   }catch(e){if(open&&gen===generation&&metadataCredential()===credential)metadataNote(e.message);}finally{metadataReviewBusy=false;$('ppMusicMetadataRefresh').disabled=false;}
+ }
+ async function metadataScanTick(){
+   if(!open||metadataBusy||Date.now()<metadataNextAt)return;const credential=metadataScanning?metadataCredential():'';if(!credential&&!hosting){metadataScanning=false;return;}
+   const gen=generation,token=room?.token||null,roomId=room?.room||null;metadataBusy=true;metadataNextAt=Date.now()+2200;
+   try{const d=await request('metadata_scan',{},token,roomId,credential);if(!open||gen!==generation)return;
+     if(d.status==='done'){metadataNextAt=Date.now()+60000;metadataScanning=false;metadataAdminRender();if(metadataCredential()){metadataNote('Library scan complete.');void metadataReview(true);}}
+     else if(d.status==='retry'){metadataNextAt=Date.now()+Math.max(35000,Number(d.retry_after)||0);if(metadataCredential())metadataNote('MusicBrainz temporarily unavailable. Scan will retry while enabled.');}
+     else if(d.status!=='wait'){metadataNextAt=Date.now()+1800;if(metadataCredential()&&$('ppMusicMetadataPanel').open)void metadataReview();}
+   }catch(e){metadataNextAt=Date.now()+60000;if(open&&gen===generation&&metadataCredential())metadataNote(e.message);}
+   finally{metadataBusy=false;}
+ }
+ $('ppMusicMetadataScan').onclick=()=>{if(!metadataCredential())return;metadataScanning=!metadataScanning;metadataNextAt=0;metadataAdminRender();metadataNote(metadataScanning?'Scanning library…':hosting?'Manual scan stopped. Automatic host scanning remains active.':'Scan paused.');if(metadataScanning)void metadataScanTick();};
+ $('ppMusicMetadataRefresh').onclick=()=>void metadataReview(true);
+ $('ppMusicMetadataPanel').addEventListener('toggle',()=>{if($('ppMusicMetadataPanel').open)void metadataReview(true);});
  const musicJobs=new Set();
  function stopMusicJobs(){
    for(const id of musicJobs)clearInterval(id);
-   musicJobs.clear();
+   musicJobs.clear();metadataScanning=false;metadataNextAt=0;
  }
  function startMusicJobs(){
    stopMusicJobs();
    function every(ms,fn){musicJobs.add(setInterval(()=>{if(open)fn()},ms))}
    every(6000,()=>{if(hosting||!document.hidden)void refresh()});
+   every(2200,()=>{void metadataScanTick();if(metadataCredential())void metadataReview();});
    every(3000,()=>{if(room){void remoteHostTick();void remoteAdminTick()}});
    every(1000,()=>{
      if(!document.hidden&&room&&!hosting)renderPlaybackAppearance();
