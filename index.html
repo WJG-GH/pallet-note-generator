@@ -17168,21 +17168,21 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function libraryArtistKey(name){return libraryCreditKey(name);}
  // Artist portraits: only reuse Commons images with clear public-domain or CC BY/BY-SA terms.
- const artistPhotoCacheKey='pp-music-artist-photos-v3', artistPhotoCache=new Map(), artistPhotoPending=new Map();
+ const artistPhotoCacheKey='pp-music-artist-photos-v4', artistPhotoCache=new Map(), artistPhotoPending=new Map();
  let artistPhotoChain=Promise.resolve(), artistPhotoLast=0,artistPhotoBlockedUntil=0;
  const artistPhotoNorm=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('en');
  function artistPhotoURL(value,host){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname===host&&!u.username&&!u.password?u.href:'';}catch(_){return '';}}
  function artistPhotoLicense(value){return /^(?:CC BY(?:-SA)? (?:2\.0|2\.5|3\.0|4\.0)|CC0(?: 1\.0)?|Public domain)$/i.test(String(value||'').trim());}
  function artistPhotoLicenseURL(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='creativecommons.org'&&!u.username&&!u.password?u.href:'';}catch(_){return '';}}
  function artistPhotoValid(p){if(p?.provider==='fanart')return !!(artistPhotoURL(p.url,'assets.fanart.tv')||artistPhotoURL(p.url,'fanart.tv'))&&/^https:\/\/(?:assets\.)?fanart\.tv\/fanart\//.test(p.url)&&p.source==='https://fanart.tv/';return p&&artistPhotoURL(p.url,'upload.wikimedia.org')&&artistPhotoURL(p.source,'commons.wikimedia.org')&&artistPhotoLicense(p.license)&&typeof p.author==='string'&&p.author.length<=500&&(/^(?:CC0|Public domain)/i.test(p.license)||p.author&&artistPhotoLicenseURL(p.licenseURL));}
- try{const rows=JSON.parse(localStorage.getItem(artistPhotoCacheKey)||'[]');if(Array.isArray(rows))for(const pair of rows.slice(-400)){if(!Array.isArray(pair)||pair.length!==2)continue;const [key,v]=pair;if(typeof key==='string'&&v&&Number.isFinite(v.until)&&v.until>Date.now()&&(v.photo===null||artistPhotoValid(v.photo)))artistPhotoCache.set(key,v);}}catch(_){}
+ try{const current=localStorage.getItem(artistPhotoCacheKey);const rows=JSON.parse(current||localStorage.getItem('pp-music-artist-photos-v3')||'[]');if(Array.isArray(rows))for(const pair of rows.slice(-400)){if(!Array.isArray(pair)||pair.length!==2)continue;const [key,v]=pair;if(typeof key==='string'&&v&&Number.isFinite(v.until)&&v.until>Date.now()&&(artistPhotoValid(v.photo)||(current&&v.photo===null)))artistPhotoCache.set(key,v);}}catch(_){}
  function saveArtistPhoto(key,photo,ttl){artistPhotoCache.delete(key);artistPhotoCache.set(key,{photo,until:Date.now()+ttl});while(artistPhotoCache.size>400)artistPhotoCache.delete(artistPhotoCache.keys().next().value);try{localStorage.setItem(artistPhotoCacheKey,JSON.stringify([...artistPhotoCache]));}catch(_){}return photo;}
  async function artistPhotoAPI(host,params){const u=new URL('https://'+host+'/w/api.php');u.search=new URLSearchParams({...params,format:'json',formatversion:'2',origin:'*'});const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(u,{signal:controller.signal,credentials:'omit',headers:{'Api-User-Agent':'NightShiftFM/1.0 (https://pallet-note-generator.onrender.com/music)'}});if(r.status===429||r.status===503){artistPhotoBlockedUntil=Date.now()+120000;throw Error('Artist image service busy');}if(!r.ok)throw Error('Artist image service unavailable');const data=await r.json();if(data.error)throw Error('Artist image lookup failed');return data;}finally{clearTimeout(timeout);}}
  function artistPhotoPlain(s){const doc=new DOMParser().parseFromString(String(s||''),'text/html');return (doc.body.textContent||'').trim().slice(0,500);}
  async function lookupWikimediaArtistPhoto(name){
-  const key=artistPhotoNorm(name), wiki='www.wikidata.org';
+  name=String(name||'').replace(/(?:\s*[-–]\s*Topic|\s*VEVO|\s+Official(?:\s+(?:Music|Channel))?)$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').trim();const key=artistPhotoNorm(name).replace(/[^\p{L}\p{N}]/gu,''), wiki='www.wikidata.org';
   const search=await artistPhotoAPI(wiki,{action:'wbsearchentities',search:name,language:'en',uselang:'en',type:'item',limit:'8'});
-  const match=(search.search||[]).filter(x=>/^Q\d+$/.test(x.id)&&[x.label,x.match?.text,...(x.aliases||[])].some(v=>artistPhotoNorm(v)===key)&&/\b(?:singer|songwriter|musician|rapper|band|music(?:al)? (?:group|duo|trio|artist|producer|ensemble|project|collective)|disc jockey|DJ|record producer|vocalist|recording artist|hip hop group)\b/i.test(x.description||''));
+  const match=(search.search||[]).filter(x=>/^Q\d+$/.test(x.id)&&[x.label,x.match?.text,...(x.aliases||[])].some(v=>artistPhotoNorm(v).replace(/[^\p{L}\p{N}]/gu,'')===key)&&/\b(?:singer|songwriter|musician|rapper|band|music(?:al)? (?:group|duo|trio|artist|producer|ensemble|project|collective)|disc jockey|DJ|record producer|vocalist|recording artist|hip hop group)\b/i.test(x.description||''));
   if(match.length!==1)return null;
   const entity=await artistPhotoAPI(wiki,{action:'wbgetentities',ids:match[0].id,props:'claims'});
   const claims=entity.entities?.[match[0].id]?.claims?.P18||[];
@@ -17202,12 +17202,13 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    try{const data=await request('artist_portrait',{name},room?.token||null,room?.room||null,playlistPassword||'');
     if(data.status==='found'){const photo={provider:'fanart',url:data.url,source:'https://fanart.tv/',author:'Fanart.tv',license:'Fanart.tv artwork',licenseURL:''};if(artistPhotoValid(photo)){fanartNotice='';return {photo,transient:false};}}
     if(data.status==='not_configured'||data.status==='key_rejected'){fanartNotice=data.status==='not_configured'?'Fanart.tv key not configured':'Fanart.tv key rejected';fanartNoticeUntil=Date.now()+120000;}
-    transient=['wait','retry','not_configured','key_rejected','unauthorized'].includes(data.status);
+    if(data.status==='wait')return {photo:null,transient:true};
+    transient=['retry','not_configured','key_rejected','unauthorized'].includes(data.status);
    }catch(_){transient=true;}
   }else transient=true;
   try{return {photo:await lookupWikimediaArtistPhoto(name),transient};}catch(_){return {photo:null,transient:true};}
  }
- function getArtistPhoto(name){const key=artistPhotoNorm(name);if(!key||key==='unknown artist'||key.length>120)return Promise.resolve(null);const cached=artistPhotoCache.get(key);if(cached&&cached.until>Date.now())return Promise.resolve(cached.photo);if(artistPhotoPending.has(key))return artistPhotoPending.get(key);const job=artistPhotoChain.then(async()=>{const wait=Math.max(0,1800-(Date.now()-artistPhotoLast));if(wait)await new Promise(r=>setTimeout(r,wait));artistPhotoLast=Date.now();try{const {photo,transient}=await lookupArtistPhoto(name);return saveArtistPhoto(key,photo,transient?30000:photo?30*86400000:86400000);}catch(_){return saveArtistPhoto(key,null,30000);}});artistPhotoChain=job.catch(()=>{});artistPhotoPending.set(key,job);job.finally(()=>artistPhotoPending.delete(key));return job;}
+ function getArtistPhoto(name){const key=artistPhotoNorm(name);if(!key||key==='unknown artist'||key.length>120)return Promise.resolve(null);const cached=artistPhotoCache.get(key);if(cached&&cached.until>Date.now())return Promise.resolve(cached.photo);if(artistPhotoPending.has(key))return artistPhotoPending.get(key);const job=artistPhotoChain.then(async()=>{const wait=Math.max(0,1800-(Date.now()-artistPhotoLast));if(wait)await new Promise(r=>setTimeout(r,wait));artistPhotoLast=Date.now();try{const {photo,transient}=await lookupArtistPhoto(name);return saveArtistPhoto(key,photo,photo?(photo.provider==='fanart'?90:30)*86400000:transient?30000:86400000);}catch(_){return saveArtistPhoto(key,null,30000);}});artistPhotoChain=job.catch(()=>{});artistPhotoPending.set(key,job);job.finally(()=>artistPhotoPending.delete(key));return job;}
 
  const artistPhotoObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;artistPhotoObserver.unobserve(entry.target);entry.target.ppLoadArtistPhoto?.();}},{rootMargin:'140px'}):null;
  function artistArtwork(item,creditArea,artistName){
