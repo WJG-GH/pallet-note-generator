@@ -17088,7 +17088,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    if(!room){
     $('ppMusicLikedFilter').setAttribute('aria-pressed',String(likedOnly));$('ppMusicDislikedFilter').setAttribute('aria-pressed',String(dislikedOnly));
     const query=$('ppMusicSearch').value.trim().toLowerCase(),view=renderLibraryView(query),list=$('ppMusicPlaylist');
-    const sig=JSON.stringify(['lobby',libraryView,libraryArtist,lobbyPlaylist!==null,view.visible,view.items,[...favourites.keys()],[...dislikes.keys()],!!playlistPassword,lobbyManageMode,query,likedOnly,dislikedOnly,libraryExpanded]);
+    const sig=JSON.stringify(['lobby',libraryView,libraryArtist,lobbyPlaylist!==null,view.visible,view.items,libraryView==='artists'?visibleLibrary().map(libraryCreditName):null,[...favourites.keys()],[...dislikes.keys()],!!playlistPassword,lobbyManageMode,query,likedOnly,dislikedOnly,libraryExpanded]);
     if(sig!==lastSignature&&!musicMorphActive(list)){
      lastSignature=sig;
      if(view.visible)renderArtistLibrary(list,view.items,lobbyPlaylist===null&&!likedOnly&&!dislikedOnly?'Loading Library…':likedOnly?'No matching liked songs.':dislikedOnly?'No matching disliked songs.':query?'No matching songs.':'No saved songs yet.');else list.replaceChildren();
@@ -17134,7 +17134,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    mixRender();voiceRender();djRender();
    const query=$('ppMusicSearch').value.trim().toLowerCase();
    const view=renderLibraryView(query);
-   const signature=JSON.stringify([libraryView,libraryArtist,view.loading,view.items,[...favourites.keys()],[...dislikes.keys()],state?.like_counts,state?.dislike_counts,hosting,!!playlistPassword,query,likedOnly,dislikedOnly,libraryExpanded]);
+   const signature=JSON.stringify([libraryView,libraryArtist,view.loading,view.items,libraryView==='artists'?visibleLibrary().map(libraryCreditName):null,[...favourites.keys()],[...dislikes.keys()],state?.like_counts,state?.dislike_counts,hosting,!!playlistPassword,query,likedOnly,dislikedOnly,libraryExpanded]);
    if(signature!==lastSignature){if(!musicMorphActive($('ppMusicPlaylist')))lastSignature=signature;if(view.visible)renderArtistLibrary($('ppMusicPlaylist'),view.items,view.loading&&!likedOnly&&!dislikedOnly?'Loading Library…':likedOnly?'No matching liked songs.':dislikedOnly?'No matching disliked songs.':query?'No matching songs.':'No saved songs yet.');else if(!musicMorphActive($('ppMusicPlaylist')))$('ppMusicPlaylist').replaceChildren();}
  }
  function renderUpcoming(){
@@ -17148,8 +17148,25 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    cancelAdminQueueDrag();if(upcoming.length)renderList(list,upcoming,false,'');else list.replaceChildren();
    upcomingSignature=signature;
  }
- function libraryArtistName(item){return String(item.artist||'').trim()||'Unknown artist';}
- function libraryArtistKey(item){return libraryArtistName(item).toLocaleLowerCase();}
+ // Group by lead artist without changing any saved song credits or playback data.
+ function libraryCreditName(item){return String(item?.artist||'').normalize('NFKC').trim().replace(/\s+/g,' ')||'Unknown artist';}
+ function libraryCreditKey(name){return String(name||'').toLocaleLowerCase('en').trim();}
+ function libraryLeadCredit(name){return name.replace(/(?:\s+[([]?\s*|\s*[([]\s*)(?:feat(?:uring)?\.?|ft\.?)\s+.+$/i,'').trim()||name;}
+ function libraryArtistDirectory(items){
+  const known=new Map();
+  for(const item of items){const credit=libraryCreditName(item),lead=libraryLeadCredit(credit),key=libraryCreditKey(lead);if(!known.has(key)||credit===lead)known.set(key,lead);}
+  const candidates=[...known.entries()].sort((a,b)=>b[0].length-a[0].length);
+  const join=/^\s+(?:&|and|x|×|with|vs\.?|\+)\s+\S|^,\s*\S/i;
+  function primary(item){const lead=libraryLeadCredit(libraryCreditName(item)),key=libraryCreditKey(lead);
+   // Never split an ampersand or other collaboration separator unless the prefix
+   // is independently present as an artist in the full library. Keep established
+   // compound artist names when there is no such evidence.
+   for(const [prefix,label] of candidates){if(prefix!==key&&key.startsWith(prefix)&&join.test(lead.slice(prefix.length)))return label;}
+   return known.get(key)||lead;
+  }
+  return primary;
+ }
+ function libraryArtistKey(name){return libraryCreditKey(name);}
  // Artist portraits: only reuse Commons images with clear public-domain or CC BY/BY-SA terms.
  const artistPhotoCacheKey='pp-music-artist-photos-v2', artistPhotoCache=new Map(), artistPhotoPending=new Map();
  let artistPhotoChain=Promise.resolve(), artistPhotoLast=0,artistPhotoBlockedUntil=0;
@@ -17180,8 +17197,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  function getArtistPhoto(name){const key=artistPhotoNorm(name);if(!key||key==='unknown artist'||key.length>120)return Promise.resolve(null);const cached=artistPhotoCache.get(key);if(cached&&cached.until>Date.now())return Promise.resolve(cached.photo);if(artistPhotoPending.has(key))return artistPhotoPending.get(key);const job=artistPhotoChain.then(async()=>{if(Date.now()<artistPhotoBlockedUntil)return saveArtistPhoto(key,null,120000);const wait=Math.max(0,2500-(Date.now()-artistPhotoLast));if(wait)await new Promise(r=>setTimeout(r,wait));artistPhotoLast=Date.now();try{const photo=await lookupArtistPhoto(name);return saveArtistPhoto(key,photo,photo?30*86400000:86400000);}catch(_){return saveArtistPhoto(key,null,300000);}});artistPhotoChain=job.catch(()=>{});artistPhotoPending.set(key,job);job.finally(()=>artistPhotoPending.delete(key));return job;}
  const artistPhotoObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;artistPhotoObserver.unobserve(entry.target);entry.target.ppLoadArtistPhoto?.();}},{rootMargin:'140px'}):null;
- function artistArtwork(item,creditArea){
-  const wrap=document.createElement('span');wrap.className='pp-library-artist-art';const name=libraryArtistName(item);wrap.textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+ function artistArtwork(item,creditArea,artistName){
+  const wrap=document.createElement('span');wrap.className='pp-library-artist-art';const name=artistName||libraryCreditName(item);wrap.textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
   const id=videoId(item.url);if(id){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';img.addEventListener('error',()=>img.remove(),{once:true});wrap.append(img);}
   wrap.ppLoadArtistPhoto=()=>{getArtistPhoto(name).then(photo=>{if(!photo||!wrap.isConnected)return;const img=document.createElement('img');img.alt='';img.decoding='async';img.referrerPolicy='no-referrer';img.addEventListener('load',()=>{if(!wrap.isConnected)return;wrap.querySelectorAll('img').forEach(x=>x.remove());wrap.append(img);wrap.title=[photo.author,photo.license,'Wikimedia Commons · cropped for display'].filter(Boolean).join(' · ');if(creditArea){creditArea.hidden=false;creditArea.replaceChildren(document.createTextNode('Photo: '+(photo.author||'Wikimedia Commons')+' · '));const link=document.createElement('a');link.href=photo.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Source';creditArea.append(link,document.createTextNode(' · '));if(photo.licenseURL){const license=document.createElement('a');license.href=photo.licenseURL;license.target='_blank';license.rel='noopener noreferrer';license.textContent=photo.license;creditArea.append(license);}else creditArea.append(document.createTextNode(photo.license));creditArea.append(document.createTextNode(' · cropped for display'));}}, {once:true});img.src=photo.url;}).catch(()=>{});};
   if(artistPhotoObserver)artistPhotoObserver.observe(wrap);else Promise.resolve().then(()=>wrap.ppLoadArtistPhoto());return wrap;
@@ -17189,18 +17206,18 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function renderArtistLibrary(parent,items,empty){
   if(musicMorphActive(parent))return;
   if(libraryView==='songs'){renderList(parent,items,true,empty);return;}
-  const groups=new Map();for(const item of items){const key=libraryArtistKey(item);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);}
+  const primary=libraryArtistDirectory([...visibleLibrary(),...items]),groups=new Map(),names=new Map();for(const item of items){const name=primary(item),key=libraryArtistKey(name);if(!groups.has(key)){groups.set(key,[]);names.set(key,name);}groups.get(key).push(item);}
   if(libraryArtist!==null){
    const tracks=groups.get(libraryArtist)||[];renderList(parent,tracks,true,'No matching songs.');
    const header=document.createElement('div');header.className='pp-library-artist-detail';
    const back=document.createElement('button');back.type='button';back.className='pp-library-artist-back';back.textContent='‹ All artists';back.onclick=()=>{libraryArtist=null;lastSignature='';render();};header.append(back);
-   if(tracks.length){const info=document.createElement('div');info.className='pp-library-artist-info';const title=document.createElement('strong');title.textContent=libraryArtistName(tracks[0]);const sub=document.createElement('span');sub.className='pp-music-muted';sub.textContent=tracks.length+' '+(tracks.length===1?'song':'songs');const text=document.createElement('div');text.append(title,sub);const credit=document.createElement('small');credit.className='pp-library-photo-credit';credit.hidden=true;info.append(artistArtwork(tracks[0],credit),text);header.append(info,credit);}
+   if(tracks.length){const info=document.createElement('div');info.className='pp-library-artist-info';const title=document.createElement('strong');title.textContent=names.get(libraryArtist);const sub=document.createElement('span');sub.className='pp-music-muted';sub.textContent=tracks.length+' '+(tracks.length===1?'song':'songs');const text=document.createElement('div');text.append(title,sub);const credit=document.createElement('small');credit.className='pp-library-photo-credit';credit.hidden=true;info.append(artistArtwork(tracks[0],credit,names.get(libraryArtist)),text);header.append(info,credit);}
    parent.prepend(header);return;
   }
   if(!groups.size){renderList(parent,[],true,empty);return;}
   const grid=document.createElement('div');grid.className='pp-library-artists';
-  for(const [key,tracks] of [...groups].sort((a,b)=>libraryArtistName(a[1][0]).localeCompare(libraryArtistName(b[1][0]),undefined,{sensitivity:'base',numeric:true}))){
-   const card=document.createElement('button');card.type='button';card.className='pp-library-artist';const title=document.createElement('strong');title.textContent=libraryArtistName(tracks[0]);const count=document.createElement('small');count.textContent=tracks.length+' '+(tracks.length===1?'song':'songs');card.append(artistArtwork(tracks[0]),title,count);card.onclick=()=>{libraryArtist=key;lastSignature='';render();};grid.append(card);
+  for(const [key,tracks] of [...groups].sort((a,b)=>names.get(a[0]).localeCompare(names.get(b[0]),undefined,{sensitivity:'base',numeric:true}))){
+   const card=document.createElement('button');card.type='button';card.className='pp-library-artist';const title=document.createElement('strong');title.textContent=names.get(key);const count=document.createElement('small');count.textContent=tracks.length+' '+(tracks.length===1?'song':'songs');card.append(artistArtwork(tracks[0],null,names.get(key)),title,count);card.onclick=()=>{libraryArtist=key;lastSignature='';render();};grid.append(card);
   }const credits=document.createElement('small');credits.className='pp-library-photo-credit';credits.textContent='Artist photographs: Wikimedia Commons · photo credits in each artist view.';parent.replaceChildren(grid,credits);
  }
  function renderList(parent,items,library,empty){
