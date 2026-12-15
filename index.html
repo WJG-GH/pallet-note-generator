@@ -17174,21 +17174,31 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    cancelAdminQueueDrag();if(upcoming.length)renderList(list,upcoming,false,'');else list.replaceChildren();
    upcomingSignature=signature;
  }
- // Group by lead artist without changing any saved song credits or playback data.
+ // Group library credits without changing any saved song credits or playback data.
  function libraryCreditName(item){return String(item?.artist||'').normalize('NFKC').trim().replace(/\s+/g,' ')||'Unknown artist';}
- function libraryCreditKey(name){return String(name||'').toLocaleLowerCase('en').trim();}
- function libraryLeadCredit(name){return name.replace(/(?:\s+[([]?\s*|\s*[([]\s*)(?:feat(?:uring)?\.?|ft\.?)\s+.+$/i,'').trim()||name;}
+ function libraryCreditKey(name){return String(name||'').normalize('NFKC').toLocaleLowerCase('en').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();}
+ function libraryAliasKey(name){return libraryCreditKey(name).replace(/[.\s]/g,'');}
+ function libraryLeadCredit(name){
+  // A semicolon is an explicit multi-artist credit separator, not an ampersand in a band name.
+  const lead=name.replace(/\s*;\s*.+$/,'').replace(/(?:\s*[([]\s*|\s+)(?:feat(?:uring)?\.?|ft\.?)\s+.+$/i,'').trim()||name;
+  return lead.replace(/(?:\s*VEVO|\s*[-–]\s*Topic|\s+Official(?:\s+(?:Music|Channel))?)$/i,'').trim()||lead;
+ }
  function libraryArtistDirectory(items){
-  const known=new Map();
-  for(const item of items){const credit=libraryCreditName(item),lead=libraryLeadCredit(credit),key=libraryCreditKey(lead);if(!known.has(key)||credit===lead)known.set(key,lead);}
-  const candidates=[...known.entries()].sort((a,b)=>b[0].length-a[0].length);
-  const join=/^\s+(?:&|and|x|×|with|vs\.?|\+)\s+\S|^,\s*\S/i;
-  function primary(item){const lead=libraryLeadCredit(libraryCreditName(item)),key=libraryCreditKey(lead);
-   // Never split an ampersand or other collaboration separator unless the prefix
-   // is independently present as an artist in the full library. Keep established
-   // compound artist names when there is no such evidence.
-   for(const [prefix,label] of candidates){if(prefix!==key&&key.startsWith(prefix)&&join.test(lead.slice(prefix.length)))return label;}
-   return known.get(key)||lead;
+  const known=new Map(),aliases=new Map();
+  for(const item of items){const credit=libraryCreditName(item),lead=libraryLeadCredit(credit),key=libraryCreditKey(lead),rank=(credit===lead?4:0)+(item?.metadata_verified?2:0);const old=known.get(key);if(!old||rank>old.rank)known.set(key,{label:lead,rank});}
+  // Resolve spelling/spacing and channel-suffix variants to one preferred label.
+  for(const [key,value] of known){const alias=libraryAliasKey(key);const old=aliases.get(alias);if(!old||value.rank>old.rank||(value.rank===old.rank&&value.label.localeCompare(old.label,'en')<0))aliases.set(alias,value);}
+  const candidates=[...known.keys()].sort((a,b)=>b.length-a.length);
+  const join=/^\s+(?:&|and|x|×|with|vs\.?|\+|presents)\s+\S|^\s*[,;]\s*\S/i;
+  function primary(item){let lead=libraryLeadCredit(libraryCreditName(item));
+   // Only split ambiguous collaboration separators if the lead already exists in the full library.
+   // Explicit semicolons and featuring credits were handled above, even for single-song artists.
+   for(let pass=0;pass<4;pass++){
+    const key=libraryCreditKey(lead),prefix=candidates.find(p=>p!==key&&key.startsWith(p)&&join.test(lead.slice(p.length)));
+    if(!prefix)break;
+    lead=known.get(prefix).label;
+   }
+   return aliases.get(libraryAliasKey(lead))?.label||lead;
   }
   return primary;
  }
