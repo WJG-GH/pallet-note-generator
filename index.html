@@ -21072,7 +21072,7 @@ html[data-pp-reduced-motion] #ppMusicPage .pp-lobby-action-sheet,html[data-pp-re
 <style id="pp-notification-style">
 #ppToastLayer{position:fixed!important;inset:calc(env(safe-area-inset-top,0px) + 12px) 12px auto!important;margin:0 auto!important;width:min(460px,calc(100% - 24px))!important;max-width:none!important;height:auto!important;max-height:none!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;z-index:2147483000!important;pointer-events:none!important;color:var(--v3-text,#f5f5f7)!important;box-sizing:border-box!important;}
 #ppToastLayer[hidden]{display:none!important;}#ppToastLayer::backdrop{background:transparent!important;pointer-events:none!important;}
-#ppToastLayer .pp-toast-card{--toast-color:var(--v3-accent,var(--user-accent,#6264e9));pointer-events:auto;position:relative;overflow:hidden;background:var(--v3-surface,#242428);background:color-mix(in srgb,var(--v3-surface,#242428) 94%,transparent);border:1px solid var(--v3-line,#424246);border-radius:19px;padding:13px 13px 11px;box-shadow:0 12px 32px #0004,0 2px 8px #0002;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);animation:ppToastEnter .24s cubic-bezier(.2,.75,.3,1) backwards;touch-action:none;text-align:left;font-family:inherit;}
+#ppToastLayer .pp-toast-card{--toast-color:var(--v3-accent,var(--user-accent,#6264e9));pointer-events:auto;position:relative;overflow:hidden;background:rgba(40,40,45,.70);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:13px 13px 11px;box-shadow:0 8px 24px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);animation:ppToastEnter .24s cubic-bezier(.2,.75,.3,1) backwards;touch-action:none;text-align:left;font-family:inherit;}
 #ppToastLayer .pp-toast-card[data-kind=success]{--toast-color:#2baf7b}#ppToastLayer .pp-toast-card[data-kind=warning]{--toast-color:#d99728}#ppToastLayer .pp-toast-card[data-kind=error]{--toast-color:#e46060}#ppToastLayer .pp-toast-row{display:flex;align-items:center;gap:11px;min-width:0;}
 #ppToastLayer .pp-toast-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;color:var(--toast-color);background:color-mix(in srgb,var(--toast-color) 16%,var(--v3-surface,#242428));}#ppToastLayer svg{width:22px;height:22px;display:block;}
 #ppToastLayer .pp-toast-words{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere;text-transform:none!important;line-height:1.35;}#ppToastLayer .pp-toast-words strong{font-size:14px;font-weight:700;color:var(--v3-text,#f5f5f7);letter-spacing:0;}#ppToastLayer .pp-toast-words span{font-size:12px;font-weight:500;color:var(--v3-muted,#bdc4ce);white-space:pre-wrap;max-height:6.5em;overflow:auto;}
@@ -21080,6 +21080,19 @@ html[data-pp-reduced-motion] #ppMusicPage .pp-lobby-action-sheet,html[data-pp-re
 #ppToastLayer button.pp-toast-close svg{width:16px;height:16px;}#ppToastLayer button.pp-toast-close:focus-visible{outline:2px solid var(--toast-color)!important;outline-offset:1px;}
 #ppToastLayer .pp-toast-progress{height:3px;border-radius:99px;overflow:hidden;background:var(--v3-line,#424246);margin-top:11px;}#ppToastLayer .pp-toast-progress>i{display:block;width:100%;height:100%;background:var(--toast-color);transform-origin:left;border-radius:99px;}
 #ppToastLayer .pp-toast-card.pp-toast-exit{animation:ppToastExit .18s ease-in both;pointer-events:none;}@keyframes ppToastEnter{from{opacity:0;transform:translateY(-18px) scale(.98)}to{opacity:1;transform:none}}@keyframes ppToastExit{to{opacity:0;transform:translateY(-14px) scale(.98)}}@media(prefers-reduced-motion:reduce){#ppToastLayer .pp-toast-card,#ppToastLayer .pp-toast-card.pp-toast-exit{animation:none!important;}}@media print{#ppToastLayer{display:none!important;}}
+/* Match the floating navigation dock's glass treatment in both themes. */
+body.theme-light #ppToastLayer .pp-toast-card{background:rgba(248,248,251,.71);border-color:rgba(40,40,50,.12);box-shadow:0 8px 24px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.65);}
+#ppToastLayer .pp-toast-icon{background:color-mix(in srgb,var(--toast-color) 16%,rgba(255,255,255,.105));}
+body.theme-light #ppToastLayer .pp-toast-icon{background:color-mix(in srgb,var(--toast-color) 16%,rgba(25,25,35,.075));}
+#ppToastLayer .pp-toast-progress{background:rgba(255,255,255,.105);}
+body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075);}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #ppToastLayer .pp-toast-card{background:#29292e;}
+ body.theme-light #ppToastLayer .pp-toast-card{background:#f5f5f7;}
+}
+@media screen and (forced-colors:active){
+ #ppToastLayer .pp-toast-card,body.theme-light #ppToastLayer .pp-toast-card{background:Canvas;border-color:CanvasText;box-shadow:none;backdrop-filter:none;}
+}
 </style>
 <script id="pp-universal-notifications">
 (()=>{
