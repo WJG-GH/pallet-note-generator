@@ -6211,7 +6211,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <div class="settings-card" id="interactionSettingsCard">
 <h3>Interaction</h3>
 <div class="pp-interaction-item" id="hapticSettingsCard">
-<div class="pp-feedback-row"><div><label for="ppHaptics" class="settings-field-label">Haptic feedback</label><p class="pp-feedback-help">Subtle vibration when using buttons and checkboxes, on supported devices.</p></div><label class="pp-haptic-switch"><input id="ppHaptics" type="checkbox" role="switch" aria-label="Haptic feedback"><span aria-hidden="true"></span></label></div>
+<div class="pp-feedback-row"><div><label for="ppHaptics" class="settings-field-label">Haptic feedback</label><p class="pp-feedback-help">Subtle haptic feedback on supported devices. On iPhone, navigation, tabs and selection controls use native switch feedback.</p></div><label class="pp-haptic-switch"><input id="ppHaptics" type="checkbox" role="switch" aria-label="Haptic feedback"><span aria-hidden="true"></span></label></div>
 <p id="ppHapticSupport" class="pp-feedback-help" hidden>Vibration is not supported by this browser.</p>
 </div>
 <div class="pp-interaction-item" id="actionSoundsSettingsCard">
@@ -16000,7 +16000,7 @@ html body #mixedSheet.sheet#mixedSheet :is(.date-label,.qty-head,.scan-barcode-h
 (function(){
  const installed=new WeakSet(),handled=new WeakSet(),lastTap=new WeakMap();
  const inputs='input[type="checkbox"],input[type="radio"]';
- const buttons='button,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],[role="tab"],summary,[role="switch"],[role="checkbox"],[role="radio"]';
+ const toggleRoles='[role="switch"],[role="checkbox"],[role="radio"]';
  function visibleControl(el){
   const sw=el.closest('.pp-haptic-switch,.pp-music-switch');if(sw)return sw;
   const r=el.getBoundingClientRect();if(r.width>2&&r.height>2&&getComputedStyle(el).opacity!=='0')return el;
@@ -16030,16 +16030,15 @@ html body #mixedSheet.sheet#mixedSheet :is(.date-label,.qty-head,.scan-barcode-h
  }
  function pop(e,fromChange=false){
   if(!e.isTrusted||handled.has(e)||window.ppReducedMotion?.matches)return;
-  const path=e.composedPath();const el=path.find(node=>node?.matches?.(inputs))||(!fromChange&&path.find(node=>node?.matches?.(buttons)));
+  const path=e.composedPath();const proxy=path.find(node=>node?.classList?.contains('pp-ios-haptic-hit'));if(proxy&&(fromChange||!proxy._ppHapticControl?.matches(inputs)))return;const el=proxy?proxy._ppHapticControl:path.find(node=>node?.matches?.(inputs))||(!fromChange&&path.find(node=>node?.matches?.(toggleRoles)));
   if(!el||el.disabled||el.matches(':disabled')||el.closest('[aria-disabled="true"],[inert]'))return;
   if(fromChange&&(!el.matches(inputs)||(el.type==='radio'&&!el.checked)))return;
   // Radio arrow-key changes get feedback too; normal click/change pairs only pop once.
   const now=performance.now();if(fromChange&&now-(lastTap.get(el)||-1000)<250)return;
   const target=visibleControl(el),r=target.getBoundingClientRect();if(!r.width||!r.height)return;
   handled.add(e);lastTap.set(el,now);
-  const isInput=el.matches(inputs)||el.matches('[role="switch"],[role="checkbox"],[role="radio"]');
-  const pointer=!isInput&&!fromChange&&e.detail>0&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
-  burst(target,pointer?e.clientX:r.left+r.width/2,pointer?e.clientY:r.top+r.height/2,Math.min(17,Math.max(12,Math.min(target.offsetWidth||r.width,target.offsetHeight||r.height)/2)));
+  // Decorative bursts are reserved for selection controls, never ordinary buttons or navigation.
+  burst(target,r.left+r.width/2,r.top+r.height/2,Math.min(17,Math.max(12,Math.min(target.offsetWidth||r.width,target.offsetHeight||r.height)/2)));
  }
  function bind(root){if(!root||installed.has(root))return;installed.add(root);root.addEventListener('click',e=>pop(e),true);root.addEventListener('change',e=>pop(e,true),true);}
  function scan(){bind(document);for(const id of ['handoverFrame','stockCountFrame']){const host=document.getElementById(id);if(!host)continue;bind(host.shadowRoot);try{bind(host.contentDocument)}catch(e){}}}
@@ -16153,11 +16152,75 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  'use strict';
  const by=id=>document.getElementById(id),toggle=by('ppHaptics'),key='pp-haptic-feedback-v1';
  let enabled=false;try{enabled=localStorage.getItem(key)==='1'}catch{}toggle.checked=enabled;
- const supported=typeof navigator.vibrate==='function';by('ppHapticSupport').hidden=supported;
- function pulse(){if(enabled&&supported){try{navigator.vibrate(12)}catch{}}}
- toggle.addEventListener('change',()=>{enabled=toggle.checked;try{localStorage.setItem(key,enabled?'1':'0')}catch{}if(enabled)pulse()});
- // Composed clicks reach the document from the embedded tools' open shadow roots.
- document.addEventListener('click',e=>{if(!e.isTrusted||!enabled)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
+ const supported=typeof navigator.vibrate==='function';
+ const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1);
+ // Real switch activation, not a programmatic click on a hidden switch.
+ const nativeSwitch=ios;
+ const support=by('ppHapticSupport');support.hidden=supported||nativeSwitch;
+ function pulse(){if(enabled&&supported&&!nativeSwitch){try{navigator.vibrate(12)}catch{}}}
+ const navSelector='#ppBottomNav>button[data-page],#v3Menu>button[data-page],#v3MenuButton,.pp-drawer-close,main>.tabs>button';
+ const switchSelector='.pp-haptic-switch>input[type="checkbox"],.pp-music-switch>input[type="checkbox"]';
+ const selectionSelector='main input[type="checkbox"],main input[type="radio"],#settingsPage input[type="checkbox"],#settingsPage input[type="radio"],#ppMusicPage input[type="radio"]';
+ const overlays=new Map(), nativeInputs=new Set(), positioned=new Map();
+ let frame=0,observer=null;
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>schedule()):null;
+ function schedule(){if(!nativeSwitch||!enabled||frame)return;frame=requestAnimationFrame(()=>{frame=0;refreshHapticTargets()});}
+ function eligible(el){return el.isConnected&&!el.disabled&&!el.matches(':disabled')&&!el.closest('[hidden],[inert],[aria-disabled="true"]')&&el.offsetWidth>0&&el.offsetHeight>0&&getComputedStyle(el).visibility==='visible';}
+ function addOverlay(control,face){
+  const parent=face.parentElement;if(!parent)return;
+  let entry=overlays.get(control);
+  if(entry&&entry.face===face&&entry.parent===parent)return entry;
+  if(entry){entry.input.remove();overlays.delete(control);}
+  if(getComputedStyle(parent).position==='static'&&!positioned.has(parent)){positioned.set(parent,parent.style.position);parent.style.position='relative';}
+  const input=document.createElement('input');input.type='checkbox';input.setAttribute('switch','');input.className='pp-ios-haptic-hit';input.tabIndex=-1;input.setAttribute('aria-hidden','true');input._ppHapticControl=control;
+  // This is a sibling, not an interactive child of a button or label.
+  input.addEventListener('click',e=>{e.stopPropagation();});
+  input.addEventListener('change',e=>{e.stopPropagation();if(!enabled||!eligible(control))return;control.click();if(control.matches('input'))input.checked=control.checked;});
+  parent.appendChild(input);entry={input,face,parent};overlays.set(control,entry);resize?.observe(face);resize?.observe(parent);return entry;
+ }
+ function updateOverlay(control,face){
+  if(!eligible(control)||!eligible(face)){const old=overlays.get(control);if(old)old.input.hidden=true;return;}
+  const entry=addOverlay(control,face);if(!entry)return;
+  const {input,parent}=entry;
+  // offset geometry is in the parent's layout space, so it follows the drawer transform.
+  if(face.offsetParent!==parent){input.hidden=true;return;}
+  input.hidden=false;input.style.setProperty('left',face.offsetLeft+'px','important');input.style.setProperty('top',face.offsetTop+'px','important');input.style.setProperty('width',face.offsetWidth+'px','important');input.style.setProperty('height',face.offsetHeight+'px','important');
+  if(control.matches('input'))input.checked=control.checked;
+ }
+ function refreshHapticTargets(){
+  if(!enabled||!nativeSwitch)return;
+  for(const el of document.querySelectorAll(switchSelector)){
+   if(!nativeInputs.has(el)){nativeInputs.add(el);el.setAttribute('switch','');el.classList.add('pp-ios-haptic-native');}
+  }
+  for(const el of document.querySelectorAll(navSelector))updateOverlay(el,el);
+  for(const el of document.querySelectorAll(selectionSelector)){
+   if(el.matches(switchSelector)||el.classList.contains('pp-ios-haptic-hit'))continue;
+   // Only overlay simple, dedicated selection labels; never cover text fields or links.
+   const label=el.closest('label');
+   if(!label||label.querySelectorAll('input,button,select,textarea,a,[contenteditable]').length!==1||label.parentElement?.closest('label'))continue;
+   updateOverlay(el,label);
+  }
+  for(const [control,entry] of overlays)if(!control.isConnected||!entry.face.isConnected){entry.input.remove();resize?.unobserve(entry.face);overlays.delete(control);}
+  for(const el of nativeInputs)if(!el.isConnected)nativeInputs.delete(el);
+ }
+ function applyHaptics(){
+  if(!nativeSwitch)return;
+  if(enabled){
+   refreshHapticTargets();
+   if(!observer){observer=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'?!r.target.classList?.contains('pp-ios-haptic-hit'):[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&!n.classList?.contains('pp-ios-haptic-hit'))))schedule();});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','disabled','inert','aria-disabled','aria-current']});}
+  }else{
+   observer?.disconnect();observer=null;resize?.disconnect();if(frame)cancelAnimationFrame(frame);frame=0;
+   for(const {input} of overlays.values())input.remove();overlays.clear();
+   for(const el of nativeInputs){el.removeAttribute('switch');el.classList.remove('pp-ios-haptic-native');}nativeInputs.clear();
+   for(const [parent,value] of positioned)if(parent.style.position==='relative')parent.style.position=value;positioned.clear();
+  }
+ }
+ toggle.addEventListener('change',()=>{enabled=toggle.checked;try{localStorage.setItem(key,enabled?'1':'0')}catch{}if(enabled)pulse();applyHaptics()});
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){try{enabled=localStorage.getItem(key)==='1'}catch{enabled=false}toggle.checked=enabled;applyHaptics()}});
+ window.addEventListener('resize',schedule,{passive:true});window.addEventListener('pp:main-navigation',schedule);document.addEventListener('change',schedule,true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyHaptics,{once:true});else applyHaptics();
+ // Android and other browsers with Vibration API retain their existing behaviour.
+ document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
  const version='4.24.31';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
@@ -21202,6 +21265,14 @@ html[data-pp-reduced-motion] #ppMusicPage .pp-lobby-action-sheet,html[data-pp-re
  html body.v3-app #ppBottomNav>button{color:CanvasText!important;}
  html body.v3-app #ppBottomNav>button[aria-current="page"],html body.v3-app.theme-light #ppBottomNav>button[aria-current="page"]{color:HighlightText!important;background:Highlight!important;}
 }
+</style>
+<style id="pp-ios-haptic-switch-style">
+@media screen {
+ html body.v3-app input.pp-ios-haptic-hit[type="checkbox"][switch]{position:absolute!important;inset:auto!important;margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;opacity:0!important;z-index:5!important;cursor:pointer;appearance:auto!important;-webkit-appearance:auto!important;transform:none!important;animation:none!important;transition:none!important;clip-path:inset(0);pointer-events:auto!important;}
+ html body.v3-app input.pp-ios-haptic-hit[hidden]{display:none!important;pointer-events:none!important;}
+ html body.v3-app input.pp-ios-haptic-native[type="checkbox"][switch]{appearance:auto!important;-webkit-appearance:auto!important;}
+}
+@media print{input.pp-ios-haptic-hit{display:none!important}}
 </style>
 </body>
 </html>
