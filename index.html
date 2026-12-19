@@ -18278,6 +18278,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   function voiceAdminCredential(){return voiceAdminPassword||playlistPassword;}
  function voiceObserveCooldown(data){const ms=Number(data?.cooldown_ms);if(Number.isFinite(ms)&&ms>0)voiceCooldownUntil=Math.max(voiceCooldownUntil,Date.now()+Math.min(900000,ms));}
  function voiceCooldownRemaining(){return Math.max(0,voiceCooldownUntil-Date.now());}
+ function voiceMaxSeconds(){return voiceAdminCredential()?30:15}
+ function voiceMaxText(){return voiceAdminCredential()?500:200}
  function voiceCooling(){return !voiceAdminCredential()&&voiceCooldownRemaining()>0;}
  function voiceCooldownRender(){
   const button=$('ppVoiceFloating'),dialog=$('ppVoiceDialog'),active=!!room&&open,remaining=voiceCooldownRemaining(),cooling=active&&voiceCooling();
@@ -18328,10 +18330,10 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   $('ppVoiceApprovalMessage').textContent=voiceEnabled===false?'Intercom off':voiceEnabled===null?'Connecting…':state?.host_active?'Automatic playback':room?.owner?'Host not connected':'Waiting for host';
   $('ppVoiceEnabled').checked=voiceEnabled!==false;$('ppVoiceEnabled').disabled=!(host||admin)||voiceToggleBusy||voiceAdminBusy||voiceEnabled===null;
   $('ppVoiceToggleStatus').textContent=voiceToggleBusy?'Updating…':voiceEnabled===null?'Checking…':voiceEnabled?(voicePlaying?(djActive?.recorded?'Playing recorded announcement':'DJ reading announcement'):voiceBlockedId?'Playback interrupted':'On'):'Off';
-  $('ppVoiceMessage').disabled=!available||voicePending;$('ppVoiceInitials').disabled=voicePending;
-  $('ppVoiceSend').disabled=!available||voicePending||voiceCooling()||(voiceMode==='record'?(!voiceRecWav||voiceRecPhase!=='ready'):!$('ppVoiceMessage').value.trim());
+  $('ppVoiceMessage').maxLength=voiceMaxText();$('ppVoiceMessage').disabled=!available||voicePending;$('ppVoiceInitials').disabled=voicePending;
+  $('ppVoiceSend').disabled=!available||voicePending||voiceCooling()||(voiceMode==='record'?(!voiceRecWav||voiceRecPhase!=='ready'||voiceRecDuration>voiceMaxSeconds()*1000):!$('ppVoiceMessage').value.trim()||$('ppVoiceMessage').value.length>voiceMaxText());
   voiceRecordRender(available);
-  $('ppVoiceCount').textContent=$('ppVoiceMessage').value.length+' / 200';
+  $('ppVoiceCount').textContent=$('ppVoiceMessage').value.length+' / '+voiceMaxText();
   if(voicePlaying){$('ppMusicStart').disabled=true;$('ppMusicSkip').disabled=true;}
  }
  function voiceClearLoaded(){voiceLoaded=null;}
@@ -18347,9 +18349,12 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   $('ppVoiceRecordStart').disabled=!recording&&(!available||voicePending||voiceCooling()||pending);
   $('ppVoiceRecordStart').classList.toggle('pp-voice-recording',recording);
   $('ppVoiceRecordLabel').textContent=recording?'Stop recording':pending?'Preparing…':ready?'Record again':'Start recording';
-  const seconds=Math.min(15,Math.floor((recording&&voiceRec?performance.now()-voiceRec.started:voiceRecDuration)/1000));
-  $('ppVoiceRecordTime').textContent='0:'+String(seconds).padStart(2,'0')+' / 0:15';
-  $('ppVoiceRecordProgress').style.width=Math.min(100,seconds/15*100)+'%';
+  const maxSeconds=voiceMaxSeconds();
+  const hint='Record up to '+maxSeconds+' seconds, then listen before sending.';
+  if($('ppVoiceRecordHint').textContent!==hint)$('ppVoiceRecordHint').textContent=hint;
+  const seconds=Math.min(maxSeconds,Math.floor((recording&&voiceRec?performance.now()-voiceRec.started:voiceRecDuration)/1000));
+  $('ppVoiceRecordTime').textContent='0:'+String(seconds).padStart(2,'0')+' / 0:'+maxSeconds;
+  $('ppVoiceRecordProgress').style.width=Math.min(100,seconds/maxSeconds*100)+'%';
   $('ppVoiceRecordPreview').hidden=!ready;
   $('ppVoiceRecordDiscard').hidden=!ready;$('ppVoiceRecordDiscard').disabled=voicePending;
  }
@@ -18367,7 +18372,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const AC=window.AudioContext||window.webkitAudioContext,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   if(!AC||!OC)throw Error('Audio conversion unavailable on this device.');
   const ctx=new AC();let decoded;try{decoded=await ctx.decodeAudioData(await blob.arrayBuffer());}finally{try{await ctx.close();}catch(_){}}
-  const count=Math.min(240000,Math.floor(decoded.duration*16000));if(count<3200)throw Error('Recording too short.');
+  const count=Math.min(voiceMaxSeconds()*16000,Math.floor(decoded.duration*16000));if(count<3200)throw Error('Recording too short.');
   const offline=new OC(1,count,16000),source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start();
   const rendered=await offline.startRendering(),samples=rendered.getChannelData(0),buf=new ArrayBuffer(44+count*2),v=new DataView(buf);
   const tag=(n,t)=>{for(let i=0;i<t.length;i++)v.setUint8(n+i,t.charCodeAt(i));};
@@ -18391,7 +18396,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
     try{const wav=await voiceRecordWav(new Blob(r.chunks,{type:rec.mimeType||mime||'audio/webm'}));if(!valid())return;voiceRec=null;voiceRecWav=wav;voiceRecDuration=(wav.byteLength-44)/32;voiceRecURL=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));$('ppVoiceRecordPreview').src=voiceRecURL;voiceRecPhase='ready';voiceStatus('Recording ready to preview or send.');}
     catch(e){if(valid()){voiceRecordClear();voiceStatus(e.message||'Recording could not be prepared.');voiceRender();}}finally{if(valid())voiceRender();}
    };
-   rec.start();voiceRecPhase='recording';r.started=performance.now();r.tick=setInterval(()=>{if(valid())voiceRecordRender(true);},150);r.limit=setTimeout(voiceStopRecording,15000);voiceStatus('Recording…');voiceRender();
+   rec.start();voiceRecPhase='recording';r.started=performance.now();r.tick=setInterval(()=>{if(valid())voiceRecordRender(true);},150);r.limit=setTimeout(voiceStopRecording,voiceMaxSeconds()*1000);voiceStatus('Recording…');voiceRender();
   }catch(e){stream?.getTracks().forEach(t=>t.stop());if(valid()){voiceRecordClear();voiceStatus(e.name==='NotAllowedError'?'Microphone permission denied. Allow access in your browser settings.':'Could not access the microphone. '+(e.message||''));voiceRender();}}
  };
  function voiceRecordingBase64(buf){const bytes=new Uint8Array(buf);let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(raw);}
@@ -18399,7 +18404,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  $('ppVoiceTextForm').addEventListener('submit',async e=>{e.preventDefault();if(voiceEnabled!==true||voiceToggleBusy||voicePending||!room||!state?.host_active)return;if(voiceCooling()){voiceRender();return;}
   const enteredName=$('ppVoiceInitials').value.trim(),initials=enteredName,message=$('ppVoiceMessage').value.trim(),c=voiceContext();
   if(!profileNameValid(initials)){voiceStatus('Enter a name or initials (up to 12 letters or numbers).');$('ppVoiceInitials').focus();return;}
-  const recorded=voiceMode==='record';if(recorded?(!voiceRecWav||voiceRecPhase!=='ready'):(!message||message.length>200)){voiceStatus(recorded?'Record a message first.':'Enter a message of up to 200 characters.');return;}
+  const recorded=voiceMode==='record';if(recorded?(!voiceRecWav||voiceRecPhase!=='ready'||voiceRecDuration>voiceMaxSeconds()*1000):(!message||message.length>voiceMaxText())){voiceStatus(recorded?'Record a message first.':'Enter a message of up to '+voiceMaxText()+' characters.');return;}
   voicePending=true;voiceRender();voiceStatus('Sending…');
   try{const sent=await voiceRequest(recorded?'send_recording':'send_text',recorded?{initials,name_pronunciation:profilePronunciation(enteredName),audio:voiceRecordingBase64(voiceRecWav)}:{initials,name_pronunciation:profilePronunciation(enteredName),message},c,voiceAdminCredential());if(!voiceValid(c))return;voiceObserveCooldown(sent);profileRememberName(enteredName);$('ppVoiceMessage').value='';if(recorded)voiceRecordClear();voiceStatus('Announcement sent');void window.ppScreenEvents?.poll();}
   catch(err){if(voiceValid(c)){voiceObserveCooldown(err);if(err.reason==='admin_required'){voiceAdminLock();if(playlistPassword)lockPlaylist();}voiceStatus(err.reason==='cooldown'?'':err.message||'Could not send announcement.');}}
@@ -18473,7 +18478,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    try{
     const data=await voiceRequest('read',{id},c);if(voiceRecordingFetch!==fetchJob||!voiceValid(c)||!hosting||!open||voiceEnabled!==true||voiceToggleBusy||voiceLoaded!==id||voiceNotes[0]?.id!==id||document.hidden)return;
     if(data.note?.mime!=='audio/wav'||typeof data.note.audio!=='string')throw Error('Recording format unavailable.');
-    const bytes=Uint8Array.from(atob(data.note.audio),ch=>ch.charCodeAt(0));if(bytes.length<6444||bytes.length>480044)throw Error('Invalid recorded audio.');
+    const bytes=Uint8Array.from(atob(data.note.audio),ch=>ch.charCodeAt(0));if(bytes.length<6444||bytes.length>960044)throw Error('Invalid recorded audio.');
     const baseline=playback?.mixIncoming?.original??djRise?.original??mixFade?.original??(djActive?.ducked?djActive.originalVolume:null),inheritedResume=!!(djActive?.resume&&djActive.id===state?.current?.id);
     if(djActive)djStop(false);voiceBlockedId=null;voiceAutoplayBlocked=false;voiceBegin(inheritedResume,baseline);
     let recordingStarted=false;
@@ -18917,7 +18922,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
     if(!djDuck(a))widget.pauseVideo();
     else if(a.intercom&&activePlayback(a.p)&&playerStateValue()===2)startVideo(a.p);
    }
-   u.onstart=()=>{if(djActive!==a)return;if(a.waitingForVoice){a.waitingForVoice=false;if(!activePlayback(a.p)||actualVideo()!==a.p.video||!running||document.hidden){djStop(false);return;}if(playerStateValue()===1&&!djDuck(a))try{widget.pauseVideo();}catch(_){}}a.started=true;djTrackSpeechStarted(a);djBridgeStarted(a);djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Voice timed out · Test DJ voice'),a.intercom?35000:25000);djRender();fadeMusicContent($('ppRadioSpeaking'));};
+   u.onstart=()=>{if(djActive!==a)return;if(a.waitingForVoice){a.waitingForVoice=false;if(!activePlayback(a.p)||actualVideo()!==a.p.video||!running||document.hidden){djStop(false);return;}if(playerStateValue()===1&&!djDuck(a))try{widget.pauseVideo();}catch(_){}}a.started=true;djTrackSpeechStarted(a);djBridgeStarted(a);djUnlocked=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Voice timed out · Test DJ voice'),a.intercom?(String(a.line||'').length>200?90000:35000):25000);djRender();fadeMusicContent($('ppRadioSpeaking'));};
    u.onend=()=>{
     if(djActive!==a)return;
     if(!parts||!a.started){djComplete(a,a.started?'':'Voice did not start · Test DJ voice');return;}
@@ -18929,7 +18934,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
      if(!voicePlaying||voiceEnabled!==true||!hosting||!open||document.hidden){djComplete(a,'Voice interrupted');return;}
      try{
       const message=makeUtterance(parts[1]);a.utterance=message;let started=false;
-      message.onstart=()=>{if(djActive!==a)return;started=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Message timed out · Test DJ voice'),35000);};
+      message.onstart=()=>{if(djActive!==a)return;started=true;clearTimeout(a.timer);a.timer=setTimeout(()=>djComplete(a,'Message timed out · Test DJ voice'),parts[1].length>200?90000:35000);};
       message.onend=()=>djComplete(a,started?'':'Message did not start · Test DJ voice');
       message.onerror=u.onerror;
       if(djSynth.paused)djSynth.resume();djSynth.speak(message);
