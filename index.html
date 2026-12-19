@@ -6585,14 +6585,20 @@ body.theme-dark dialog.pp-portrait-edit{background:#1c1e23;color:#f5f5f7}
  <dialog id="ppSoundboardDialog" aria-labelledby="ppSoundboardTitle"><div class="pp-sb-head"><svg class="pp-sb-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-13v10m4-6v4"/></svg><h2 id="ppSoundboardTitle" tabindex="-1" autofocus>Soundboard</h2><button type="button" id="ppSoundboardClose" aria-label="Close soundboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="ppSoundboardTabs" role="group" aria-label="Sound categories"></div><div id="ppSoundboardPads" role="group" aria-label="Vocals"></div><p id="ppSoundboardInfo" role="status"></p></dialog>
 <dialog id="ppVoiceDialog" aria-labelledby="ppVoiceTitle">
  <div class="pp-music-card" id="ppVoiceCard" hidden>
-  <div class="pp-music-sheet-heading pp-intercom-sheet-heading"><div><h2 id="ppVoiceTitle" tabindex="-1" autofocus>Intercom</h2><p class="pp-music-muted">Text or voice announcement</p></div><button type="button" id="ppVoiceClose" aria-label="Close intercom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="pp-music-sheet-heading pp-intercom-sheet-heading"><div><h2 id="ppVoiceTitle" tabindex="-1" autofocus>Intercom</h2><p class="pp-music-muted">Text, record or sing along</p></div><button type="button" id="ppVoiceClose" aria-label="Close intercom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div id="ppVoiceApprovalHelp"><p id="ppVoiceApprovalMessage" class="pp-music-muted" role="status">Automatic playback</p><button type="button" class="pp-music-primary" id="ppVoiceBecomeHost" hidden>Set up host playback</button></div>
    <div id="ppVoiceHost" hidden>
    <div class="pp-music-feedback pp-music-host-row" style="margin-bottom:0"><span class="pp-music-host-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.6" d="M3.5 10v4M7.75 7v10M12 3.75v16.5M16.25 6.5v11M20.5 10v4"/></svg></span><div class="pp-music-host-label"><strong>Enable intercom</strong><span class="pp-music-muted" id="ppVoiceToggleStatus">Checking…</span></div><label class="pp-music-switch"><input type="checkbox" role="switch" aria-label="Enable intercom" id="ppVoiceEnabled" checked disabled><span></span></label></div>
   </div>
   <p id="ppVoiceCooldownInfo" class="pp-music-muted" hidden></p>
   <form class="pp-music-form pp-voice-form" id="ppVoiceTextForm">
-   <div class="pp-voice-mode" role="group" aria-label="Announcement type"><button type="button" id="ppVoiceModeText" aria-pressed="true" class="pp-music-primary"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h6" stroke-linejoin="round" stroke-linecap="round"/></svg> Text</button><button type="button" id="ppVoiceModeRecord" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8" stroke-linecap="round"/></svg> Record</button></div>
+   <div class="pp-voice-mode" role="group" aria-label="Announcement type"><button type="button" id="ppVoiceModeText" aria-pressed="true" class="pp-music-primary"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h6" stroke-linejoin="round" stroke-linecap="round"/></svg> Text</button><button type="button" id="ppVoiceModeRecord" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8" stroke-linecap="round"/></svg> Record</button><button type="button" id="ppVoiceModeSing" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg> Singalong</button></div>
+   <section id="kaPanel" hidden>
+    <strong id="kaSong"></strong><span id="kaWhen" class="pp-music-muted"></span>
+    <select id="kaCues" aria-label="Choose a future lyric line" hidden></select>
+    <div id="kaLines" hidden></div>
+    <label class="kaImport">Load timed lyrics (.lrc)<input type="file" id="kaFile" accept=".lrc,.txt"></label>
+   </section>
    <div id="ppVoiceTextFields" class="pp-voice-input-panel"><div class="pp-voice-text-head"><label for="ppVoiceMessage">Announcement</label><span id="ppVoiceCount" class="pp-music-muted">0 / 200</span></div>
    <textarea id="ppVoiceMessage" rows="3" maxlength="200" placeholder="Type your staff announcement…" required></textarea></div>
    <div id="ppVoiceRecordFields" class="pp-voice-input-panel" hidden>
@@ -6606,7 +6612,7 @@ body.theme-dark dialog.pp-portrait-edit{background:#1c1e23;color:#f5f5f7}
    <div class="pp-voice-send-row"><div class="pp-music-field"><label for="ppVoiceInitials">Name / initials</label><input id="ppVoiceInitials" maxlength="12" autocapitalize="words" autocomplete="off" placeholder="William / WG" required></div><button type="submit" class="pp-music-primary" id="ppVoiceSend"><span class="pp-voice-send-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7zM22 2 11 13"/></svg><svg class="pp-voice-cooldown-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="pp-voice-cool-track" cx="18" cy="18" r="15.5"/><circle class="pp-voice-cool-fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg></span> Send announcement</button></div>
   </form>
   <p id="ppVoiceStatus" class="pp-music-muted" role="status" aria-live="polite"></p>
-  <details class="pp-music-help"><summary>Announcement privacy</summary><div class="pp-music-help-body"><p class="pp-music-muted">The host reads text using the DJ voice or plays your actual recording. Avoid confidential information. Recordings are only made when you tap Record; you can preview or discard them before sending. Announcements are removed after playback or expiry (one hour).</p></div></details>
+  <details class="pp-music-help"><summary>Announcement privacy</summary><div class="pp-music-help-body"><p class="pp-music-muted">The host reads text using the DJ voice or plays your actual recording. Avoid confidential information. Recordings are only made when you tap Record; you can preview or discard them before sending. Singalong sends your voice to the room speakers at the selected time. The host skips missed cues. Changing tracks clears scheduled takes.</p></div></details>
  </div>
  </dialog>
  <dialog id="ppMusicTrimDialog" aria-labelledby="ppMusicTrimTitle">
@@ -18297,14 +18303,14 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   function voiceSheetSize(){const d=$('ppVoiceDialog'),v=window.visualViewport;if(!d.open||!v)return;const focused=d.contains(document.activeElement)&&document.activeElement.matches('textarea,input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=range])');if(!focused){d.style.removeProperty('--pp-voice-viewport');d.style.removeProperty('--pp-voice-bottom');return;}d.style.setProperty('--pp-voice-viewport',Math.max(100,v.height-12)+'px');d.style.setProperty('--pp-voice-bottom',Math.max(0,document.documentElement.clientHeight-v.height-v.offsetTop)+'px');}
   window.visualViewport?.addEventListener('resize',voiceSheetSize,{passive:true});window.visualViewport?.addEventListener('scroll',voiceSheetSize,{passive:true});
   $('ppVoiceDialog').addEventListener('focusin',voiceSheetSize);$('ppVoiceDialog').addEventListener('focusout',()=>requestAnimationFrame(voiceSheetSize));
-  function voiceOpen(){if(!open||!room||(!(voiceEnabled===true)&&!hosting&&!voiceAdminCredential()))return;const dialog=$('ppVoiceDialog');if(!dialog.open){if(profile.name)$('ppVoiceInitials').value=profile.name;dialog.showModal();dialog.scrollTop=0;voiceSheetSize();$('ppVoiceFloating').setAttribute('aria-expanded','true');}void voicePoll();}
+  function voiceOpen(){if(!open||!room||(!(voiceEnabled===true)&&!hosting&&!voiceAdminCredential()))return;const dialog=$('ppVoiceDialog');if(!dialog.open){if(profile.name)$('ppVoiceInitials').value=profile.name;dialog.showModal();voiceRender();dialog.scrollTop=0;voiceSheetSize();$('ppVoiceFloating').setAttribute('aria-expanded','true');}void voicePoll();}
   $('ppVoiceFloating').addEventListener('click',voiceOpen);
   $('ppVoiceHostSettings').addEventListener('click',()=>{closeRoomSheet();voiceOpen();});
   let voiceSheetCloseTimer=0;
   function dismissVoiceSheet(){const d=$('ppVoiceDialog');if(!d.open||d.classList.contains('pp-room-closing'))return;if(window.ppReducedMotion?.matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches){voiceClose();return;}window.ppMotion.exitSheet(d,'room');voiceSheetCloseTimer=setTimeout(voiceClose,window.ppMotion.timing.sheetOut);}
   $('ppVoiceClose').addEventListener('click',dismissVoiceSheet);
   $('ppVoiceDialog').addEventListener('cancel',e=>{e.preventDefault();dismissVoiceSheet();});
-  $('ppVoiceDialog').addEventListener('close',()=>{clearTimeout(voiceSheetCloseTimer);const d=$('ppVoiceDialog');d.classList.remove('pp-room-closing','pp-room-dragging','pp-room-settle');for(const key of ['--pp-room-drag','--pp-voice-viewport','--pp-voice-bottom'])d.style.removeProperty(key);$('ppVoiceFloating').setAttribute('aria-expanded','false');voiceRecordClear();});
+  $('ppVoiceDialog').addEventListener('close',()=>{singClear();clearTimeout(voiceSheetCloseTimer);const d=$('ppVoiceDialog');d.classList.remove('pp-room-closing','pp-room-dragging','pp-room-settle');for(const key of ['--pp-room-drag','--pp-voice-viewport','--pp-voice-bottom'])d.style.removeProperty(key);$('ppVoiceFloating').setAttribute('aria-expanded','false');voiceRecordClear();});
   {const d=$('ppVoiceDialog'),head=d.querySelector('.pp-intercom-sheet-heading');let drag=null;
   head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||!e.isPrimary||d.scrollTop>0||d.classList.contains('pp-room-closing')||window.ppReducedMotion?.matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;drag={id:e.pointerId,y:e.clientY,t:performance.now(),dy:0};drag.base=window.ppMotion.beginSheetDrag(d,'room');head.setPointerCapture(e.pointerId);});
   head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dy=e.clientY-drag.y;if(drag.dy>4||d.classList.contains('pp-room-dragging')){d.classList.add('pp-room-dragging');d.style.setProperty('--pp-room-drag',Math.max(0,(drag.base||0)+drag.dy)+'px');}});
@@ -18337,7 +18343,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   if(voicePlaying){$('ppMusicStart').disabled=true;$('ppMusicSkip').disabled=true;}
  }
  function voiceClearLoaded(){voiceLoaded=null;}
- function voiceReset(){voiceRecordingFetch=false;voiceRecordClear();djStop(false);djRequestReset();djStartAttempted=false;djLastId=null;djSongCount=0;djStationCount=0;djNotice='';voiceEpoch++;voiceCooldownUntil=0;voiceCooldownVisible=false;voiceEnabled=null;voiceToggleBusy=false;voiceSettingRev++;voicePending=false;voiceActionBusy=false;voicePollBusy=false;voicePlaying=false;voiceResume=false;voiceOriginalId=null;voiceVolumeBaseline=null;voiceBlockedId=null;voiceAutoplayBlocked=false;voiceNotes=[];voiceClearLoaded();$('ppVoiceMessage').value='';voiceStatus('');voiceRender();}
+ function voiceReset(){singClear();singStopHost();voiceRecordingFetch=false;voiceRecordClear();djStop(false);djRequestReset();djStartAttempted=false;djLastId=null;djSongCount=0;djStationCount=0;djNotice='';voiceEpoch++;voiceCooldownUntil=0;voiceCooldownVisible=false;voiceEnabled=null;voiceToggleBusy=false;voiceSettingRev++;voicePending=false;voiceActionBusy=false;voicePollBusy=false;voicePlaying=false;voiceResume=false;voiceOriginalId=null;voiceVolumeBaseline=null;voiceBlockedId=null;voiceAutoplayBlocked=false;voiceNotes=[];voiceClearLoaded();$('ppVoiceMessage').value='';voiceStatus('');voiceRender();}
  $('ppVoiceBecomeHost').onclick=()=>{if(!open||!room?.owner||hosting)return;voiceClose();setHostSetup(true);$('ppMusicHostPanel').scrollIntoView({block:'center',behavior:window.ppReducedMotion?.matches?'auto':'smooth'});};
  $('ppVoiceMessage').addEventListener('input',voiceRender);
  function voiceRecordRender(available){
@@ -18345,7 +18351,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   const textMode=voiceMode==='text';
   $('ppVoiceTextFields').hidden=!textMode;$('ppVoiceRecordFields').hidden=textMode;
   $('ppVoiceMessage').required=textMode;
-  for(const [id,on] of [['ppVoiceModeText',textMode],['ppVoiceModeRecord',!textMode]]){const el=$(id);el.setAttribute('aria-pressed',String(on));el.classList.toggle('pp-music-primary',on);el.disabled=voicePending;}
+  for(const [id,on] of [['ppVoiceModeText',textMode],['ppVoiceModeRecord',voiceMode==='record'],['ppVoiceModeSing',voiceMode==='sing']]){const el=$(id);el.setAttribute('aria-pressed',String(on));el.classList.toggle('pp-music-primary',on);el.disabled=voicePending;}
   $('ppVoiceRecordStart').disabled=!recording&&(!available||voicePending||voiceCooling()||pending);
   $('ppVoiceRecordStart').classList.toggle('pp-voice-recording',recording);
   $('ppVoiceRecordLabel').textContent=recording?'Stop recording':pending?'Preparing…':ready?'Record again':'Start recording';
@@ -18356,15 +18362,136 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   $('ppVoiceRecordTime').textContent='0:'+String(seconds).padStart(2,'0')+' / 0:'+maxSeconds;
   $('ppVoiceRecordProgress').style.width=Math.min(100,seconds/maxSeconds*100)+'%';
   $('ppVoiceRecordPreview').hidden=!ready;
+  $('ppVoiceRecordStart').hidden=false;
+  $('ppVoiceSend').lastChild.textContent=voiceMode==='sing'?' Schedule':' Send announcement';
+  singDisplay();
   $('ppVoiceRecordDiscard').hidden=!ready;$('ppVoiceRecordDiscard').disabled=voicePending;
  }
- function voiceRecordClear(){
+ function voiceRecordClear(){if(karaoke)karaoke.go=0;
   voiceRecEpoch++;const r=voiceRec;voiceRec=null;
   if(r){clearInterval(r.tick);clearTimeout(r.limit);try{if(r.rec?.state!=='inactive')r.rec.stop();}catch(_){}r.stream?.getTracks().forEach(t=>t.stop());}
   const audio=$('ppVoiceRecordPreview');try{audio.pause();audio.removeAttribute('src');audio.load();}catch(_){}
   if(voiceRecURL)URL.revokeObjectURL(voiceRecURL);voiceRecURL='';voiceRecWav=null;voiceRecPhase='idle';voiceRecDuration=0;
  }
- function voiceSetMode(mode){if(voicePending)return;if(mode!==voiceMode){voiceRecordClear();voiceMode=mode;voiceStatus('');}voiceRender();}
+ // Record-ahead cues use the same trimmed seconds as hostClock and currentGuestClock.
+ let karaoke=null, singTimer=0, singHost=null;
+ const singClock=()=>hosting?hostClock():currentGuestClock();
+ function singClear(){
+  clearInterval(singTimer);singTimer=0;karaoke=null;
+  $('kaCues').replaceChildren();$('kaLines').replaceChildren();$('kaFile').value='';
+ }
+ function singRows(k,rows){
+  if(k!==karaoke)return;
+  const c=singClock(),select=$('kaCues');select.replaceChildren();
+  k.rows=rows.map(r=>({text:r.text,at:r.at-k.start})).filter(r=>r.at>=0&&r.at<k.duration);
+  const min=(c?.position||0)+voiceMaxSeconds()+20;
+  for(const r of k.rows)if(r.text&&r.at>=min&&r.at<k.duration-3){
+   const o=document.createElement('option');o.value=String(r.at);o.textContent=musicTime(r.at)+' · '+r.text;select.append(o)
+  }
+  k.cue=select.options.length?Number(select.value):null;
+  k.info=select.options.length?'':'No more lines with enough time to record. Try the next song.';
+  singDisplay();
+ }
+ async function singLoad(k){
+  const item=state.current,video=videoId(item.url),imported=djSingImported(video);
+  if(imported&&Math.abs(imported.duration-k.duration-k.start)<1)return singRows(k,djSingParse(imported.lrc));
+  const meta=djTrackName(item,{}),title=meta.title,artist=meta.artist;
+  try{
+   if(!artist||!title||trackTrim(item).end!=null)throw Error();
+   const response=await fetch('https://lrclib.net/api/search?'+new URLSearchParams({track_name:title,artist_name:artist}),{signal:AbortSignal.timeout(7000)});
+   if(!response.ok)throw Error();
+   const hits=(await response.json()).filter(x=>x&&typeof x.syncedLyrics==='string'&&djSingNorm(x.artistName)===djSingNorm(artist)&&djSingNorm(x.trackName)===djSingNorm(title)&&Math.abs(Number(x.duration)-k.duration-k.start)<=1);
+   const choices=[...new Set(hits.map(x=>x.syncedLyrics.trim()))];
+   if(choices.length!==1||djSingParse(choices[0]).length<2)throw Error();
+   if(k===karaoke&&!k.manual)singRows(k,djSingParse(choices[0]));
+  }catch{if(k===karaoke&&!k.manual)k.info='No matching timed lyrics. Load an LRC file for this recording.'}
+ }
+ function singDisplay(){
+  const panel=$('kaPanel'),active=voiceMode==='sing'&&$('ppVoiceDialog').open;
+  panel.hidden=!active;if(!active)return;
+  const c=singClock(),item=state?.current;
+  if(karaoke&&(karaoke.id!==item?.id||karaoke.room!==room?.room)){
+   voiceRecordClear();singClear();voiceStatus('Song changed. The previous take was discarded.');
+  }
+  if(!singTimer)singTimer=setInterval(singDisplay,120);
+  if(!karaoke&&c&&item&&c.id===item.id){
+   karaoke={room:room.room,id:item.id,start:trackTrim(item).start,duration:c.duration,info:'Finding timed lyrics…',rows:[],cue:null};
+   singLoad(karaoke);
+  }
+  const k=karaoke,ready=voiceRecPhase==='ready',recording=voiceRecPhase==='recording',idle=voiceRecPhase==='idle';
+  const cue=k?.cue,remaining=c&&cue!=null?cue-c.position:-1;
+  const valid=!!c&&c.id===k?.id&&cue!=null&&remaining>(ready?10:voiceMaxSeconds()+15);
+  const allowed=voiceEnabled===true&&!!state?.host_active&&!voicePending&&!voiceCooling()&&!voiceToggleBusy;
+  $('kaSong').textContent=item?[item.artist,item.title].filter(Boolean).join(' · '):'Waiting for a song';
+  $('kaCues').disabled=!idle||!k?.rows.length||voicePending;
+  $('kaCues').hidden=!$('kaCues').options.length;$('kaFile').disabled=!idle||!k||voicePending;
+  $('ppVoiceRecordStart').disabled=!recording&&(!allowed||!valid||!idle);
+  $('ppVoiceRecordStart').hidden=ready;
+  $('ppVoiceSend').disabled=!allowed||!ready||!valid||voiceRecDuration>voiceMaxSeconds()*1000;
+  $('ppVoiceRecordHint').textContent=ready?'Listen back, then schedule or discard your take.':'Choose a line, then sing after the 3-second countdown. Only your microphone is recorded.';
+  const preview=$('ppVoiceRecordPreview');
+  const elapsed=recording&&voiceRec?(performance.now()-voiceRec.started)/1000:ready?preview.currentTime:0;
+  const t=(cue??0)+elapsed;
+  const countdown=k?.go?Math.ceil((k.go-performance.now())/1000):0;
+  $('kaWhen').textContent=!c?'Waiting for the host clock…':countdown>0?'Get ready · '+countdown:recording?'Recording · '+musicTime(elapsed):k?.info||(!valid?'Too late for this cue. '+(ready?'Discard and choose another line.':'Choose a later line.'):'Starts at '+musicTime(cue)+' · '+(c.playing?'in '+Math.ceil(remaining)+'s':'paused'));
+  const lines=$('kaLines');lines.hidden=cue==null;
+  if(cue!=null){
+   const index=k.rows.findLastIndex(r=>r.at<=t);
+   if(k.last!==index){k.last=index;lines.replaceChildren();for(const j of [index-1,index,index+1]){
+    const line=document.createElement(j===index?'strong':'span');line.textContent=k.rows[j]?.text||' ';lines.append(line)
+   }}
+  }
+ }
+ $('kaFile').onchange=async e=>{
+  const f=e.target.files[0],k=karaoke;if(!k||!f)return;
+  if(f.size>160000)return voiceStatus('Choose a smaller LRC file.');
+  const rows=djSingParse(await f.text());if(k!==karaoke||voiceRecPhase!=='idle')return;
+  if(!rows.length)return voiceStatus('No timed lines found.');
+  k.manual=true;k.last=null;singRows(k,rows);voiceStatus('');
+ };
+ $('kaCues').onchange=()=>{if(karaoke){karaoke.cue=Number($('kaCues').value);karaoke.last=null;singDisplay()}};
+ $('ppVoiceModeSing').onclick=()=>voiceSetMode('sing');
+ function singStopHost(){
+  if(!singHost)return;
+  try{singHost.source?.stop()}catch{}
+  singHost=null;
+ }
+ function singSync(rows,c){
+  if(!Array.isArray(rows))return;
+  if(singHost&&!rows.some(x=>x.id===singHost.id))singStopHost();
+  const clock=hostClock();if(!clock||!stingContext||singHost)return;
+  const next=rows.find(x=>x.track===String(clock.id)&&x.cue/1000>clock.position+1&&x.cue/1000-clock.position<75);
+  if(!next)return;
+  const job=singHost={...next,ctx:stingContext,context:c};
+  void voiceRequest('read_sing',{id:next.id},c).then(async data=>{
+   if(singHost!==job)return;
+   const audio=await job.ctx.decodeAudioData(soundBytes(data.audio));
+   if(audio.duration>30.05||Math.abs(audio.duration-next.duration/1000)>.1)throw Error();
+   job.audio=audio;
+  }).catch(()=>{if(singHost===job)singStopHost()});
+ }
+ function singNear(){return !!singHost&&singHost.delta<=2&&singHost.delta>-singHost.duration/1000}
+ function singHostTick(){
+  const job=singHost;if(!job)return;
+  if(!hosting||!voiceValid(job.context)||!voiceEnabled||String(state?.current?.id)!==job.track||job.ctx!==stingContext)return singStopHost();
+  const c=hostClock(),ctx=job.ctx;
+  const delta=job.delta=c?job.cue/1000-c.position:Infinity;
+  if(delta<=-job.duration/1000)return singStopHost();
+  const ok=c?.playing&&ctx.state==='running'&&!voicePlaying&&!djActive?.singMid;
+  if(job.source&&(!ok||Math.abs(job.when-ctx.currentTime-delta)>.35)){
+   const old=job.source;job.source=null;try{old.stop()}catch{}
+  }
+  if(!ok||!job.audio||job.source||delta>.25||job.done)return;
+  if(delta<-.5&&!job.started){job.done=true;return}
+  const src=ctx.createBufferSource(),gain=ctx.createGain();
+  src.buffer=job.audio;gain.gain.value=.95;src.connect(gain);gain.connect(ctx.destination);
+  job.source=src;job.when=ctx.currentTime+delta;job.started=true;
+  src.onended=()=>{src.disconnect();gain.disconnect();if(job.source===src){job.source=null;job.done=true}};
+  src.start(Math.max(ctx.currentTime,job.when),Math.max(0,-delta));
+ }
+ setInterval(()=>{if(singHost)singHostTick()},60);
+
+ function voiceSetMode(mode){if(voicePending)return;if(mode!==voiceMode){singClear();voiceRecordClear();voiceMode=mode;voiceStatus('');}voiceRender();}
  $('ppVoiceRecordDiscard').onclick=()=>{if(voicePending)return;voiceRecordClear();voiceStatus('Recording discarded.');voiceRender();};
  $('ppVoiceModeText').onclick=()=>voiceSetMode('text');$('ppVoiceModeRecord').onclick=()=>voiceSetMode('record');
  // Convert browser recordings to a bounded, universally playable mono PCM WAV.
@@ -18382,10 +18509,10 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  function voiceStopRecording(){const r=voiceRec;if(!r||voiceRecPhase!=='recording')return;voiceRecPhase='processing';clearInterval(r.tick);clearTimeout(r.limit);try{r.rec.stop();}catch(_){voiceRecordClear();voiceStatus('Recording could not be saved.');}voiceRender();}
  $('ppVoiceRecordStart').onclick=async()=>{
   if(voiceRecPhase==='recording'){voiceStopRecording();return;}
-  if(voicePending||voiceCooling()||voiceEnabled!==true||!state?.host_active||voiceToggleBusy||voiceMode!=='record')return;
+  if(voicePending||voiceCooling()||voiceEnabled!==true||!state?.host_active||voiceToggleBusy||voiceMode==='text')return;
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder!=='function'){voiceStatus('Microphone recording requires a supported browser and HTTPS.');return;}
   voiceRecordClear();const epoch=voiceRecEpoch,c=voiceContext();voiceRecPhase='permission';voiceRender();voiceStatus('Allow microphone access to record.');let stream;
-  const valid=()=>epoch===voiceRecEpoch&&voiceValid(c)&&$('ppVoiceDialog').open&&voiceMode==='record';
+  const valid=()=>epoch===voiceRecEpoch&&voiceValid(c)&&$('ppVoiceDialog').open&&voiceMode!=='text';
   try{
    stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});if(!valid()){stream.getTracks().forEach(t=>t.stop());return;}
    const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));
@@ -18396,7 +18523,16 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
     try{const wav=await voiceRecordWav(new Blob(r.chunks,{type:rec.mimeType||mime||'audio/webm'}));if(!valid())return;voiceRec=null;voiceRecWav=wav;voiceRecDuration=(wav.byteLength-44)/32;voiceRecURL=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));$('ppVoiceRecordPreview').src=voiceRecURL;voiceRecPhase='ready';voiceStatus('Recording ready to preview or send.');}
     catch(e){if(valid()){voiceRecordClear();voiceStatus(e.message||'Recording could not be prepared.');voiceRender();}}finally{if(valid())voiceRender();}
    };
-   rec.start();voiceRecPhase='recording';r.started=performance.now();r.tick=setInterval(()=>{if(valid())voiceRecordRender(true);},150);r.limit=setTimeout(voiceStopRecording,voiceMaxSeconds()*1000);voiceStatus('Recording…');voiceRender();
+   let limit=voiceMaxSeconds();
+   if(voiceMode==='sing'){
+    const k=karaoke;
+    if(!k||k.cue==null||singClock()?.id!==k.id)throw Error('Choose a lyric line while the song is connected.');
+    limit=Math.min(limit,k.duration-k.cue-.1);
+    voiceStatus('Start singing when the countdown ends.');k.go=performance.now()+3000;
+    await new Promise(resolve=>setTimeout(resolve,3000));
+    k.go=0;if(!valid()||karaoke!==k||!voiceEnabled||document.hidden||singClock()?.id!==k.id){stream.getTracks().forEach(t=>t.stop());if(valid()){voiceRecordClear();voiceRender()}return}
+   }
+   rec.start();voiceRecPhase='recording';r.started=performance.now();r.tick=setInterval(()=>{if(valid())voiceRecordRender(true);},150);r.limit=setTimeout(voiceStopRecording,limit*1000);voiceStatus('Recording…');voiceRender();
   }catch(e){stream?.getTracks().forEach(t=>t.stop());if(valid()){voiceRecordClear();voiceStatus(e.name==='NotAllowedError'?'Microphone permission denied. Allow access in your browser settings.':'Could not access the microphone. '+(e.message||''));voiceRender();}}
  };
  function voiceRecordingBase64(buf){const bytes=new Uint8Array(buf);let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(raw);}
@@ -18404,9 +18540,11 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  $('ppVoiceTextForm').addEventListener('submit',async e=>{e.preventDefault();if(voiceEnabled!==true||voiceToggleBusy||voicePending||!room||!state?.host_active)return;if(voiceCooling()){voiceRender();return;}
   const enteredName=$('ppVoiceInitials').value.trim(),initials=enteredName,message=$('ppVoiceMessage').value.trim(),c=voiceContext();
   if(!profileNameValid(initials)){voiceStatus('Enter a name or initials (up to 12 letters or numbers).');$('ppVoiceInitials').focus();return;}
-  const recorded=voiceMode==='record';if(recorded?(!voiceRecWav||voiceRecPhase!=='ready'||voiceRecDuration>voiceMaxSeconds()*1000):(!message||message.length>voiceMaxText())){voiceStatus(recorded?'Record a message first.':'Enter a message of up to '+voiceMaxText()+' characters.');return;}
+  const singing=voiceMode==='sing',recorded=voiceMode!=='text';
+  if(singing){singDisplay();if($('ppVoiceSend').disabled||!karaoke||karaoke.cue==null)return;}
+  if(recorded?(!voiceRecWav||voiceRecPhase!=='ready'||voiceRecDuration>voiceMaxSeconds()*1000):(!message||message.length>voiceMaxText())){voiceStatus(recorded?'Record a message first.':'Enter a message of up to '+voiceMaxText()+' characters.');return;}
   voicePending=true;voiceRender();voiceStatus('Sending…');
-  try{const sent=await voiceRequest(recorded?'send_recording':'send_text',recorded?{initials,name_pronunciation:profilePronunciation(enteredName),audio:voiceRecordingBase64(voiceRecWav)}:{initials,name_pronunciation:profilePronunciation(enteredName),message},c,voiceAdminCredential());if(!voiceValid(c))return;voiceObserveCooldown(sent);profileRememberName(enteredName);$('ppVoiceMessage').value='';if(recorded)voiceRecordClear();voiceStatus('Announcement sent');void window.ppScreenEvents?.poll();}
+  try{const sent=await voiceRequest(singing?'send_sing':recorded?'send_recording':'send_text',recorded?{...(singing?{track:String(karaoke.id),cue:Math.round(karaoke.cue*1000)}:{}),initials,name_pronunciation:profilePronunciation(enteredName),audio:voiceRecordingBase64(voiceRecWav)}:{initials,name_pronunciation:profilePronunciation(enteredName),message},c,voiceAdminCredential());if(!voiceValid(c))return;voiceObserveCooldown(sent);profileRememberName(enteredName);$('ppVoiceMessage').value='';if(recorded)voiceRecordClear();voiceStatus(singing?'Singalong scheduled for this play of the song.':'Announcement sent');void window.ppScreenEvents?.poll();}
   catch(err){if(voiceValid(c)){voiceObserveCooldown(err);if(err.reason==='admin_required'){voiceAdminLock();if(playlistPassword)lockPlaylist();}voiceStatus(err.reason==='cooldown'?'':err.message||'Could not send announcement.');}}
   finally{if(voiceValid(c)){voicePending=false;voiceRender();if(hosting)void voicePoll();}}
  });
@@ -18466,7 +18604,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  }
  const voiceMessageGapMs=1200;
  let voiceRetryAt=0,voiceRecordingFetch=false;
- function voiceTryPlay(manual=false){
+ function voiceTryPlay(manual=false){if(singNear())return;
   if(voiceEnabled!==true||voiceToggleBusy||!open||!hosting||busy||finishSent||!voiceLoaded||voiceLoaded!==voiceNotes[0]?.id||voicePlaying||voiceActionBusy||document.hidden)return;
   const id=voiceLoaded,c=voiceContext(),note=voiceNotes[0];if(!manual&&voiceBlockedId===id){if(!note.recorded||Date.now()<(voiceRetryAt||0))return;voiceBlockedId=null;voiceAutoplayBlocked=false;}
   if(voicePending)return;
@@ -18535,7 +18673,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    voiceEnabled=data.enabled===true;
    if(!voiceEnabled){voiceNotes=[];voiceBlockedId=null;voiceAutoplayBlocked=false;voiceClearLoaded();voiceRender();return;}
    if(!wasHost){voiceRender();return;}
-   voiceNotes=data.notes||[];const first=voiceNotes[0];
+   singSync(data.singing,c);voiceNotes=data.notes||[];const first=voiceNotes[0];
    if(!first){voiceClearLoaded();}else if(first.recorded||typeof first.message==='string'&&first.message.trim()){voiceLoaded=first.id;}else{voiceClearLoaded();}
    if(voiceBlockedId&&!voiceNotes.some(n=>n.id===voiceBlockedId)){voiceBlockedId=null;voiceAutoplayBlocked=false;}voiceRender();voiceTryPlay();
   }catch(e){if(valid()){voiceStatus('Intercom: '+e.message);}}finally{if(voiceValid(c)){voicePollBusy=false;if(rev!==voiceSettingRev&&!voiceToggleBusy)void voicePoll();}}
@@ -18860,7 +18998,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   return entry;
  }
  function djSingPaint(){const active=!!(hosting&&djSettings.singalong);const el=$('ppRadioLyricsStatus'),button=$('ppRadioLyricsImport');el.hidden=!active;button.hidden=!active;button.disabled=!active||!activePlayback(playback)||!widgetReady;const left=Math.max(0,Math.ceil((djSingCooldown-(Date.now()-djSingLast))/60000));const p=playback,entry=djSingCache.get(p?.video);const text=!djSettings.enabled?'Enable Radio DJ first.':!djSelectedNativeVoice()?'Select an available Microsoft Natural voice.':!djUnlocked?'Use Test DJ voice to unlock speech first.':djSingStatus||(left?'Singalong cooldown · '+left+' min remaining.':entry?.status||(!p?.played?'Waiting for music playback.':p.singSelected===false?'Not selected for this song.':'Waiting for an eligible song.'));if(el.textContent!==text)el.textContent=text;}
- function djSingReady(p,allowActive=false){
+ function djSingReady(p,allowActive=false){if(singNear())return false;
   return !!(hosting&&open&&running&&!remotePaused&&!document.hidden&&djSettings.enabled&&djSettings.singalong&&djSelectedNativeVoice()&&djUnlocked&&!djIOS&&widgetReady&&activePlayback(p)&&p.played&&!p.ended&&!p.awaiting&&!finishSent&&!trackFailed&&!busy&&actualVideo()===p.video&&playerStateValue()===1&&!voicePlaying&&!voicePending&&!voiceActionBusy&&!voiceNotes.length&&!mixFade&&!p.mixIncoming&&!djRise&&!stingActive&&(!djActive||allowActive&&djActive.singMid));
  }
  function djSingCandidate(rows,now,bounds){
@@ -19752,7 +19890,17 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
  #ppMusicPage #ppVoiceApprovalHelp{margin-bottom:10px}
  #ppMusicPage #ppVoiceApprovalHelp>p{margin:0 0 8px!important}
  #ppMusicPage .pp-voice-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:end}
- #ppVoiceDialog .pp-voice-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #ppVoiceDialog .pp-voice-mode{display:grid;grid-template-columns:1fr 1.12fr 1.4fr;gap:5px}
+ #ppVoiceDialog .pp-voice-mode button[id]{font-size:13px!important;gap:4px!important;padding:7px 2px!important;letter-spacing:0!important}
+ #ppVoiceDialog .pp-voice-mode button svg{flex:none}
+ #kaPanel:not([hidden]){display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
+ #kaSong,#kaLines{overflow-wrap:anywhere}
+ #kaPanel select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+ #kaLines:not([hidden]){display:grid;gap:6px;text-align:center;padding:14px;background:rgba(128,128,128,.12);border-radius:16px;font-size:14px}
+ #kaLines span{opacity:.66}#kaLines strong{font-size:19px;line-height:1.3}
+ #kaPanel .kaImport{font-size:12px;color:var(--v3-accent);cursor:pointer;position:relative;justify-self:center;padding:5px}
+ #kaFile{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+ @media(max-width:360px){#ppVoiceDialog .pp-voice-mode button svg{display:none}}
  #ppVoiceDialog .pp-voice-mode button,#ppVoiceRecordStart{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;width:100%}
  #ppVoiceDialog .pp-voice-input-panel{display:grid;gap:8px;min-width:0}
  #ppVoiceDialog .pp-voice-input-panel[hidden],#ppVoiceRecordPreview[hidden],#ppVoiceRecordDiscard[hidden]{display:none!important}
