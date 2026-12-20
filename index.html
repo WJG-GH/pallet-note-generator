@@ -6592,7 +6592,7 @@ body.theme-dark dialog.pp-portrait-edit{background:#1c1e23;color:#f5f5f7}
  <div id="ppSbFileRow">
   <input id="ppSbFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm" hidden>
   <button type="button" id="ppSbChoose"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="ppSbFileName">Choose audio file</span></button>
-  <div class="sb-caption" id="ppSbFileHint">0.2–15 seconds · Volume matched automatically</div>
+  <div class="sb-caption" id="ppSbFileHint">0.2–20 seconds · Volume matched automatically</div>
  </div>
  <div class="sb-fields">
   <label>Emoji<input id="ppSbEmoji" type="text" placeholder="♫" maxlength="16" aria-label="Optional emoji"></label>
@@ -19874,7 +19874,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    const t=edit={asset:a,s:stamp(),saving:false,seq:0};
    editor.reset();status();confirmDelete(false);
    boardDialog.classList.add('sb-editing');editor.hidden=false;title.textContent=a?'Edit sound':'Add sound';
-   ui('FileRow').hidden=!!a;ui('FileName').textContent='Choose audio file';ui('FileHint').textContent='0.2–15 seconds · Volume matched automatically';
+   ui('FileRow').hidden=!!a;ui('FileName').textContent='Choose audio file';ui('FileHint').textContent='0.2–20 seconds · Volume matched automatically';
    ui('Name').value=a?.label||'';ui('Emoji').value=a?.emoji||'';ui('Level').value=a?.volume??100;
    ui('ModeRow').hidden=!a;ui('Mode').replaceChildren();
    if(a){
@@ -19915,7 +19915,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    if(!OC)throw Error('This browser cannot process audio.');return new OC(1,length,rate);
   }
   function prepareCustom(ctx,buffer,id){
-   if(!Number.isFinite(buffer.duration)||buffer.duration<=0||buffer.duration>15.02)throw Error('Invalid clip length.');
+   if(!Number.isFinite(buffer.duration)||buffer.duration<=0||buffer.duration>20.02)throw Error('Invalid clip length.');
    // New uploads were levelled and trimmed on import. Preserve the original MP3's treatment.
    return id==='private01'?boardLevelBuffer(boardTrimBuffer(ctx,buffer),id):buffer;
   }
@@ -19934,8 +19934,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
     try{data=await offline(1).decodeAudioData(await file.arrayBuffer());}
     catch{throw Error('Could not read this file. Try an MP3 or WAV.');}
     if(!valid())return;
-    if(data.duration<.2||data.duration>15.0001)throw Error('Choose a clip between 0.2 and 15 seconds.');
-    const off=offline(Math.min(240000,Math.round(data.duration*16000))),node=off.createBufferSource();
+    if(data.duration<.2||data.duration>20.0001)throw Error('Choose a clip between 0.2 and 20 seconds.');
+    const off=offline(Math.min(320000,Math.round(data.duration*16000))),node=off.createBufferSource();
     node.buffer=data;node.connect(off.destination);node.start();
     const audio=await off.startRendering();if(!valid())return;
     if(!audio.getChannelData(0).some(x=>Number.isFinite(x)&&Math.abs(x)>.0008))throw Error('This clip appears silent. Choose another.');
