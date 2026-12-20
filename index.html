@@ -6424,11 +6424,11 @@ body.theme-dark dialog.pp-portrait-edit{background:#1c1e23;color:#f5f5f7}
 <section hidden="" id="handoverPage"><button hidden="" id="handoverBack"></button><div id="handoverFrame" class="integrated-module" role="region" aria-label="Handover Generator"></div></section>
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
 <div class="bay-ui"><h2>Bay Location Labels</h2>
-<div class="bay-fields"><label>Aisle number<input id="bayAisle" inputmode="numeric" maxlength="3" value="20"></label><label>First bay<input id="bayFirst" inputmode="numeric" maxlength="3" value="2"></label><label>Last bay<input id="bayLast" inputmode="numeric" maxlength="3" value="10"></label><label>Area<select id="bayArea"><option>Selling</option><option>Internal WH</option><option>External WH</option><option>Tradepoint</option><option>Stockroom</option><option>Hub</option></select></label></div>
+<div class="bay-fields"><label style="grid-column:1/-1">Label sheet<select id="bayStock" autocomplete="off"><option value="SEL" selected>SEL · 20 per sheet</option><option value="SML">SML · 16 per sheet</option></select></label><label>Aisle number<input id="bayAisle" inputmode="numeric" maxlength="3" value="20"></label><label>First bay<input id="bayFirst" inputmode="numeric" maxlength="3" value="2"></label><label>Last bay<input id="bayLast" inputmode="numeric" maxlength="3" value="10"></label><label>Area<select id="bayArea"><option>Selling</option><option>Internal WH</option><option>External WH</option><option>Tradepoint</option><option>Stockroom</option><option>Hub</option></select></label></div>
 <div class="bay-actions"><button type="button" id="baySingle">Add single bay</button><button type="button" id="bayGenerate">Add bay range</button><button type="button" id="bayPrint">Print labels</button></div>
 <details id="bayQueueCard" class="pp-settings-disclosure">
 <summary><span class="pp-history-title">Labels <span id="bayCount" class="pp-history-count">0 labels</span><span id="bayPageCount" class="pp-history-count">0 pages</span></span></summary>
-<div class="pp-settings-disclosure-body"><div class="bay-queue-head"><p class="hint">20 labels per A4 sheet.</p><button type="button" id="bayClear">Clear all</button></div>
+<div class="pp-settings-disclosure-body"><div class="bay-queue-head"><p class="hint" id="bayCapacity">20 labels per A4 sheet.</p><button type="button" id="bayClear">Clear all</button></div>
 <div id="bayQueue" class="bay-queue" aria-label="Labels queued for printing"></div><p id="bayQueueEmpty" class="hint">No labels added yet.</p></div></details>
 <p id="bayMessage" role="status" aria-live="polite"></p>
 <div id="bayPreviewNav" hidden><button type="button" id="bayPrevPage" aria-label="Previous sheet">&#8249;</button><span id="bayPreviewCount" aria-live="polite">Page 1 of 1</span><button type="button" id="bayNextPage" aria-label="Next sheet">&#8250;</button></div>
@@ -14145,17 +14145,30 @@ html body.theme-dark #headerMenuPopover .header-menu-item[aria-current="page"] {
 @media screen and (max-width:550px){#bayLabelsPage .bay-queue{grid-template-columns:1fr}}
 
 </style>
+<style id="bay-sml-b12">
+#bayLabelsPage.baySml #bayPrintSheet,#bayLabelsPage.baySml #bayPrintSheet>.bay-sheet{width:210mm!important;height:297mm!important}
+#bayLabelsPage.baySml #bayPrintSheet .bay-print-grid{left:16.5mm!important;top:22.5mm!important;width:180mm!important;height:244mm!important;grid-template-columns:repeat(4,45mm)!important;grid-template-rows:repeat(4,61mm)!important}
+#bayLabelsPage.baySml #bayPrintSheet .bay-label .bay-title{top:2mm!important;left:2mm!important;width:41mm!important;height:5mm!important;line-height:5mm!important}
+#bayLabelsPage.baySml #bayPrintSheet .bay-label .bay-number{top:7mm!important;left:6mm!important;width:33mm!important;height:22mm!important;font-size:27pt!important}
+#bayLabelsPage.baySml #bayPrintSheet .bay-label .bay-qr{top:29mm!important;left:7mm!important;right:auto!important;transform:none!important;width:31mm!important;height:31mm!important}
+@media screen{#bayLabelsPage.baySml #bayPrintSheet .bay-label{outline:.2mm solid #ccc;outline-offset:-.2mm}}
+@media print{
+ html:has(body.bay-print-mode #bayLabelsPage.baySml),html body.bay-print-mode:has(#bayLabelsPage.baySml),html body.bay-print-mode #bayLabelsPage.baySml,html body.bay-print-mode #bayLabelsPage.baySml :is(.bay-ui,.bay-preview-wrap,#bayPrintSheet,.bay-sheet){page:smlPortrait!important;width:210mm!important;min-width:210mm!important;max-width:210mm!important}
+ html body.bay-print-mode #bayLabelsPage.baySml #bayPrintSheet{height:auto!important}
+}
+</style>
 <script id="bay-location-labels-script-v245">
 (function(){
 'use strict';
 const page=document.getElementById('bayLabelsPage'),sheet=document.getElementById('bayPrintSheet');
 if(!page||!sheet)return;
-// Scale the *preview only*. The actual printed A4 sheet remains at 297 x 210 mm.
+const stock=document.getElementById('bayStock');stock.value='SEL';
 const previewWrap=sheet.parentElement;
 function fitBayPreview(){
  if(!previewWrap||!sheet||page.hidden)return;
  const available=Math.max(1,previewWrap.clientWidth-20);
- const pageWidth=297*96/25.4, pageHeight=210*96/25.4;
+ const portrait=stock.value==='SML';
+ const pageWidth=(portrait?210:297)*96/25.4, pageHeight=(portrait?297:210)*96/25.4;
  const scale=Math.min(1,available/pageWidth);
  sheet.style.transform='scale('+scale+')';
  previewWrap.style.height=(pageHeight*scale+20)+'px';
@@ -14243,8 +14256,15 @@ function readEntries(single){
  if(l<f){msg.textContent='Last bay must be greater than or equal to first bay.';return null}
  return Array.from({length:l-f+1},(_,i)=>({area,value:String(a).padStart(3,'0')+'-'+String(f+i).padStart(2,'0')}));
 }
-const perPage=20;
-let currentPage=0;
+let perPage=20,currentPage=0;
+stock.addEventListener('change',()=>{
+ const first=currentPage*perPage;
+ perPage=stock.value==='SML'?16:20;
+ currentPage=Math.floor(first/perPage);
+ page.classList.toggle('baySml',perPage===16);
+ document.getElementById('bayCapacity').textContent=perPage+' labels per A4 sheet.';
+ msg.textContent='';render();
+});
 const pageCount=()=>Math.ceil(labels.length/perPage);
 const countText=(n,word)=>n+' '+word+(n===1?'':'s');
 function showPreview(){
@@ -14272,7 +14292,7 @@ function render(){
  while(sheet.children.length>count)sheet.lastElementChild.remove();
  for(let p=0;p<count;p++){
    const entries=labels.slice(p*perPage,(p+1)*perPage);
-   const signature=JSON.stringify(entries);
+   const signature=perPage+JSON.stringify(entries);
    let paper=sheet.children[p];
    if(paper&&pageSignatures.get(paper)===signature)continue;
    if(!paper){paper=document.createElement('div');paper.className='bay-sheet';paper.setAttribute('aria-label','Sheet '+(p+1));sheet.append(paper)}
