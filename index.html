@@ -11946,10 +11946,11 @@ function draw(kind){if(layers.has(kind))return;const el=document.createElement('
  root.append(el);layers.set(kind,el);}
 function sync(){sizeLayer();const now=Date.now(),r=joined();const auto={announcement:!!r&&now<announcementUntil,music:!!r&&!!playingId&&now<playingUntil&&getList(requestKey(r.room)).includes(playingId)};
  for(const kind of Object.keys(opts)){if(permitted()&&(enabled[kind]||auto[kind]))draw(kind);else stop(kind);}root.hidden=layers.size===0;}
-function refreshScope(){const r=joined(),key=r?r.room+'|'+r.token:'';if(scope!==key){scope=key;generation++;controller?.abort();announcementUntil=0;playingId=null;playingUntil=0;}sync();return r;}
+let lastScreenStatus=0;
+function refreshScope(){const r=joined(),key=r?r.room+'|'+r.token:'';if(scope!==key){scope=key;lastScreenStatus=0;generation++;controller?.abort();announcementUntil=0;playingId=null;playingUntil=0;}sync();return r;}
 function ownRequest(room,data,url){if(!room||!data?.ok)return false;const rows=[...(Array.isArray(data.queue)?data.queue:[]),data.current].filter(Boolean);const item=rows.find(x=>x.source==='request'&&x.url===url&&typeof x.id==='string');if(!item)return false;remember(requestKey(room),item.id);sync();return true;}
 function consume(room,data){if(!room||!data?.ok||!permitted())return;const now=Date.now();
- if(Object.prototype.hasOwnProperty.call(data,'screen_announcement')){const a=data.screen_announcement;if(a&&typeof a.id==='string'&&!getList(seenKey(room)).includes(a.id)){remember(seenKey(room),a.id);announcementUntil=now+15000;}else if(!a){announcementUntil=0;}}
+ if(Object.prototype.hasOwnProperty.call(data,'screen_announcement')){lastScreenStatus=Date.now();const a=data.screen_announcement;if(a&&typeof a.id==='string'&&!getList(seenKey(room)).includes(a.id)){remember(seenKey(room),a.id);announcementUntil=now+15000;}else if(!a){announcementUntil=0;}}
  if(Object.prototype.hasOwnProperty.call(data,'screen_playing_id')){playingId=typeof data.screen_playing_id==='string'?data.screen_playing_id:null;playingUntil=playingId?now+12000:0;}
  sync();}
 async function poll(){const r=refreshScope();if(!r||inFlight||!permitted())return;const gen=generation;inFlight=true;const c=new AbortController();controller=c;const timeout=setTimeout(()=>c.abort(),7000);try{const response=await fetch(PALLET_SUPABASE_URL+'/functions/v1/pallet-intercom',{method:'POST',headers:{apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'status',room:r.room,token:r.token}),cache:'no-store',signal:c.signal});if(!response.ok)return;const data=await response.json();if(gen===generation&&joined()?.room===r.room&&joined()?.token===r.token)consume(r.room,data);}catch(_){}finally{clearTimeout(timeout);if(controller===c)controller=null;inFlight=false;}}
@@ -11961,7 +11962,8 @@ window.addEventListener('beforeprint',()=>{printing=true;resume();});window.addE
 document.addEventListener('visibilitychange',resume);
 window.addEventListener('pp:music-visibility',resume);
 window.addEventListener('storage',e=>{if(e.key===roomKey){activeRoomOverride=undefined;resume();}else for(const [kind,id] of Object.entries(opts)){if(e.key===prefix+kind){enabled[kind]=e.newValue==='on';const input=document.getElementById(id);if(input)input.checked=enabled[kind];resume();}}});
-setInterval(sync,1000);setInterval(()=>void poll(),4000);refreshScope();void poll();
+// Intercom responses already carry automatic screen events. Keep a fallback outside Music.
+setInterval(sync,1000);setInterval(()=>{if(Date.now()-lastScreenStatus>=9000){lastScreenStatus=Date.now();void poll()}},1000);refreshScope();void poll();
 })();
 </script>
 <style>
@@ -18167,7 +18169,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
      }
      if(room!==source||lease!==hostToken)return;
      if(!open||gen!==generation)return;if(heartbeat)heartbeatAt=Date.now();if(remoteRecovery){data=await restoreRemoteHost(data);if(!open||gen!==generation||room!==source)return;}if(hostRecovery){data=await recoverHost(data);if(!data||!open||gen!==generation||room!==source)return;}accept(data);
-     void voicePoll();if(hosting){if(voicePlaying)return;if(state.current){await reconcile();void discoveryTick();}else if((running||state.queue?.length|| (state.auto_dj!==false&&state.playlist?.length))&&Date.now()>nextAttemptAt){nextAttemptAt=Date.now()+10000;const next=await request('next',{id:null,completed:false});if(gen===generation){accept(next);await reconcile();}}}
+     if(voiceEnabled!==false||micJob||voicePlaying||$('ppVoiceDialog').open||Date.now()-lastVoiceCheck>=12000)void voicePoll();
+     if(hosting){if(voicePlaying)return;if(state.current){await reconcile();void discoveryTick();}else if((running||state.queue?.length|| (state.auto_dj!==false&&state.playlist?.length))&&Date.now()>nextAttemptAt){nextAttemptAt=Date.now()+10000;const next=await request('next',{id:null,completed:false});if(gen===generation){accept(next);await reconcile();}}}
    }catch(e){if(open&&gen===generation){if(e.reason==='expired'||e.reason==='unauthorized'){hostDiagnostic('room_invalid',e.message);void flushHostDiagnostics();resetRoom(e.message);return;}roomStatus('Connection unavailable');status('Connection unavailable');if(hosting)beginHostRecovery(e.name==='AbortError'?'Request timed out':e.message);if(hostRecovery)hostRecoveryRetry(e);else {message('Unable to refresh music. Try again.',true);if(!room&&lobbyPlaylist===null){$('ppMusicLibraryHint').textContent='Unable to load Library. Use Refresh rooms to retry.';}}}}
    finally{refreshing=false;}});
  }
@@ -18723,11 +18726,12 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
   catch(e){if(voiceValid(c)){if(e.reason==='admin_required'){voiceAdminLock();if(playlistPassword)lockPlaylist();renderAdmin();}voiceEnabled=null;voiceStatus('Could not confirm intercom setting: '+e.message);}}
   finally{if(voiceValid(c)){voiceToggleBusy=false;voiceRender();void voicePoll();}}
  };
+ let lastVoiceCheck=0;
  async function voicePoll(){
   if(!open||!room||document.hidden||voicePollBusy||voiceActionBusy||voiceToggleBusy)return;
   const c=voiceContext(),rev=voiceSettingRev,wasHost=hosting;
   const valid=()=>voiceValid(c)&&rev===voiceSettingRev&&!voiceToggleBusy&&hosting===wasHost;
-  voicePollBusy=true;
+  voicePollBusy=true;lastVoiceCheck=Date.now();
   try{
    const mr=micRevision,checkingSpeech=voicePlaying;const data=await voiceRequest(wasHost&&!checkingSpeech?'list_all':'status',micJob?.sent&&!micJob.host?{sid:micJob.sid}:{},c);
    if(!valid()||voiceActionBusy)return;if(mr===micRevision&&!micBusy)micObserve(data);window.ppScreenEvents?.observe(c.room,data);voiceObserveCooldown(data);voiceCooldownRender();
@@ -19754,7 +19758,7 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    if(Number.isFinite(time))delta=time-Date.now();
    const fresh=d.assets.filter(a=>active(a)&&(a.category!=='ADMIN'||admin()));
    const key=JSON.stringify(fresh);
-   warning='';loaded=true;refreshAt=Date.now()+5000;
+   warning='';loaded=true;refreshAt=Date.now()+30000;
    if(roleChanged||key!==signature){cancelHold();items=fresh;signature=key;syncPads();}
   }
   async function refresh(){
@@ -20205,7 +20209,8 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    if(djSpeak(line,p,false,false,null,'',false,false,null,null,false,null,false,false,true)){p.boardReacted=true;h.cool.soundboard=now;h.cool.any=now;djPersonaSave();}
  }
  function boardPlay(e,oneShot=null){if(!e||!boardEnabled||boardActive.size>=8||!boardCanPlay()||Date.parse(e.expires_at)<=Date.now()||(!oneShot&&!boardBuffers.has(e.sound)))return;let a=null;try{const ctx=boardContext,node=ctx.createBufferSource(),gain=ctx.createGain();node.buffer=oneShot||boardBuffers.get(e.sound);const vol=Number(djSettings.soundboardVolume)/100,multiplier=oneShot&&Number.isFinite(e.volume)?Math.max(0,Math.min(2,e.volume/100)):1;gain.gain.value=Math.max(0,Math.min(2,vol))*multiplier;node.connect(gain);gain.connect(boardMixBus(ctx));a={node,gain,multiplier};const reactionTrack=playback,reactionScope=boardScopeNow(),reactionEligible=!oneShot&&boardReactionEligible(reactionTrack);boardActive.add(a);node.onended=()=>{const completed=boardActive.delete(a);try{node.disconnect();gain.disconnect();}catch(_){} if(completed&&reactionEligible)boardReactionAfter(e.sound,reactionTrack,reactionScope);};node.start();}catch(_){if(a){boardActive.delete(a);try{a.node.disconnect();a.gain.disconnect();}catch(_){}}}}
- async function boardTick(){if(localBoard&&!room)return;const sc=boardCheckScope();if(!sc||boardBusy||boardHostWrite)return;if(hosting)boardPrepare();const now=Date.now(),isHost=hosting,interval=isHost?(boardEnabled?500:1000):1500;if(now-boardLastPoll<interval)return;boardLastPoll=now;boardBusy=true;const seq=boardSeq;let drain=false;try{const d=await boardCall(isHost?'host_poll':'status',isHost?[...boardBuffers.keys(),'private01','custom_v1'].join(','):null,isHost&&boardCanPlay()&&boardActive.size<8);if(seq!==boardSeq||sc!==boardScopeNow()||isHost!==hosting)return;boardPollError='';boardApply(d);if(isHost&&d.event){if(d.event.sound==='private01'||d.event.sound?.startsWith('priv_')){
+ async function boardTick(){if(localBoard&&!room)return;const sc=boardCheckScope();if(!sc||boardBusy||boardHostWrite)return;if(hosting)boardPrepare();const now=Date.now(),isHost=hosting,interval=!boardKnown?1500:isHost?(boardEnabled?2500:12000):(boardDialog.open?4000:20000);
+ if(!isHost&&document.hidden)return;if(now-boardLastPoll<interval)return;boardLastPoll=now;boardBusy=true;const seq=boardSeq;let drain=false;try{const d=await boardCall(isHost?'host_poll':'status',isHost?[...boardBuffers.keys(),'private01','custom_v1'].join(','):null,isHost&&boardCanPlay()&&boardActive.size<8);if(seq!==boardSeq||sc!==boardScopeNow()||isHost!==hosting)return;boardPollError='';boardApply(d);if(isHost&&d.event){if(d.event.sound==='private01'||d.event.sound?.startsWith('priv_')){
    const ctx=boardContext;
    if(ctx&&typeof d.event.clip==='string'){
     try{
@@ -20350,13 +20355,22 @@ html body.v3-app.theme-dark #ppMusicPage button.pp-music-disband{color:#ff8585!i
    for(const id of musicJobs)clearInterval(id);
    musicJobs.clear();metadataScanning=false;metadataNextAt=0;
  }
+ document.addEventListener('visibilitychange',()=>{if(open&&room&&!hosting&&!document.hidden){boardLastPoll=0;void boardTick()}});
  function startMusicJobs(){
    stopMusicJobs();
    function every(ms,fn){musicJobs.add(setInterval(()=>{if(open)fn()},ms))}
-   every(6000,()=>{if(hosting||hostRecovery||!document.hidden)void refresh()});
+   // Preserve host recovery and active microphone timing. Lobby and guest lists can wait.
+   let nextList=0,previousScope;
+   every(6000,()=>{
+     if(!hosting&&!hostRecovery&&document.hidden)return;
+     const now=Date.now();
+     if(!hosting&&!hostRecovery&&!remoteRecovery&&!micJob&&!$('ppVoiceDialog').open&&room===previousScope&&now<nextList)return;
+     previousScope=room;nextList=now+(room?12000:42000);void refresh();
+   });
    every(5000,()=>{void flushHostDiagnostics();hostPlaybackWatchdog();if(hosting&&running)void keepAwake();});
    every(2200,()=>{void metadataScanTick();if(metadataCredential())void metadataReview();});
-   every(3000,()=>{if(room){void remoteHostTick();void remoteAdminTick()}});
+   every(8000,()=>{if(room&&hosting)void remoteHostTick()});
+   every(4000,()=>{if(room&&!hosting&&!document.hidden)void remoteAdminTick()});
    every(1000,()=>{
      if(!document.hidden&&room&&!hosting)renderPlaybackAppearance();
      if(voiceCooldownVisible||(room&&voiceCooling()))voiceRender();
