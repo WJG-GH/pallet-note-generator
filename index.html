@@ -8451,6 +8451,8 @@ const BasketState = (()=>{
     });
   }
   function persist(){
+    // Empty working baskets must not retain or overwrite the previously saved snapshot. Undo retains the previous code/signature separately.
+    if(!docketBasket.length){if(cloudBasketCode){setCode('');cloudStatus('');}savedSignature='';}
     const now=signature(docketBasket), state=JSON.stringify([now,cloudBasketCode,savedSignature]);
     if(state===localSignature&&localOK)return;
     try{if(!docketBasket.length&&!cloudBasketCode){localStorage.removeItem(key);savedAt=0;}else{savedAt=Date.now();localStorage.setItem(key,JSON.stringify({version:1,items:payload(docketBasket),code:cloudBasketCode,cloudClean:!!cloudBasketCode&&now===savedSignature,savedAt}));}localSignature=state;localOK=true;}catch(e){localOK=false;}
@@ -8458,7 +8460,9 @@ const BasketState = (()=>{
   function restore(){
     try{const record=JSON.parse(localStorage.getItem(key)||'null');if(!record)return;
       if(record.version!==1||!Number.isFinite(record.savedAt)||Date.now()-record.savedAt>7*86400000){localStorage.removeItem(key);return;}
-      const items=normalize(record.items);docketBasket.splice(0,docketBasket.length,...items);
+      const items=normalize(record.items);
+      if(!items.length){localStorage.removeItem(key);return;}
+      docketBasket.splice(0,docketBasket.length,...items);
       if(validCode(record.code||'')){showCloudCode(record.code);if(record.cloudClean)savedSignature=signature(docketBasket);}
       savedAt=record.savedAt;localSignature=JSON.stringify([signature(docketBasket),cloudBasketCode,savedSignature]);
     }catch(e){localOK=false;cloudStatus('Could not recover the previous device basket.');}
@@ -16859,7 +16863,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.62';
+ const version='4.24.63';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
