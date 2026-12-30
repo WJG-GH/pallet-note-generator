@@ -6246,7 +6246,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <section id="bayLabelsPage" hidden aria-label="Bay Location Labels">
 <div class="bay-ui"><h2>Bay Location Labels</h2>
 <div class="bay-fields"><label style="grid-column:1/-1">Label sheet<select id="bayStock" autocomplete="off"><option value="SEL" selected>SEL · 20 per sheet</option><option value="SML">SML · 16 per sheet</option></select></label><label>Aisle number<input id="bayAisle" inputmode="numeric" maxlength="3" value="20"></label><label>First bay<input id="bayFirst" inputmode="numeric" maxlength="3" value="2"></label><label>Last bay<input id="bayLast" inputmode="numeric" maxlength="3" value="10"></label><label>Area<select id="bayArea"><option>Selling</option><option>Internal WH</option><option>External WH</option><option>Tradepoint</option><option>Stockroom</option><option>Hub</option></select></label></div>
-<div class="bay-actions"><button type="button" id="baySingle">Add single bay</button><button type="button" id="bayGenerate">Add bay range</button><button type="button" id="bayPrint">Print labels</button></div>
+<div class="bay-actions"><button type="button" id="baySingle">Add single bay</button><button type="button" id="bayGenerate">Add bay range</button><button type="button" id="bayPrint">Print labels</button><button type="button" id="bayAddBasket">＋ Add sheets to basket</button><button type="button" id="bayCancelEdit" hidden>Cancel basket edit</button></div>
 <details id="bayQueueCard" class="pp-settings-disclosure">
 <summary><span class="pp-history-title">Labels <span id="bayCount" class="pp-history-count">0 labels</span><span id="bayPageCount" class="pp-history-count">0 pages</span></span></summary>
 <div class="pp-settings-disclosure-body"><div class="bay-queue-head"><p class="hint" id="bayCapacity">20 labels per A4 sheet.</p><button type="button" id="bayClear">Clear all</button></div>
@@ -6620,6 +6620,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 </div>
 <div class="pp-basket-save-state" role="status"><span id="ppBasketSaveIcon" aria-hidden="true">●</span><span id="ppBasketSaveState">Basket empty</span><small id="ppBasketSaveTime"></small></div>
 <div class="basket-top-actions">
+<div id="ppBasketPrintBatches" class="pp-basket-print-batches" hidden></div>
 <button class="action primary" disabled id="printBasketButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span>Print all dockets</span></button>
 <button class="action" id="saveCloudBasketButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2ZM7 3v6h10V3M7 21v-8h10v8"/></svg><span>Save basket</span></button>
 <button class="action" id="resumeCloudBasketButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2M3 19l3-9h16l-3 9z"/></svg><span>Resume basket</span></button>
@@ -7138,6 +7139,7 @@ function docketBarcodeIds(kind){
   return kind==='single'?['singleCode']:kind==='mixed'?Array.from({length:4},(_,i)=>'mcode'+(i+1)):kind==='pending'?Array.from({length:5},(_,i)=>'pendingMissing'+(i+1)):[];
 }
 function docketValidationErrors(kind,values={}){
+  if(kind==='bay'){try{bayBasketValues(values);return []}catch(e){return ['Invalid location sheet']}}
   if(kind==='valspar')return valsparErrors(values);
   const errors=[];
   if(kind==='other')errors.push(...LabelLayout.itemErrors(values));
@@ -8399,15 +8401,18 @@ function clearForm(){
   fitPreview();
 }
 // BASKET CORE (v4.14.3): one source of truth for counts, recovery and undo.
+function bayBasketValues(v){const bayStock=v?.bayStock;const max=bayStock==='SEL'?20:bayStock==='SML'?16:0;const source=v?.bayLabels;if(!max||!Array.isArray(source)||!source.length||source.length>max||source.some(x=>!x||typeof x.area!=='string'||typeof x.value!=='string'||!/^[A-Za-z0-9 ._\-/]{1,40}$/.test(x.area)||!/^\d{3}-\d{2,3}$/.test(x.value)))throw Error('Invalid location sheet');return {bayStock,bayLabels:source.map(({area,value})=>({area,value}))};}
+function basketFormat(item){return item.type==='bay'?item.values.bayStock:item.type==='other'?LabelLayout.labelSize(item):'A4';}
+function basketFormatGroups(items){return ['A4','A5','A6','SEL','SML'].map(format=>({format,items:items.filter(item=>basketFormat(item)===format)})).filter(g=>g.items.length);}
 const docketBasket = [];
 const BasketState = (()=>{
-  const key='pp-basket-recovery-v1', types=new Set(['single','mixed','location','sold','pending','other','valspar']);
+  const key='pp-basket-recovery-v1', types=new Set(['single','mixed','location','sold','pending','other','valspar','bay']);
   let undo=[], undoRevision=0, shownUndoRevision=0, savedSignature='', localSignature='', savedAt=0, localOK=true, busy=false, printing=false, removing=false;
   const byId=id=>document.getElementById(id);
   const copies=item=>item.type==='valspar'?1:Math.max(1,Math.min(99,Math.trunc(Number(item.copies)||1)));
   function pageCount(items){
     let sheets=0;
-    for(const {item,count,pair} of LabelLayout.pages(items,copies)){
+    for(const group of basketFormatGroups(items))for(const {item,count,pair} of LabelLayout.pages(group.items,copies)){
       if(pair){sheets++;continue}
       sheets+=count*(item.type==='valspar'?1+Math.ceil((item.values?.valsparRows?.length||0)/VALSPAR_ROWS):item.type==='pending'?2:1);
     }
@@ -8445,6 +8450,7 @@ const BasketState = (()=>{
     if(!Array.isArray(items)||items.length>200)throw Error('Invalid basket or more than 200 dockets');
     return items.map(item=>{
       if(!item||!types.has(item.type))throw Error('Unsupported docket type');
+      if(item.type==='bay'){const values=bayBasketValues(item.values);return {type:'bay',values,label:values.bayStock+' location sheet',markup:'',copies:copies(item)};}
       const values={};for(const id of basketFieldIds){const v=item.values?.[id];if(typeof v==='string'||typeof v==='boolean'||typeof v==='number')values[id]=typeof v==='string'?v.slice(0,1000):v;}
       if(item.type==='valspar'){const rows=item.values?.valsparRows;if(!Array.isArray(rows)||!rows.length||rows.length>VALSPAR_MAX)throw Error('Invalid Valspar products');values.valsparRows=rows.map(r=>({code:String(r?.code||'').slice(0,13),qty:String(r?.qty||'').slice(0,3)}));values.valsparCompleted=String(item.values?.valsparCompleted||'').slice(0,60);values.valsparDate=String(item.values?.valsparDate||'').slice(0,10);return {type:item.type,values,label:'Valspar pallet',markup:cleanMarkup(valsparMarkup(values),item.type),copies:1};}
       return {type:item.type,values,label:String(item.label||'').slice(0,200),markup:cleanMarkup(item.markup,item.type,values),copies:copies(item),...(item.productRequestSubmitted?{productRequestSubmitted:true}:{})};
@@ -8476,6 +8482,12 @@ const BasketState = (()=>{
     badge.textContent=String(n);badge.hidden=!n;
     if(!document.body.classList.contains('pp-basket-view'))navButton.setAttribute('aria-label','Open basket'+(n?' ('+n+' '+(n===1?'docket':'dockets')+')':''));
     for(const id of ['printBasketButton','saveCloudBasketButton','clearBasketButton'])byId(id).hidden=!n;
+    const groups=basketFormatGroups(docketBasket),batch=byId('ppBasketPrintBatches');print.hidden=groups.length!==1;batch.hidden=groups.length<2;
+    const names={A4:'A4',A5:'A5 · 2 on A4',A6:'A6 · 4 on A4',SEL:'SEL',SML:'SML'};
+    const title=g=>'Print '+names[g.format]+' ('+pageCount(g.items)+' '+(pageCount(g.items)===1?'sheet':'sheets')+')';
+    if(groups.length===1)print.querySelector('span').textContent=title(groups[0]);
+    const key=JSON.stringify(groups.map(g=>[g.format,pageCount(g.items),busy||printing]));
+    if(batch.dataset.batchKey!==key){batch.dataset.batchKey=key;batch.replaceChildren();if(groups.length>1){const hint=document.createElement('p');hint.textContent='Choose a paper type, then print each batch.';batch.append(hint);for(const g of groups){const b=document.createElement('button');b.className='action primary';b.type='button';b.textContent=title(g);b.disabled=busy||printing;b.onclick=()=>printBasket(g.format);batch.append(b);}}}
     for(const id of ['resumeCloudBasketButton','ppBasketAddDocket'])byId(id).hidden=!!n;
     byId('ppBasketResumeSubmit').disabled=busy||printing;byId('ppBasketResumeCode').disabled=busy||printing;
     byId('ppBasketAddDocket').disabled=busy||printing;
@@ -8564,7 +8576,7 @@ const BasketState = (()=>{
       setBasketCodeExpanded(!expanded);
     };
   }
-  return {copies,pageCount,payload,signature,validCode,normalize,update,restore,forgetUndo,rememberUndo,setCode,setBusy,setPrinting,setRemoving,markSaved,bind,get locked(){return busy||printing||removing;}};
+  return {copies,pageCount,payload,signature,validCode,normalize,update,restore,forgetUndo,rememberUndo,setCode,setBusy,setPrinting,setRemoving,markSaved,bind,get locked(){return busy||printing||removing;},get backupOK(){return localOK;}};
 })();
 const basketFieldIds = ['soldCustomer','soldOrder','soldDelivery','soldCompleted','soldCopies','pendingCustomer','pendingOrder','pendingDelivery','pendingCompleted','pendingCopies','pendingMissing1','pendingMissing2','pendingMissing3','pendingMissing4','pendingMissing5','otherCopies','singleCopies','description','qty','forklifted','expiry','located','locatedDate','location','singleCode','includeExpiry','includeSingleLocation','singleLocationInput',
   'completedDate','mixedForklifted','mixedLocated','mixedLocation',
@@ -8589,6 +8601,7 @@ function editBasketDocket(index){
   window.ppCloseMultiProductLookup?.();
   const item=docketBasket[index];
   if(!item||BasketState.locked) return;
+  if(item.type==='bay'){if(window.ppBayEditAvailable?.()===false){alert('Enable Location in Settings to edit this sheet.');return;}window.ppBayBasket?.edit(item);return;}
   window.ppCloseBasketPage?.({editing:true});
   if(item.type==='valspar'){setType('valspar');valsparRows=item.values.valsparRows.map(r=>({...r}));vpId('valsparCompleted').value=item.values.valsparCompleted;vpId('valsparDate').value=item.values.valsparDate;valsparPage=0;setEditingState(index);valsparRenderRows();document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});return;}
   setType(item.type);
@@ -8757,7 +8770,7 @@ function addToBasket(){
 }
 function sizeBasketPreviews(){
   document.querySelectorAll('.basket-thumbnail-inner').forEach(viewport => {
-    const sheet = viewport.querySelector('.sheet,.pp-a5-pair,.pp-a5-sign');
+    const sheet = viewport.querySelector('.sheet,.pp-a5-pair,.pp-a5-sign,.pp-bay-basket-paper');
     if (!sheet || !viewport.getClientRects().length || !viewport.clientWidth) return;
     sheet.style.transform = 'none';
     sheet.style.zoom = '1';
@@ -8950,7 +8963,7 @@ function renderBasket(){
     top.className = 'basket-entry-top';
     const title = document.createElement('span');
     title.className = 'basket-entry-title';
-    title.textContent = (item.type === 'valspar' ? 'Valspar Pallet · '+(1+Math.ceil(item.values.valsparRows.length/VALSPAR_ROWS))+' pages' : item.type === 'single' ? 'Single Docket' : item.type === 'mixed' ? 'Multi Docket' : item.type === 'location' ? 'Location Docket' : item.type === 'sold' ? 'SOLD Docket' : item.type === 'pending' ? 'PENDING Docket' : LabelLayout.labelSize(item)+' · '+(LabelLayout.grouped(item.values)?LabelLayout.slots(item.values).filter(v=>LabelLayout.labelText(v)).length+' labels on sheet':item.values?.otherSign==='custom'?'CUSTOM · '+String(item.values?.customSignText||'').slice(0,45):LabelLayout.labelText(item.values||{})||'Label'));
+    title.textContent = (item.type==='bay'?item.values.bayStock+' · Location sheet · '+item.values.bayLabels.length+(item.values.bayLabels.length===1?' label':' labels'):item.type === 'valspar' ? 'Valspar Pallet · '+(1+Math.ceil(item.values.valsparRows.length/VALSPAR_ROWS))+' pages' : item.type === 'single' ? 'Single Docket' : item.type === 'mixed' ? 'Multi Docket' : item.type === 'location' ? 'Location Docket' : item.type === 'sold' ? 'SOLD Docket' : item.type === 'pending' ? 'PENDING Docket' : LabelLayout.labelSize(item)+' · '+(LabelLayout.grouped(item.values)?LabelLayout.slots(item.values).filter(v=>LabelLayout.labelText(v)).length+' labels on sheet':item.values?.otherSign==='custom'?'CUSTOM · '+String(item.values?.customSignText||'').slice(0,45):LabelLayout.labelText(item.values||{})||'Label'));
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'action';
@@ -8978,7 +8991,7 @@ function renderBasket(){
         BasketState.forgetUndo();
         const copy = {
           ...item,
-          values: {...(item.values || {})},
+          values: item.type==='bay'?bayBasketValues(item.values):{...(item.values||{})},
           copies: 1
         };
         docketBasket.splice(index + 1, 0, copy);
@@ -9063,7 +9076,8 @@ function renderBasket(){
     thumbnail.className = 'basket-thumbnail';
     const viewport = document.createElement('div');
     viewport.className = 'basket-thumbnail-inner';
-    if(LabelLayout.grouped(item.values)&&item.type==='other')viewport.append(LabelLayout.paper(LabelLayout.pairFor(item.values)));
+    if(item.type==='bay'){if(window.ppBayBasket)viewport.append(window.ppBayBasket.paper(item.values));else viewport.textContent='Loading location sheet…';}
+    else if(LabelLayout.grouped(item.values)&&item.type==='other')viewport.append(LabelLayout.paper(LabelLayout.pairFor(item.values)));
     else if(LabelLayout.isSmall(item))viewport.append(LabelLayout.sign(item.values));
     else viewport.innerHTML = item.markup;
     if(item.type==='pending')viewport.querySelector('.pending-missing-sheet')?.remove();
@@ -9474,13 +9488,13 @@ function prepareLabelPages(items){
   const pages=[];
   for(const job of LabelLayout.pages(items,BasketState.copies)){
     if(job.pair)pages.push(LabelLayout.printPage(job.pair));
-    else for(let i=0;i<job.count;i++)pages.push(createLabelPrintPage(job.item.values));
+    else for(let i=0;i<job.count;i++)pages.push(job.item.type==='bay'?window.ppBayBasket.printPage(job.item.values):createLabelPrintPage(job.item.values));
   }
   return pages;
 }
 function printLabelJob(items){
   try{
-    if(!items.length||items.some(item=>LabelLayout.itemErrors(item.values).length)){alert('Correct missing label text or incomplete locations before printing.');return false;}
+    if(!items.length||items.some(item=>item.type==='bay'?docketValidationErrors(item.type,item.values).length:LabelLayout.itemErrors(item.values).length)){alert('Correct missing label text or incomplete locations before printing.');return false;}
     const pages=prepareLabelPages(items);
     if(!pages.length)throw Error('No label pages were created.');
     const area=prepareIsolatedPrintArea();area.innerHTML=pages.join('');
@@ -9677,12 +9691,13 @@ function confirmPrintErrors(groups){
 function basketPrintErrors(items=docketBasket){
   return items.map((item,i)=>({label:(item.label||'Docket #'+(i+1)),errors:docketValidationErrors(item.type,item.values||{})})).filter(group=>group.errors.length);
 }
-async function printBasket(){
+async function printBasket(format){
   if(!docketBasket.length||BasketState.locked)return;
-  const snapshot=BasketState.payload(docketBasket);
+  const groups=basketFormatGroups(docketBasket),selected=typeof format==='string'?groups.find(g=>g.format===format):(groups.length===1?groups[0]:null);if(!selected)return;
+  const snapshot=BasketState.payload(selected.items);
   if(snapshot.some(item=>item.type==='other'&&LabelLayout.itemErrors(item.values).length)){alert('Correct missing label text or incomplete locations in the basket before printing.');return;}
   if(BasketState.pageCount(snapshot)>200&&!confirm('This job contains '+BasketState.pageCount(snapshot)+' pages. Continue?'))return;
-  if(snapshot.every(item=>item.type==='other')){printLabelJob(snapshot);return;}
+  if(snapshot.every(item=>item.type==='other'||item.type==='bay')){BasketState.setPrinting(true);try{printLabelJob(snapshot)}finally{BasketState.setPrinting(false)}return;}
   BasketState.setPrinting(true);
   try{
   // Only offer a barcode sheet when the basket contains Single or Multi product barcodes.
@@ -14683,6 +14698,7 @@ function qrSVG(text){
 // Persist only stickers explicitly added by the user on this device.
 const bayStorageKey='pallet-note-location-stickers-v1';
 const labels=[];
+let bayEditing=null;
 try {
  const saved=JSON.parse(localStorage.getItem(bayStorageKey)||'[]');
  if(Array.isArray(saved)) {
@@ -14692,6 +14708,7 @@ try {
  }
 } catch(e) { /* Private browsing or unavailable storage: session-only labels. */ }
 function saveBayLabels(){
+ if(bayEditing)return;
  let warning=document.getElementById('bayStorageWarning');
  try{localStorage.setItem(bayStorageKey,JSON.stringify(labels));warning?.remove()}
  catch{
@@ -14739,6 +14756,11 @@ function labelCell(entry){
  }
  cell.append(title,number);cell.insertAdjacentHTML('beforeend',qrSVG(entry.value));return cell;
 }
+function basketPaper(v){const values=bayBasketValues(v),paper=document.createElement('div'),grid=document.createElement('div');paper.className='pp-bay-basket-paper'+(values.bayStock==='SML'?' pp-bay-sml':'');grid.className='bay-print-grid';for(let i=0;i<(values.bayStock==='SML'?16:20);i++)grid.append(labelCell(values.bayLabels[i]));paper.append(grid);return paper;}
+function basketPrintPage(v){const page=document.createElement('div');page.className='print-page pp-bay-label-page'+(v.bayStock==='SML'?' pp-sml-page':'');page.append(basketPaper(v));return page.outerHTML;}
+function setBayStock(format){stock.value=format;stock.dispatchEvent(new Event('change'));}
+function restoreBayDraft(){if(!bayEditing)return;const {draft,format,pageIndex,fields}=bayEditing;bayEditing=null;labels.splice(0,labels.length,...draft);setBayStock(format);currentPage=pageIndex;for(const [id,value] of fields)document.getElementById(id).value=value;render();}
+window.ppBayBasket={paper:basketPaper,printPage:basketPrintPage,edit(item){if(BasketState.locked||!window.ppOpenBayBasketEdit)return;if(bayEditing)restoreBayDraft();const v=bayBasketValues(item.values);bayEditing={item,draft:labels.map(x=>({...x})),format:stock.value,pageIndex:currentPage,fields:['bayArea','bayAisle','bayFirst','bayLast'].map(id=>[id,document.getElementById(id).value])};labels.splice(0,labels.length,...v.bayLabels);setBayStock(v.bayStock);currentPage=0;window.ppOpenBayBasketEdit();render();msg.textContent='Editing a basket sheet';}};
 const pageSignatures=new WeakMap();
 function render(){
  const count=Math.max(1,pageCount());
@@ -14775,6 +14797,7 @@ function render(){
  document.getElementById('bayPageCount').textContent=countText(pageCount(),'page');
  document.getElementById('bayQueueEmpty').hidden=labels.length>0;
  document.getElementById('bayClear').disabled=labels.length===0;
+ const addSheet=document.getElementById('bayAddBasket');addSheet.disabled=!labels.length||BasketState.locked||window.ppBayBasketAvailable?.()===false;addSheet.title=window.ppBayBasketAvailable?.()===false?'Enable Pallet in Settings to use the basket':'';addSheet.textContent=bayEditing?'Save sheet changes':(pageCount()?'＋ Add '+countText(pageCount(),'sheet')+' to basket':'＋ Add sheets to basket');document.getElementById('bayCancelEdit').hidden=!bayEditing;
  const queue=document.getElementById('bayQueue'),scroll=queue.scrollTop;queue.replaceChildren();
  labels.forEach((entry,index)=>{
   if(index%perPage===0){const heading=document.createElement('div');heading.className='bay-queue-page';heading.textContent='Page '+(Math.floor(index/perPage)+1)+' · '+countText(Math.min(perPage,labels.length-index),'label');queue.appendChild(heading);}
@@ -14796,6 +14819,7 @@ document.getElementById('bayQueue').addEventListener('click',event=>{
 });
 function add(single){
  const entries=readEntries(single);if(!entries)return;
+ if(bayEditing&&labels.length+entries.length>perPage){msg.textContent='This basket item is one sheet. Remove a label first.';return;}
  labels.push(...entries);saveBayLabels();render();msg.textContent=countText(entries.length,'label')+' added. '+countText(labels.length,'label')+' across '+countText(pageCount(),'page')+'.';
 }
 document.getElementById('bayPrevPage').addEventListener('click',()=>{currentPage--;showPreview()});
@@ -14813,10 +14837,13 @@ document.getElementById('bayGenerate').addEventListener('click',()=>add(false));
 document.getElementById('baySingle').addEventListener('click',()=>add(true));
 document.getElementById('bayClear').addEventListener('click',()=>{labels.length=0;saveBayLabels();render();msg.textContent='All labels cleared.';window.ppActionMotion?.('bayClear','clear')});
 document.getElementById('bayPrint').addEventListener('click',()=>{if(!labels.length){msg.textContent='Add at least one label before printing.';return}document.body.classList.add('bay-print-mode');window.print()});
+document.getElementById('bayAddBasket').onclick=()=>{if(BasketState.locked||!labels.length||window.ppBayBasketAvailable?.()===false)return;if(bayEditing){const i=docketBasket.indexOf(bayEditing.item);if(i<0){msg.textContent='This sheet is no longer in the basket.';return;}if(labels.length>perPage){msg.textContent='Too many labels for one sheet.';return;}const values=bayBasketValues({bayStock:stock.value,bayLabels:labels});BasketState.forgetUndo();docketBasket[i]={...docketBasket[i],values,label:stock.value+' location sheet',markup:''};restoreBayDraft();renderBasket();window.ppOpenBasketPage();return;}const n=pageCount();if(docketBasket.length+n>200){msg.textContent='Basket limit: 200 items.';return;}const items=Array.from({length:n},(_,i)=>({type:'bay',values:bayBasketValues({bayStock:stock.value,bayLabels:labels.slice(i*perPage,(i+1)*perPage)}),label:stock.value+' location sheet',markup:'',copies:1}));BasketState.forgetUndo();docketBasket.push(...items);renderBasket();if(BasketState.backupOK){labels.length=0;currentPage=0;saveBayLabels();render();msg.textContent=countText(n,'sheet')+' added to basket.';}else msg.textContent='Sheets added; device backup unavailable. The original queue was retained.';};
+document.getElementById('bayCancelEdit').onclick=()=>{restoreBayDraft();window.ppOpenBasketPage();};
 window.addEventListener('afterprint',()=>{document.body.classList.remove('bay-print-mode');fitBayPreview()});
 // Restore the main document before any other navigation handler runs.
 window.leaveBayLabelsPage=function(){
   if(!document.body.classList.contains('bay-labels-page') && page.hidden)return;
+  restoreBayDraft();
   page.hidden=true;
   document.body.classList.remove('bay-labels-page','bay-print-mode');
   const main=document.querySelector('body > main');
@@ -14829,7 +14856,7 @@ for(const id of ['menuSettings','menuGenerateHandover','menuProductDatabase','me
 // No body MutationObserver here: page navigation should not trigger repeated DOM work.
 
 // Restore previously entered labels; a first-time user starts with an empty sheet.
-render();
+render();if(docketBasket.some(i=>i.type==='bay'))renderBasket();
 })();
 </script>
 
@@ -15587,7 +15614,7 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
  window.addEventListener('resize',syncKeyboard,{passive:true});
  window.addEventListener('storage',e=>{if(e.key===bottomKey || e.key===null){bottomEnabled=e.key===null||e.newValue!=='off';applyBottomNavigation();}});
  bottomNav.addEventListener('click',e=>{const btn=e.target.closest('button[data-page]');if(btn){const index=Number(btn.dataset.page);if(index!==currentPage()||body.classList.contains('pp-basket-view'))route(index,'push','bottom');}});
- let displayedHeading=-1;
+ let displayedHeading=-1,basketOrigin=0;
  menu.innerHTML=pages.map(([short,long],i)=>`<button type="button" data-page="${i}"><svg class="pp-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${headingIcons[i]}</svg><span class="pp-drawer-label">${long}</span><span class="pp-drawer-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>`).join('');
  const routeClasses=['','stock-count-page','handover-page','bay-labels-page','settings-page'];
  const routes=['generator','stockcount','handover','baylabels','settings'];
@@ -15711,12 +15738,12 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
   const basketMode=idx===0&&body.classList.contains('pp-basket-view'),resume=basketMode&&body.classList.contains('pp-basket-resume');
   const headingKey=basketMode?(resume?'basket-resume':'basket'):idx;
   const basketButton=document.getElementById('ppBasketPageButton');
-  basketButton.hidden=idx!==0;
+  basketButton.hidden=idx!==0&&(idx!==3||!enabledPages[0]);
   if(displayedHeading===headingKey)return;
   pageLabel.textContent=basketMode?(resume?'RESUME BASKET':'BASKET'):pages[idx][0];
   pageIcon.innerHTML=basketMode?"<path d=\"m4 10 3.3 10h9.4L20 10M2 10h20M7 10l5-7 5 7M10 13v4m4-4v4\"/>":headingIcons[idx];
   basketButton.querySelector('.pp-basket-button-icon').innerHTML=basketMode?"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m15 18-6-6 6-6\"/></svg>":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m4 10 3.3 10h9.4L20 10M2 10h20M7 10l5-7 5 7M10 13v4m4-4v4\"/></svg>";
-  basketButton.setAttribute('aria-label',basketMode?(resume?'Back to basket':'Back to pallet note'):'Open basket'+(docketBasket.length?' ('+docketBasket.length+' dockets)':''));
+  basketButton.setAttribute('aria-label',basketMode?(resume?'Back to basket':basketOrigin===3?'Back to location labels':'Back to pallet note'):'Open basket'+(docketBasket.length?' ('+docketBasket.length+' dockets)':''));
   displayedHeading=headingKey;
   menu.querySelectorAll('button[data-page]').forEach(btn=>{
    const i=Number(btn.dataset.page);btn.setAttribute('aria-current',i===idx?'page':'false');
@@ -15809,12 +15836,17 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
    else if(!view)requestAnimationFrame(()=>{if(currentPage()===0)schedulePreviewLayout();});
  }
  function navigateBasket(view,mode='push'){
-   if(currentPage()!==0)return;
+   if(currentPage()===3){if(!enabledPages[0])return;basketOrigin=3;route(0,'push');mode='replace';}
+   else if(currentPage()!==0)return;
+   else if(!body.classList.contains('pp-basket-view'))basketOrigin=0;
    setBasketScreen(view);commitPage(0,mode);window.scrollTo({top:0,left:0,behavior:'instant'});
  }
  window.ppOpenBasketPage=()=>navigateBasket('basket');
+ window.ppOpenBayBasketEdit=()=>{setBasketScreen('');route(3,'push');};
+ window.ppBayBasketAvailable=()=>enabledPages[0];
+ window.ppBayEditAvailable=()=>enabledPages[3];
  window.ppOpenBasketResume=()=>{if(!docketBasket.length){cloudStatus('');navigateBasket('resume');}};
- window.ppCloseBasketPage=({editing=false}={})=>{if(!body.classList.contains('pp-basket-view'))return;setBasketScreen('');if(!editing){commitPage(0,'replace');window.scrollTo({top:0,left:0,behavior:'instant'});}};
+ window.ppCloseBasketPage=({editing=false}={})=>{if(!body.classList.contains('pp-basket-view'))return;setBasketScreen('');if(!editing){if(basketOrigin===3&&enabledPages[3]){basketOrigin=0;route(3,'replace');return;}commitPage(0,'replace');window.scrollTo({top:0,left:0,behavior:'instant'});}};
  window.ppBasketResumeComplete=()=>{if(currentPage()===0&&body.classList.contains('pp-basket-resume'))navigateBasket('basket','replace');};
  document.getElementById('ppBasketPageButton').addEventListener('click',()=>{
    if(body.classList.contains('pp-basket-resume'))navigateBasket('basket','replace');
@@ -16859,7 +16891,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.73';
+ const version='4.24.74';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -18753,13 +18785,19 @@ html body.v3-app #ppDatabaseOptionsSheet #productDbLogin label#productRememberLa
  for(const ev of ['focusin','focusout','resize'])window.addEventListener(ev,()=>{queue();setTimeout(queue,340)},true);
 })();
 </script>
+<style id="pp-basket-batch-print">
+#ppBasketPrintBatches[hidden]{display:none!important}
+#ppBasketPrintBatches:not([hidden]){display:grid;grid-column:1/-1;gap:8px}
+#ppBasketPrintBatches p{margin:0;color:var(--v3-muted);font-size:13px}
+#ppBasketPrintBatches button{min-height:48px;width:100%}
+</style>
 <style id="pp-basket-page-design">
 /* Basket lives on its own pallet subroute; original print selectors remain untouched. */
 @media screen {
  html body.v3-app #v3Topbar #ppBasketPageButton{display:none!important}
- html body.v3-app:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height) var(--pp-nav-height)!important}
- html body.v3-app.pp-bottom-nav-enabled:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height)!important}
- html body.v3-app:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar #ppBasketPageButton:not([hidden]){
+ html body.v3-app:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar,html body.v3-app.bay-labels-page:has(#ppBasketPageButton:not([hidden])) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height) var(--pp-nav-height)!important}
+ html body.v3-app.pp-bottom-nav-enabled:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar,html body.v3-app.pp-bottom-nav-enabled.bay-labels-page:has(#ppBasketPageButton:not([hidden])) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height)!important}
+ html body.v3-app:not(.stock-count-page,.handover-page,.settings-page) #v3Topbar #ppBasketPageButton:not([hidden]){
  display:grid!important;place-items:center!important;position:relative!important;width:var(--pp-nav-height)!important;height:var(--pp-nav-height)!important;min-width:0!important;min-height:var(--pp-nav-height)!important;margin:0!important;padding:0!important;
  background:var(--v3-surface2)!important;border:var(--pp-nav-border) solid var(--v3-line)!important;border-radius:var(--pp-nav-radius)!important;box-shadow:none!important;color:var(--v3-text)!important;cursor:pointer;
  }
@@ -19587,6 +19625,31 @@ html[data-pp-reduced-motion] body.v3-app .pp-nav-floating>.navigation-tab-editor
 }
 @media print{.pp-nav-floating{display:none!important;}}
 
+</style>
+<style id="pp-unified-bay-basket">
+.pp-bay-basket-paper{position:relative;box-sizing:border-box;width:297mm;height:210mm;overflow:hidden;background:#fff;color:#000;flex:none;transform-origin:top left}
+.basket-thumbnail-inner>.pp-bay-basket-paper{position:absolute;top:0;left:0;transform-origin:top left}
+.pp-bay-basket-paper.pp-bay-sml{width:210mm;height:297mm}
+.pp-bay-basket-paper .bay-print-grid{position:absolute;left:11.5mm;top:19.2mm;width:272mm;height:170mm;display:grid;grid-template-columns:repeat(4,68mm);grid-template-rows:repeat(5,34mm);gap:0}
+.pp-bay-basket-paper .bay-label{position:relative;box-sizing:border-box;display:block;padding:0;overflow:hidden;min-width:0;min-height:0;background:transparent;color:#000;font-family:Arial,Helvetica,sans-serif;text-align:center}
+.pp-bay-basket-paper .bay-title{position:absolute;left:1mm;top:1mm;width:calc(100% - 35.3mm);height:5mm;line-height:5mm;font-size:11pt;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;margin:0;max-width:100%}
+.pp-bay-basket-paper .bay-number{position:absolute;left:1mm;top:6mm;width:calc(100% - 35.3mm);height:calc(100% - 7mm);display:grid;grid-template-rows:1fr 1fr;gap:0;align-items:stretch;justify-content:stretch;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:34pt;line-height:1;letter-spacing:-1pt;font-weight:900;color:#000;white-space:nowrap}
+.pp-bay-basket-paper .bay-number span{display:flex;align-items:center;justify-content:center;min-height:0}
+.pp-bay-basket-paper .bay-number span+span{border-top:.65mm solid black}
+.pp-bay-basket-paper .bay-qr{position:absolute;right:.3mm;top:50%;transform:translateY(-50%);width:33.4mm;height:33.4mm;display:block;overflow:hidden;shape-rendering:crispEdges;margin:0;max-width:none}
+.pp-bay-sml .bay-print-grid{left:16.5mm;top:22.5mm;width:180mm;height:244mm;grid-template-columns:repeat(4,45mm);grid-template-rows:repeat(4,61mm)}
+.pp-bay-sml .bay-title{top:2mm;left:2mm;width:41mm}
+.pp-bay-sml .bay-number{top:7mm;left:6mm;width:33mm;height:22mm;font-size:27pt}
+.pp-bay-sml .bay-qr{top:29mm;left:7mm;right:auto;transform:none;width:31mm;height:31mm}
+@media screen{
+ .pp-bay-sml .bay-label{outline:.2mm solid #ccc;outline-offset:-.2mm}
+ html body.v3-app #bayLabelsPage .bay-actions #bayAddBasket{flex-basis:100%;background:var(--pp-accent-fill,var(--v3-accent)) border-box no-repeat!important;color:white!important;border:1px solid var(--pp-gradient-border,var(--v3-accent))!important;min-height:46px!important;padding:10px 9px!important;border-radius:12px!important;font:800 13px/1.25 var(--v3-font)!important;letter-spacing:.02em!important}
+ html body.v3-app #bayLabelsPage .bay-actions #bayPrint{background:var(--v3-surface2)!important;color:var(--v3-text)!important;border:1px solid var(--v3-line)!important}
+ html body.v3-app #bayLabelsPage .bay-actions #bayCancelEdit:not([hidden]){flex-basis:100%;background:var(--v3-surface2)!important;color:var(--v3-text)!important;border:1px solid var(--v3-line)!important}
+ #bayCancelEdit[hidden]{display:none!important}
+ #bayAddBasket:disabled{opacity:.5;pointer-events:none}
+}
+@media print{body.printing-basket>#basketPrint>.pp-bay-label-page{display:block!important;padding:0!important;margin:0!important}body.printing-basket #basketPrint .pp-bay-basket-paper{transform:none!important;zoom:1!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </body>
 </html>
