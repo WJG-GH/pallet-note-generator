@@ -3456,7 +3456,7 @@ html body .sheet:is(:is(#singleSheet,:is(#soldSheet,#pendingSheet)),.basket-sing
   label, .hint, .panel p, .panel summary, .panel small { color:#c9d3dc !important; }
   input::placeholder, textarea::placeholder { color:#a9b5c1 !important; opacity:1; }
   #previewWrap { background:#303a45 !important; }
-  .sheet, .sheet *, .basket-thumbnail, .basket-thumbnail * { color:#111; color-scheme:light; }
+  .sheet, .sheet *, .basket-thumbnail-inner, .basket-thumbnail-inner * { color:#111; color-scheme:light; }
   .sheet { background:#fff !important; }
   .sheet input, .sheet textarea, .sheet select { background:#fff !important; color:#111 !important; }
 }
@@ -6122,6 +6122,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <header id="v3SiteHeader">PALLET NOTE GENERATOR</header>
 <div id="v3Topbar">
    <div id="v3PagePill"><span id="v3PageName"><svg class="pp-page-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"></svg><span id="v3PageLabel">PALLET NOTE</span><span id="ppShiftTitle" data-state="local"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="16" cy="16" r="4" fill="currentColor" stroke="none"/><path d="M10 10a8.5 8.5 0 0 0 0 12M22 10a8.5 8.5 0 0 1 0 12M7 6a13.5 13.5 0 0 0 0 20M25 6a13.5 13.5 0 0 1 0 20"/></svg><b aria-hidden="true">!</b><span>Handover</span></span><span id="ppLiveHeaderSparkles" aria-hidden="true"></span></span></div>
+   <button id="ppBasketPageButton" type="button" aria-label="Open basket" aria-controls="basketPanel"><span class="pp-basket-button-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 10 3.3 10h9.4L20 10M2 10h20M7 10l5-7 5 7M10 13v4m4-4v4"/></svg></span><span id="ppBasketBadge" hidden aria-hidden="true">0</span></button>
    <button id="ppShiftMore" type="button" aria-label="Handover options" aria-haspopup="dialog" aria-expanded="false"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="16" cy="16" r="4" fill="currentColor" stroke="none"/><path d="M10 10a8.5 8.5 0 0 0 0 12M22 10a8.5 8.5 0 0 1 0 12M7 6a13.5 13.5 0 0 0 0 20M25 6a13.5 13.5 0 0 1 0 20"/></svg></button><div id="v3MenuWrap"><button id="v3MenuButton" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="v3Menu"><span class="v3-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
    <nav id="v3Menu" aria-label="Main navigation" hidden></nav></div></div>
 <section hidden="" id="taskDatabasePage" style="display:none!important"><button hidden="" id="taskDatabaseBack"></button></section>
@@ -6152,7 +6153,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 </div>
 <div class="settings-card" id="settingsNavigationCard"><h3>Navigation</h3>
 <div class="pp-interaction-item" id="ppBottomNavSetting">
-<div class="pp-feedback-row"><div><label for="ppBottomNavigation" class="settings-field-label">Bottom navigation</label><p class="pp-feedback-help">Use a fixed icon navigation bar instead of the hamburger menu. Off by default.</p></div><label class="pp-haptic-switch"><input id="ppBottomNavigation" type="checkbox" role="switch" aria-label="Bottom navigation"><span aria-hidden="true"></span></label></div>
+<div class="pp-feedback-row"><div><label for="ppBottomNavigation" class="settings-field-label">Bottom navigation</label><p class="pp-feedback-help">Use a fixed icon navigation bar instead of the hamburger menu. On by default.</p></div><label class="pp-haptic-switch"><input id="ppBottomNavigation" type="checkbox" role="switch" aria-label="Bottom navigation" checked><span aria-hidden="true"></span></label></div>
 </div>
 <div class="settings-navigation-customisation">
 <details class="pp-settings-disclosure" id="ppPageNavigationDisclosure"><summary>Page navigation</summary><div class="pp-settings-disclosure-body">
@@ -6610,21 +6611,22 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 </section>
 </div>
 <div id="pendingSecondPreview" hidden aria-label="Missing items second A4 preview"><div id="pendingSecondPreviewSheet"></div></div>
-<section class="panel" id="basketPanel" style="margin-top:24px">
-<h2>BASKET <span id="basketCount" hidden>(0 dockets)</span></h2>
-<div class="pp-basket-stats pp-stat-grid" aria-label="Basket summary">
+<section class="panel" id="basketPanel" aria-label="Basket">
+<h2 class="pp-basket-visually-hidden">BASKET <span id="basketCount" hidden>(0 dockets)</span></h2>
+<div class="pp-basket-stats pp-stat-grid" hidden aria-hidden="true">
   <div><strong id="ppBasketDockets">0</strong><span>Notes</span></div>
   <div><strong id="ppBasketPages">0</strong><span>Pages</span></div>
   <div><strong id="ppBasketErrors">0</strong><span>Errors</span></div>
 </div>
 <div class="pp-basket-save-state" role="status"><span id="ppBasketSaveIcon" aria-hidden="true">●</span><span id="ppBasketSaveState">Basket empty</span><small id="ppBasketSaveTime"></small></div>
 <div class="basket-top-actions">
-<button class="action primary" disabled id="printBasketButton" type="button">Print all dockets</button>
-<button class="action" id="saveCloudBasketButton" type="button">Save basket</button>
-<button class="action" id="resumeCloudBasketButton" type="button">Resume basket</button>
-<button class="action" id="clearBasketButton" type="button">Empty basket</button>
+<button class="action primary" disabled id="printBasketButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span>Print all dockets</span></button>
+<button class="action" id="saveCloudBasketButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2ZM7 3v6h10V3M7 21v-8h10v8"/></svg><span>Save basket</span></button>
+<button class="action" id="resumeCloudBasketButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2M3 19l3-9h16l-3 9z"/></svg><span>Resume basket</span></button>
+<button class="action" id="clearBasketButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg><span>Empty basket</span></button>
+<button class="action" id="ppBasketAddDocket" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Add a docket</span></button>
 </div>
-<div id="ppBasketUndoBar" hidden role="status"><span id="ppBasketUndoText"></span><button class="action" id="ppBasketUndo" type="button">Undo</button></div>
+
 <div id="cloudBasketCodeBox" style="display:none;margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc">
 <div style="font-weight:700">Your basket code</div>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><strong id="cloudBasketCode" style="font-size:20px;letter-spacing:1px;overflow-wrap:anywhere"></strong><button class="action" id="copyCloudBasketCodeButton" type="button">Copy code</button></div>
@@ -6632,6 +6634,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <p class="hint" style="margin:6px 0 0">Scan or enter this code on another device to resume. Anyone with the code can access and edit this basket.</p>
 </div>
 <p class="hint" id="cloudBasketStatus" role="status" style="margin:8px 0"></p>
+<form id="ppBasketResumeForm" hidden><label for="ppBasketResumeCode">Basket code</label><input id="ppBasketResumeCode" type="text" placeholder="BQ-12345" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="16"><button class="action primary" id="ppBasketResumeSubmit" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2M3 19l3-9h16l-3 9z"/></svg><span>Resume basket</span></button></form>
 <details id="recentBasketsCard" class="pp-settings-disclosure">
 <summary><span class="pp-history-title">Saved Baskets <span id="recentBasketsCount" class="pp-history-count" title="Count loading">—</span></span></summary>
 <div class="pp-settings-disclosure-body">
@@ -8218,7 +8221,7 @@ function fitDocketValues(root=document){
       const lines=layoutAt(low);
       // textContent stays intact for saving and printing; visual line break
       // is inserted only into the rendered value and is recomputed on updates.
-      if(lines && lines.length===2)el.innerHTML=lines.map(line=>line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).map(line=>'<span>'+line+'</span>').join('');
+      if(lines && lines.length===2)el.innerHTML=lines.map(line=>line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).map(line=>'<span>'+line+'</span>').join(' ');
       el.style.setProperty('flex-direction','column','important');
       el.style.setProperty('white-space','normal','important');
       el.style.setProperty('overflow-wrap','normal','important');
@@ -8329,7 +8332,7 @@ function clearForm(){
 const docketBasket = [];
 const BasketState = (()=>{
   const key='pp-basket-recovery-v1', types=new Set(['single','mixed','location','sold','pending','other','valspar']);
-  let undo=null, savedSignature='', localSignature='', savedAt=0, localOK=true, busy=false, printing=false;
+  let undo=[], undoRevision=0, shownUndoRevision=0, savedSignature='', localSignature='', savedAt=0, localOK=true, busy=false, printing=false, removing=false;
   const byId=id=>document.getElementById(id);
   const copies=item=>item.type==='valspar'?1:Math.max(1,Math.min(99,Math.trunc(Number(item.copies)||1)));
   function pageCount(items){
@@ -8344,7 +8347,7 @@ const BasketState = (()=>{
   const signature=items=>JSON.stringify(payload(items));
   const validCode=code=>/^(?:BQ-[0-9]{5}|PLT-[A-F0-9]{12})$/.test(code);
   // Saved markup is untrusted: parse in an inert template and allow only print elements/attributes.
-  function cleanMarkup(markup,kind){
+  function cleanMarkup(markup,kind,values={}){
     if(typeof markup!=='string'||markup.length>500000)throw Error('Invalid docket markup');
     const template=document.createElement('template');template.innerHTML=markup;
     const tags=new Set(['section','div','span','h1','h2','h3','p','img','svg','g','rect','path','text','line','polygon','polyline','circle','ellipse','br','strong','b','small','i','em','tspan']);
@@ -8360,6 +8363,11 @@ const BasketState = (()=>{
       }
     }
     const roots=[...template.content.children];
+    const sourceField={single:'description',sold:'soldCustomer',pending:'pendingCustomer',location:'locationDescription'}[kind];
+    if(sourceField&&typeof values[sourceField]==='string'){
+      const description=roots[0]?.querySelector(kind==='location'?'.location-docket-description-value':'.single-description .date-value');
+      if(description)description.dataset.fitOriginal=values[sourceField].trim().toUpperCase();
+    }
     if((kind==='valspar'?(roots.length<2||roots.length>1+Math.ceil(VALSPAR_MAX/VALSPAR_ROWS)||!roots[0].classList.contains('valspar-header')||roots.slice(1).some(el=>!el.classList.contains('valspar-products'))):roots.length!==(kind==='pending'?2:1))||roots.some(el=>el.localName!=='section'||!el.classList.contains('sheet')))throw Error('Incomplete or unsupported docket layout');
     return roots.map(el=>el.outerHTML).join('');
   }
@@ -8369,7 +8377,7 @@ const BasketState = (()=>{
       if(!item||!types.has(item.type))throw Error('Unsupported docket type');
       const values={};for(const id of basketFieldIds){const v=item.values?.[id];if(typeof v==='string'||typeof v==='boolean'||typeof v==='number')values[id]=typeof v==='string'?v.slice(0,1000):v;}
       if(item.type==='valspar'){const rows=item.values?.valsparRows;if(!Array.isArray(rows)||!rows.length||rows.length>VALSPAR_MAX)throw Error('Invalid Valspar products');values.valsparRows=rows.map(r=>({code:String(r?.code||'').slice(0,13),qty:String(r?.qty||'').slice(0,3)}));values.valsparCompleted=String(item.values?.valsparCompleted||'').slice(0,60);values.valsparDate=String(item.values?.valsparDate||'').slice(0,10);return {type:item.type,values,label:'Valspar pallet',markup:cleanMarkup(valsparMarkup(values),item.type),copies:1};}
-      return {type:item.type,values,label:String(item.label||'').slice(0,200),markup:cleanMarkup(item.markup,item.type),copies:copies(item),...(item.productRequestSubmitted?{productRequestSubmitted:true}:{})};
+      return {type:item.type,values,label:String(item.label||'').slice(0,200),markup:cleanMarkup(item.markup,item.type,values),copies:copies(item),...(item.productRequestSubmitted?{productRequestSubmitted:true}:{})};
     });
   }
   function persist(){
@@ -8388,7 +8396,15 @@ const BasketState = (()=>{
   function update(){
     persist();const n=docketBasket.length, pages=pageCount(docketBasket), errors=docketBasket.filter(item=>docketValidationErrors(item.type,item.values).length).length;
     byId('ppBasketDockets').textContent=n;byId('ppBasketPages').textContent=pages;byId('ppBasketErrors').textContent=errors;byId('ppBasketErrors').classList.toggle('has-errors',errors>0);
-    const print=byId('printBasketButton');print.textContent=`Print all dockets${n?' ('+pages+' '+(pages===1?'page':'pages')+')':''}`;print.disabled=!n||busy||printing;
+    const print=byId('printBasketButton');print.disabled=!n||busy||printing;
+    const panel=byId('basketPanel'),badge=byId('ppBasketBadge'),navButton=byId('ppBasketPageButton');
+    panel.classList.toggle('pp-basket-empty',!n);
+    badge.textContent=String(n);badge.hidden=!n;
+    if(!document.body.classList.contains('pp-basket-view'))navButton.setAttribute('aria-label','Open basket'+(n?' ('+n+' '+(n===1?'docket':'dockets')+')':''));
+    for(const id of ['printBasketButton','saveCloudBasketButton','clearBasketButton'])byId(id).hidden=!n;
+    for(const id of ['resumeCloudBasketButton','ppBasketAddDocket'])byId(id).hidden=!!n;
+    byId('ppBasketResumeSubmit').disabled=busy||printing;byId('ppBasketResumeCode').disabled=busy||printing;
+    byId('ppBasketAddDocket').disabled=busy||printing;
     byId('saveCloudBasketButton').disabled=!n||busy||printing;byId('resumeCloudBasketButton').disabled=busy||printing;byId('clearBasketButton').disabled=!n||busy||printing;
     const status=byId('ppBasketSaveState'), icon=byId('ppBasketSaveIcon'), clean=!!cloudBasketCode&&signature(docketBasket)===savedSignature;
     status.textContent=!localOK?'Device backup unavailable':!n?'Basket empty':clean?'All changes saved online':cloudBasketCode?'Saved on device · online save needed':'Saved on this device';
@@ -8397,20 +8413,70 @@ const BasketState = (()=>{
     byId('basketItems').querySelectorAll('button,input,select').forEach(el=>{if(busy||printing){if(!el.disabled){el.dataset.ppBasketLocked='1';el.disabled=true;}}else if(el.dataset.ppBasketLocked){delete el.dataset.ppBasketLocked;el.disabled=false;}});
     byId('addToBasketButton').disabled=busy||printing;
     byId('printCurrentButton').disabled=busy||printing;
-    byId('ppBasketUndoBar').hidden=!undo;byId('ppBasketUndo').disabled=busy||printing;
+    syncUndoToast();
   }
-  function forgetUndo(){undo=null;}
-  function rememberUndo(text){undo={items:docketBasket.slice(),code:cloudBasketCode,savedSignature};byId('ppBasketUndoText').textContent=text;}
-  function restoreUndo(){if(!undo||busy||printing)return;const previous=undo;undo=null;docketBasket.splice(0,docketBasket.length,...previous.items);savedSignature=previous.savedSignature;setCode(previous.code);setEditingState(-1);renderBasket();}
+  function forgetUndo(){
+    if(!undo.length)return;
+    undo.length=0;undoRevision++;
+    window.ppNotify?.clear?.('basket-undo');
+  }
+  function syncUndoToast(){
+    const notify=window.ppNotify;
+    if(!notify||removing||shownUndoRevision===undoRevision)return;
+    shownUndoRevision=undoRevision;
+    if(!undo.length){notify.clear?.('basket-undo');return;}
+    const revision=undoRevision,latest=undo[undo.length-1];
+    notify({
+      key:'basket-undo',replace:true,priority:true,type:'info',icon:'undo',
+      title:undo.length>1?undo.length+' removals to undo':latest.text.replace(/\.$/,''),
+      body:latest.text==='Basket emptied.'?'Saved online baskets remain available.':'',
+      duration:5000,
+      action:{label:'Undo',run:restoreUndo},
+      onDismiss:()=>{if(undoRevision===revision){undo.length=0;undoRevision++;shownUndoRevision=undoRevision;}}
+    });
+  }
+  function rememberUndo(text){
+    undo.push({items:docketBasket.slice(),code:cloudBasketCode,savedSignature,text});undoRevision++;
+    // The active basket has a 200-docket limit; bound the in-memory history as well.
+    if(undo.length>200)undo.shift();
+  }
+  function restoreUndo(){
+    if(!undo.length||busy||printing||removing)return;
+    const previous=undo.pop(),present=new Set(docketBasket);undoRevision++;
+    docketBasket.splice(0,docketBasket.length,...previous.items);
+    savedSignature=previous.savedSignature;setCode(previous.code);setEditingState(-1);
+    if(previous.text==='Basket emptied.')cloudStatus('');
+    renderBasket();
+    if(!window.ppMotion?.reduced()){
+      requestAnimationFrame(()=>{
+        if(!document.body.classList.contains('pp-basket-view'))return;
+        const entries=byId('basketItems').children;
+        docketBasket.forEach((item,index)=>{
+          const entry=entries[index];
+          if(!present.has(item)&&entry?.getClientRects().length&&typeof entry.animate==='function'){
+            const r=entry.getBoundingClientRect();
+            if(r.bottom>0&&r.top<innerHeight)entry.animate(
+              [{opacity:0,scale:.97},{opacity:1,scale:1}],{duration:240,easing:'cubic-bezier(.22,.78,.25,1)'});
+          }
+        });
+      });
+    }
+  }
+  // A short visual removal must not globally disable or dim all the other cards.
+  // Persist the committed change immediately; defer the full UI refresh until the collapse ends.
+  function setRemoving(value){removing=!!value;if(removing)persist();}
   function setCode(code){if(code)showCloudCode(code);else{cloudBasketCode='';byId('cloudBasketCode').textContent='';byId('cloudBasketCodeBox').style.display='none';}byId('ppBasketQr').hidden=true;byId('ppBasketQrToggle').setAttribute('aria-expanded','false');byId('ppBasketQrToggle').textContent='Show QR code';}
   function setBusy(value){busy=value;update();}
   function setPrinting(value){printing=value;update();}
   function markSaved(snapshot){savedSignature=snapshot;}
   function bind(){
-    byId('ppBasketUndo').onclick=restoreUndo;
+    // The actionable notification belongs to the basket, not an unrelated form.
+    new MutationObserver(()=>{
+      if(undo.length&&(!document.body.classList.contains('pp-basket-view')||document.body.classList.contains('pp-basket-resume')))forgetUndo();
+    }).observe(document.body,{attributes:true,attributeFilter:['class']});
     byId('ppBasketQrToggle').onclick=()=>{const wrap=byId('ppBasketQr'),btn=byId('ppBasketQrToggle');wrap.hidden=!wrap.hidden;btn.setAttribute('aria-expanded',String(!wrap.hidden));btn.textContent=wrap.hidden?'Show QR code':'Hide QR code';if(!wrap.hidden){wrap.replaceChildren();const img=document.createElement('img');wrap.append(img);setQrImage(img,cloudBasketCode);const svg=wrap.querySelector("svg");if(svg){const [x,y,w,h]=svg.getAttribute("viewBox").split(/\s+/).map(Number);svg.setAttribute("viewBox",`${x-14} ${y-14} ${w+28} ${h+28}`);}}};
   }
-  return {copies,pageCount,payload,signature,validCode,normalize,update,restore,forgetUndo,rememberUndo,setCode,setBusy,setPrinting,markSaved,bind,get locked(){return busy||printing;}};
+  return {copies,pageCount,payload,signature,validCode,normalize,update,restore,forgetUndo,rememberUndo,setCode,setBusy,setPrinting,setRemoving,markSaved,bind,get locked(){return busy||printing||removing;}};
 })();
 const basketFieldIds = ['soldCustomer','soldOrder','soldDelivery','soldCompleted','soldCopies','pendingCustomer','pendingOrder','pendingDelivery','pendingCompleted','pendingCopies','pendingMissing1','pendingMissing2','pendingMissing3','pendingMissing4','pendingMissing5','otherCopies','singleCopies','description','qty','forklifted','expiry','located','locatedDate','location','singleCode','includeExpiry','includeSingleLocation','singleLocationInput',
   'completedDate','mixedForklifted','mixedLocated','mixedLocation',
@@ -8433,7 +8499,8 @@ function setEditingState(index){
 }
 function editBasketDocket(index){
   const item=docketBasket[index];
-  if(!item) return;
+  if(!item||BasketState.locked) return;
+  window.ppCloseBasketPage?.({editing:true});
   if(item.type==='valspar'){setType('valspar');valsparRows=item.values.valsparRows.map(r=>({...r}));vpId('valsparCompleted').value=item.values.valsparCompleted;vpId('valsparDate').value=item.values.valsparDate;valsparPage=0;setEditingState(index);valsparRenderRows();document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'});return;}
   setType(item.type);
   basketFieldIds.forEach(id => {
@@ -8581,7 +8648,7 @@ function addToBasket(){
       const entries=[...document.querySelectorAll('#basketItems .basket-entry')];
       const entry=entries[docketBasket.indexOf(savedItem)];
       const sheet=entry?.querySelector('.basket-thumbnail-inner > .sheet');
-      if(!sheet)return;
+      if(!sheet||!sheet.getClientRects().length||!sheet.offsetWidth)return;
       const oldTransform=sheet.style.transform;
       const oldZoom=sheet.style.zoom;
       sheet.style.transform='none';
@@ -8599,7 +8666,7 @@ function addToBasket(){
 function sizeBasketPreviews(){
   document.querySelectorAll('.basket-thumbnail-inner').forEach(viewport => {
     const sheet = viewport.querySelector('.sheet,.pp-a5-pair,.pp-a5-sign');
-    if (!sheet) return;
+    if (!sheet || !viewport.getClientRects().length || !viewport.clientWidth) return;
     sheet.style.transform = 'none';
     sheet.style.zoom = '1';
     // Recalculate typography at native A4 size for the on-screen basket only.
@@ -8641,7 +8708,10 @@ function sizeBasketPreviews(){
                 if(found)break;
               }
             }
-            desc.replaceChildren(...bestLines.map(line=>{const span=document.createElement('span');span.textContent=line;return span;}));
+            desc.dataset.fitOriginal=text;
+            const formatted=bestLines.map(line=>{const span=document.createElement('span');span.textContent=line;return span;});
+            if(formatted.length===2)formatted.splice(1,0,document.createTextNode(' '));
+            desc.replaceChildren(...formatted);
             desc.style.setProperty('font-size',best+'px','important');
             desc.style.setProperty('flex-direction','column','important');
             desc.style.setProperty('line-height','1.04','important');
@@ -8682,7 +8752,12 @@ function sizeBasketPreviews(){
     const available = Math.max(1, viewport.clientWidth);
     const scale = Math.min(1, available / width);
     // Centre the scaled A4 sheet in the basket viewport on wider screens.
-    sheet.style.left = Math.max(0, (available - width * scale) / 2) + 'px';
+    const paperSide=Math.max(0,(available-width*scale)/2);
+    sheet.style.left = paperSide+'px';
+    // The controls align to the actual centred paper, not the outer card.
+    if(viewport.parentElement?.classList.contains('pp-basket-action-thumbnail')){
+      viewport.parentElement.style.setProperty('--pp-basket-paper-side',paperSide+'px');
+    }
     sheet.style.transformOrigin = 'top left';
     sheet.style.transform = 'scale(' + scale + ')';
     viewport.style.height = Math.ceil(height * scale) + 'px';
@@ -8699,56 +8774,83 @@ function basketProductAlreadyExists(item){
   return products.some(p=>(barcode && String(p.barcode??'').trim()===barcode) ||
     (description && norm(p.description)===description));
 }
-// Commit deletion immediately for recovery, but retain the outgoing DOM until
-// the shared trash animation and card collapse finish. Lock index-based actions
-// during the short transition, and always render the committed state on exit.
+// Single-tap removal with reversible history. The outgoing card collapses in
+// its own layout slot, allowing the remaining cards to flow up with it.
 async function removeBasketDocket(item, entry, button){
   if(BasketState.locked)return;
   const index=docketBasket.indexOf(item);
   if(index<0)return;
-  const animate=window.ppActionMotion?.(button,'clear')===true;
+  const list=document.getElementById('basketItems');
+  const reduced=()=>window.ppMotion?.reduced()||document.hidden;
+  const animate=!reduced()&&entry.isConnected&&typeof entry.animate==='function'&&entry.getClientRects().length;
+  const height=animate?entry.getBoundingClientRect().height:0;
   BasketState.rememberUndo('Docket removed.');
   docketBasket.splice(index,1);
   if(editingBasketIndex===index)setEditingState(-1);
   else if(editingBasketIndex>index)setEditingState(editingBasketIndex-1);
-  if(!animate){renderBasket();return;}
-  let interrupted=false, wake=()=>{}, collapse=null;
+  if(!animate||height<=0){renderBasket();return;}
+  BasketState.setRemoving(true);
+  const previousInert=list.inert;
+  list.inert=true; // Prevent stale index actions for only the 280ms collapse.
   const motion=window.ppReducedMotion;
-  const stop=()=>{interrupted=true;wake();collapse?.cancel();};
-  const onMotion=()=>{if(motion?.matches)stop();};
-  const onVisibility=()=>{if(document.hidden)stop();};
-  const delay=ms=>new Promise(resolve=>{const timer=setTimeout(()=>{wake=()=>{};resolve();},ms);wake=()=>{clearTimeout(timer);wake=()=>{};resolve();};});
-  entry.classList.add('pp-basket-removing');
-  BasketState.setBusy(true);
+  let slot=null,shrink=null,fade=null,timer=0,stopped=false;
+  let resolveStop;
+  const interrupted=new Promise(resolve=>{resolveStop=resolve;});
+  const stop=()=>{stopped=true;resolveStop();try{shrink?.cancel();fade?.cancel();}catch(_){}};
+  const onMotion=()=>{if(reduced())stop();};
+  const routeObserver=new MutationObserver(()=>{if(!document.body.classList.contains('pp-basket-view')||document.body.classList.contains('pp-basket-resume'))stop();});
   motion?.addEventListener('change',onMotion);
-  document.addEventListener('visibilitychange',onVisibility);
+  document.addEventListener('visibilitychange',onMotion);
   window.addEventListener('pagehide',stop);
   window.addEventListener('beforeprint',stop);
+  routeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
   try{
-    await delay(1900);
-    if(!interrupted&&entry.isConnected&&!motion?.matches&&!document.hidden&&typeof entry.animate==='function'){
-      const height=entry.getBoundingClientRect().height;
-      const cs=getComputedStyle(entry);
-      entry.style.overflow='hidden';
-      collapse=entry.animate([
-        {height:height+'px',opacity:1,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginTop:cs.marginTop,marginBottom:cs.marginBottom,borderBottomWidth:cs.borderBottomWidth},
-        {height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px',borderBottomWidth:'0px'}
-      ],{duration:260,easing:'cubic-bezier(.2,.7,.25,1)',fill:'forwards'});
-      await collapse.finished.catch(()=>{});
-    }
-  }finally{
+    const hasNext=!!entry.nextElementSibling,hasPrev=!!entry.previousElementSibling;
+    const gap=parseFloat(getComputedStyle(list).rowGap)||0;
+    slot=document.createElement('div');slot.className='pp-basket-collapse-slot';
+    slot.style.height=height+'px';
+    entry.before(slot);slot.appendChild(entry);
+    entry.classList.add('pp-basket-removing');
+    // Keep the paper's layout intact inside the clipping slot, even as the
+    // slot shrinks. Remove the adjacent grid gap as part of the animation.
+    shrink=slot.animate([
+      {height:height+'px',marginTop:'0px',marginBottom:'0px'},
+      {height:'0px',marginTop:hasNext||!hasPrev?'0px':-gap+'px',marginBottom:hasNext?-gap+'px':'0px'}
+    ],{duration:280,easing:'cubic-bezier(.25,.75,.25,1)',fill:'forwards'});
+    fade=entry.animate([
+      {opacity:1,scale:1},
+      {opacity:.75,scale:.97,offset:.24},
+      {opacity:0,scale:.92}
+    ],{duration:235,easing:'ease-out',fill:'forwards'});
+    // A timeout also completes the change on browsers that suspend animations.
+    const safety=new Promise(resolve=>{timer=setTimeout(resolve,360);});
+    await Promise.race([shrink.finished.catch(()=>{}),interrupted,safety]);
+  }catch(_){stopped=true;}
+  finally{
+    clearTimeout(timer);routeObserver.disconnect();
     motion?.removeEventListener('change',onMotion);
-    document.removeEventListener('visibilitychange',onVisibility);
+    document.removeEventListener('visibilitychange',onMotion);
     window.removeEventListener('pagehide',stop);
     window.removeEventListener('beforeprint',stop);
-    renderBasket();BasketState.setBusy(false);
+    // Render only once the visual slot is finished, clear the short lock,
+    // and expose Undo without inserting anything above the scrolling cards.
+    BasketState.setRemoving(false);
+    list.inert=previousInert;
+    renderBasket();
+    try{shrink?.cancel();fade?.cancel();}catch(_){}
+    if(!stopped&&!docketBasket.length&&!reduced()&&document.body.classList.contains('pp-basket-view')){
+      const empty=list.querySelector('.pp-basket-empty-card');
+      const actions=document.querySelector('#basketPanel .basket-top-actions');
+      for(const el of [empty,actions])if(el?.getClientRects().length&&typeof el.animate==='function')
+        el.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:215,easing:'ease-out'});
+    }
   }
 }
 function renderBasket(){
   const list = document.getElementById('basketItems');
   document.getElementById('basketCount').textContent = '(' + docketBasket.length + (docketBasket.length === 1 ? ' docket' : ' dockets') + ')';
   if(!docketBasket.length){
-    list.innerHTML = '<p class="hint">Your basket is empty.</p>';
+    list.innerHTML = "<div class=\"pp-basket-empty-card\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m4 10 3.3 10h9.4L20 10M2 10h20M7 10l5-7 5 7M10 13v4m4-4v4\"/></svg><strong>Your basket is empty</strong><span>Add a docket or resume a saved basket.</span></div>";
     BasketState.update();return;
   }
   list.innerHTML = '';
@@ -8759,24 +8861,27 @@ function renderBasket(){
     top.className = 'basket-entry-top';
     const title = document.createElement('span');
     title.className = 'basket-entry-title';
-    title.textContent = (index + 1) + '. ' + (item.type === 'valspar' ? 'Valspar Pallet · '+(1+Math.ceil(item.values.valsparRows.length/VALSPAR_ROWS))+' pages' : item.type === 'single' ? 'Single Docket' : item.type === 'mixed' ? 'Multi Docket' : item.type === 'location' ? 'Location Docket' : item.type === 'sold' ? 'SOLD Docket' : item.type === 'pending' ? 'PENDING Docket' : LabelLayout.labelSize(item)+' · '+(LabelLayout.grouped(item.values)?LabelLayout.slots(item.values).filter(v=>LabelLayout.labelText(v)).length+' labels on sheet':item.values?.otherSign==='custom'?'CUSTOM · '+String(item.values?.customSignText||'').slice(0,45):LabelLayout.labelText(item.values||{})||'Label'));
+    title.textContent = (item.type === 'valspar' ? 'Valspar Pallet · '+(1+Math.ceil(item.values.valsparRows.length/VALSPAR_ROWS))+' pages' : item.type === 'single' ? 'Single Docket' : item.type === 'mixed' ? 'Multi Docket' : item.type === 'location' ? 'Location Docket' : item.type === 'sold' ? 'SOLD Docket' : item.type === 'pending' ? 'PENDING Docket' : LabelLayout.labelSize(item)+' · '+(LabelLayout.grouped(item.values)?LabelLayout.slots(item.values).filter(v=>LabelLayout.labelText(v)).length+' labels on sheet':item.values?.otherSign==='custom'?'CUSTOM · '+String(item.values?.customSignText||'').slice(0,45):LabelLayout.labelText(item.values||{})||'Label'));
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'action';
-    remove.textContent = 'Remove';
+    remove.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 10v6m4-6v6\"/></svg>";remove.classList.add('pp-basket-icon-action','pp-basket-delete');remove.setAttribute('aria-label','Delete docket '+(index+1));remove.title='Delete docket';
     remove.onclick = () => void removeBasketDocket(item, entry, remove);
     const edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'action';
-    edit.textContent = 'Edit';
+    edit.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m16 4 4 4M4 20l4-.8L20 7a2.8 2.8 0 0 0-4-4L4 15.2 3 21z\"/></svg>";edit.classList.add('pp-basket-icon-action');edit.setAttribute('aria-label','Edit docket '+(index+1));edit.title='Edit docket';
     edit.onclick = () => editBasketDocket(index);
     const buttons = document.createElement('div');
-    buttons.className = 'basket-entry-buttons';
+    buttons.className = 'basket-entry-buttons pp-basket-preview-actions';
+    buttons.setAttribute('role','group');buttons.setAttribute('aria-label','Docket actions');
+    const footer=document.createElement('div');footer.className='pp-basket-entry-footer';
+    let productDetails=null,copyBadge=null;
     {
       const duplicate = document.createElement('button');
       duplicate.type = 'button';
       duplicate.className = 'action';
-      duplicate.textContent = 'Duplicate';
+      duplicate.innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/></svg>";duplicate.classList.add('pp-basket-icon-action');duplicate.title='Duplicate docket';
       duplicate.setAttribute('aria-label', 'Duplicate docket ' + (index + 1));
       duplicate.onclick = () => {
         if(BasketState.locked)return;
@@ -8820,21 +8925,24 @@ function renderBasket(){
         submit.onclick=()=>window.submitBasketProductRequest(item,category.value,submit,status,request,details);
         details.append(categoryLabel,submit,status);
         request.onclick=()=>{details.hidden=!details.hidden;request.setAttribute('aria-expanded',String(!details.hidden));};
-        buttons.appendChild(request);
-        entry.appendChild(details);
+        if(!alreadyExists||item.productRequestSubmitted)footer.appendChild(request);
+        productDetails=details;
       }
     }
     {
       const copiesLabel = document.createElement('label');
-      copiesLabel.className = 'basket-copies-label';
-      copiesLabel.textContent = item.type==='other'&&LabelLayout.grouped(item.values)?'Sheet copies ':'Print copies ';
+      copiesLabel.className = 'pp-basket-copy-badge';
+      copiesLabel.title=item.type==='other'&&LabelLayout.grouped(item.values)?'Change sheet copies':'Change print copies';
       const copiesInput = document.createElement('input');
       copiesInput.type = 'text';
       copiesInput.inputMode = 'numeric';
       copiesInput.maxLength = 2;
       copiesInput.pattern = '[0-9]*';
       copiesInput.value = String(item.copies || 1);
-      copiesInput.setAttribute('aria-label', 'Number of copies of ' + (item.type === 'other' ? (LabelLayout.labelSize(item)+' label ') : 'single docket ') + (index + 1));
+      copiesInput.setAttribute('aria-label', 'Print copies for docket '+(index+1));
+      copiesInput.setAttribute('enterkeyhint','done');
+      copiesInput.addEventListener('focus',()=>copiesInput.select());
+      copiesInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();copiesInput.blur();}});
       // Allow the user to delete the default 1 before typing a new value.
       // Do not rewrite the input while they are editing it (especially on iOS).
       copiesInput.addEventListener('input', () => {
@@ -8852,12 +8960,16 @@ function renderBasket(){
         copiesInput.value = String(item.copies);BasketState.update();
       });
       copiesLabel.appendChild(copiesInput);
-      buttons.prepend(copiesLabel);
+      copyBadge=copiesLabel;
     }
     top.append(title);
-    const errors=docketValidationErrors(item.type,item.values||{});if(errors.length){const note=document.createElement('div');note.className='pp-basket-item-errors';note.textContent='⚠ '+errors.join(' · ');top.append(note);}
+    const errors=docketValidationErrors(item.type,item.values||{});
+    if(errors.length){
+      const note=document.createElement('div');note.className='pp-basket-item-errors';note.setAttribute('role','group');note.setAttribute('aria-label','Docket issues');
+      for(const error of errors){const pill=document.createElement('span');pill.className='pp-basket-error-pill';pill.textContent=error;note.appendChild(pill);}
+      top.append(note);
+    }
     entry.appendChild(top);
-    entry.appendChild(buttons);
     const thumbnail = document.createElement('div');
     thumbnail.className = 'basket-thumbnail';
     const viewport = document.createElement('div');
@@ -8893,6 +9005,13 @@ function renderBasket(){
         }
       }
       sheet.removeAttribute('id');
+      // Saved/recovered markup may have lost its data-fit-original attribute;
+      // prefer the original form text, never concatenate adjacent line spans.
+      const sourceField={single:'description',sold:'soldCustomer',pending:'pendingCustomer',location:'locationDescription'}[item.type];
+      if(sourceField&&typeof item.values?.[sourceField]==='string'){
+        const description=sheet.querySelector(item.type==='location'?'.location-docket-description-value':'.single-description .date-value');
+        if(description){const original=item.values[sourceField].trim().toUpperCase();description.dataset.fitOriginal=original;description.textContent=original;}
+      }
       // Reuse the saved docket's layout without allowing its IDs to clash with the live preview.
       sheet.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
       if(item.type==='other'&&!LabelLayout.isSmall(item)){applyLabelLocation(sheet,item.values);fitA4LabelText(sheet.querySelector('.other-sign-content'),LabelLayout.labelText(item.values));}
@@ -8929,8 +9048,20 @@ function renderBasket(){
         barcode.style.setProperty('transform','none','important');
       }
     }
-    thumbnail.appendChild(viewport);
+    thumbnail.classList.add('pp-basket-action-thumbnail');
+    thumbnail.append(viewport,buttons);if(copyBadge)thumbnail.appendChild(copyBadge);
     entry.appendChild(thumbnail);
+    // Keep multi-page previews together under one docket and one set of actions.
+    if(item.type==='valspar'||item.type==='pending'){
+      const pages=document.createElement('template');pages.innerHTML=item.markup;
+      const extras=[...pages.content.querySelectorAll(item.type==='valspar'?'.valspar-products':'.pending-missing-sheet')];
+      for(const extra of extras){
+        extra.hidden=false;extra.removeAttribute('id');extra.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+        const frame=document.createElement('div');frame.className='basket-thumbnail';
+        const view=document.createElement('div');view.className='basket-thumbnail-inner';view.appendChild(extra);frame.appendChild(view);entry.appendChild(frame);
+      }
+    }
+    if(footer.childElementCount)entry.appendChild(footer);if(productDetails)entry.appendChild(productDetails);
     list.appendChild(entry);
   });
   BasketState.update();requestAnimationFrame(sizeBasketPreviews);
@@ -8985,7 +9116,7 @@ async function resumeCloudBasket(selectedCode){
     // Validate all six docket types before replacing the current basket.
     docketBasket.splice(0,docketBasket.length,...items);BasketState.forgetUndo();
     setEditingState(-1);BasketState.setCode(code);BasketState.markSaved(BasketState.signature(docketBasket));renderBasket();
-    cloudStatus('Basket resumed: '+docketBasket.length+' dockets. Save again to update this code.');return true;
+    cloudStatus('Basket resumed: '+docketBasket.length+' dockets. Save again to update this code.');window.ppBasketResumeComplete?.();return true;
   }catch(e){cloudStatus('Could not resume: '+e.message+'. Current basket retained.');return false;}
   finally{BasketState.setBusy(false);}
 }
@@ -8993,7 +9124,7 @@ function clearBasket(){
   if(BasketState.locked||!docketBasket.length)return;
   BasketState.rememberUndo('Basket emptied.');setEditingState(-1);docketBasket.length=0;
   BasketState.setCode('');BasketState.markSaved('');
-  cloudStatus('Basket cleared. Saved online baskets remain available.');renderBasket();
+  cloudStatus('');renderBasket();
 }
 function restorePrintTextSizes(sheet){
   // Screen preview text fitting writes inline font-size values. They must not
@@ -9484,14 +9615,21 @@ document.addEventListener('click', function(event) {
     case 'valsparTab': setType('valspar'); break;
     case 'locationTab': setType('location'); break;
     case 'otherTab': setType('other'); break;
-    case 'addToBasketButton': {const before=docketBasket.length;addToBasket();if(docketBasket.length>before)window.ppActionMotion?.(button,'add');break;}
+    case 'addToBasketButton': {
+      const before=docketBasket.length,editing=editingBasketIndex>=0;
+      const snapshot=!editing?window.ppBasketMotion?.capture(button):null;
+      addToBasket();
+      if(docketBasket.length>before)window.ppBasketMotion?.arrive(snapshot,button,before,docketBasket.length);
+      if(editing&&editingBasketIndex<0)window.ppOpenBasketPage?.();
+      break;
+    }
     case 'printCurrentButton': printCurrentDocket(); break;
     case 'clearFormButton': clearForm();window.ppActionMotion?.(button,'clear');break;
-    case 'cancelEditButton': cancelBasketEdit(); break;
+    case 'cancelEditButton': cancelBasketEdit();window.ppOpenBasketPage?.();break;
     case 'printBasketButton': printBasket(); break;
-    case 'clearBasketButton': clearBasket();window.ppActionMotion?.(button,'clear');break;
+    case 'clearBasketButton': if(!BasketState.locked&&confirm('Empty the current basket? Saved online baskets will remain available.'))clearBasket();break;
     case 'saveCloudBasketButton': saveCloudBasket(); break;
-    case 'resumeCloudBasketButton': resumeCloudBasket(); break;
+    case 'resumeCloudBasketButton': window.ppOpenBasketResume?.(); break;
     case 'copyCloudBasketCodeButton': navigator.clipboard.writeText(cloudBasketCode).then(()=>{cloudStatus('Basket code copied.');window.ppActionMotion?.(button,'copy');}).catch(()=>cloudStatus('Select and copy the code shown above.')); break;
   }
 });
@@ -9506,8 +9644,8 @@ function schedulePreviewLayout(){
     previewResizeFrame=0;
     if(document.hidden||window.matchMedia('print').matches)return;
     const wrap=document.getElementById('previewWrap');
-    if(!wrap?.getClientRects().length||wrap.clientWidth<40)return;
-    fitPreview();sizeBasketPreviews();
+    if(wrap?.getClientRects().length&&wrap.clientWidth>=40)fitPreview();
+    sizeBasketPreviews();
   });
 }
 window.addEventListener('resize',schedulePreviewLayout,{passive:true});
@@ -14790,7 +14928,7 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
  bottomNav.innerHTML=pages.map((p,i)=>`<button type="button" data-page="${i}" aria-label="${p[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${headingIcons[i]}</svg><span>${shortLabels[i]}</span></button>`).join('');
  body.appendChild(bottomNav);
  const bottomToggle=document.getElementById('ppBottomNavigation'), bottomKey='png-bottom-navigation-v1';
- let bottomEnabled=false;try{bottomEnabled=localStorage.getItem(bottomKey)==='on';}catch(_){}
+ let bottomEnabled=true;try{bottomEnabled=localStorage.getItem(bottomKey)!=='off';}catch(_){}
  function applyBottomNavigation(){
    body.classList.toggle('pp-bottom-nav-enabled',bottomEnabled);
    bottomNav.hidden=!bottomEnabled;
@@ -14812,8 +14950,8 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
  document.addEventListener('focusout',()=>requestAnimationFrame(syncKeyboard));
  window.visualViewport?.addEventListener('resize',syncKeyboard,{passive:true});
  window.addEventListener('resize',syncKeyboard,{passive:true});
- window.addEventListener('storage',e=>{if(e.key===bottomKey){bottomEnabled=e.newValue==='on';applyBottomNavigation();}});
- bottomNav.addEventListener('click',e=>{const btn=e.target.closest('button[data-page]');if(btn){const index=Number(btn.dataset.page);if(index!==currentPage())route(index,'push','bottom');}});
+ window.addEventListener('storage',e=>{if(e.key===bottomKey || e.key===null){bottomEnabled=e.key===null||e.newValue!=='off';applyBottomNavigation();}});
+ bottomNav.addEventListener('click',e=>{const btn=e.target.closest('button[data-page]');if(btn){const index=Number(btn.dataset.page);if(index!==currentPage()||body.classList.contains('pp-basket-view'))route(index,'push','bottom');}});
  let displayedHeading=-1;
  menu.innerHTML=pages.map(([short,long],i)=>`<button type="button" data-page="${i}"><svg class="pp-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${headingIcons[i]}</svg><span class="pp-drawer-label">${long}</span><span class="pp-drawer-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>`).join('');
  const routeClasses=['','stock-count-page','handover-page','bay-labels-page','settings-page'];
@@ -14837,6 +14975,7 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
  function stockRoot(){return document.getElementById('stockCountFrame')?.shadowRoot;}
  function activeStockSlug(map,defaultSlug){return Object.keys(map).find(k=>stockRoot()?.getElementById(map[k])?.classList.contains('active'))||defaultSlug;}
  function currentPath(index=currentPage()){
+   if(index===0&&body.classList.contains('pp-basket-view'))return body.classList.contains('pp-basket-resume')?'/pallet/basket/resume':'/pallet/basket';
    if(index===0){const tabs=visiblePalletTabs();return '/pallet/'+palletSlug(tabs.find(b=>b.classList.contains('active'))||tabs.find(b=>b.id===palletTabs[palletDefault()]));}
    if(index===1)return '/equipment/'+activeStockSlug(equipmentModes,'logistics')+'/'+activeStockSlug(equipmentViews,'quick');
    return pagePaths[index];
@@ -14845,6 +14984,7 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
    const parts=String(path).toLowerCase().split('/').filter(Boolean);
    const requested=pagePaths.indexOf('/'+(parts[0]||'')),index=allowedPage(requested);
    if(index!==requested)return {index};
+   if(index===0&&parts[1]==='basket')return {index,basket:parts[2]==='resume'?'resume':'basket'};
    if(index===0)return {index,tab:Object.hasOwn(palletTabs,parts[1])?parts[1]:palletDefault()};
    if(index===1)return {index,equipment:Object.hasOwn(equipmentModes,parts[1])?parts[1]:'logistics',view:Object.hasOwn(equipmentViews,parts[2])?parts[2]:'quick'};
    return {index};
@@ -14862,6 +15002,7 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
    return parseRoute(path);
  }
  function selectSubroute(target){
+   setBasketScreen(target.index===0?target.basket||'':'');
    if(target.index===0&&target.tab){
      const tabs=visiblePalletTabs(),wanted=tabs.find(b=>b.id===palletTabs[target.tab])||tabs.find(b=>b.id===palletTabs[palletDefault()]);
      if(wanted&&!wanted.classList.contains('active'))wanted.click();
@@ -14932,12 +15073,16 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
  function sync(){
   const idx=currentPage();
   syncBottomSelection(idx);
-  if(displayedHeading===idx)return;
-  {
-   pageLabel.textContent=pages[idx][0];
-   pageIcon.innerHTML=headingIcons[idx];
-   displayedHeading=idx;
-  }
+  const basketMode=idx===0&&body.classList.contains('pp-basket-view'),resume=basketMode&&body.classList.contains('pp-basket-resume');
+  const headingKey=basketMode?(resume?'basket-resume':'basket'):idx;
+  const basketButton=document.getElementById('ppBasketPageButton');
+  basketButton.hidden=idx!==0;
+  if(displayedHeading===headingKey)return;
+  pageLabel.textContent=basketMode?(resume?'RESUME BASKET':'BASKET'):pages[idx][0];
+  pageIcon.innerHTML=basketMode?"<path d=\"m4 10 3.3 10h9.4L20 10M2 10h20M7 10l5-7 5 7M10 13v4m4-4v4\"/>":headingIcons[idx];
+  basketButton.querySelector('.pp-basket-button-icon').innerHTML=basketMode?"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m15 18-6-6 6-6\"/></svg>":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m4 10 3.3 10h9.4L20 10M2 10h20M7 10l5-7 5 7M10 13v4m4-4v4\"/></svg>";
+  basketButton.setAttribute('aria-label',basketMode?(resume?'Back to basket':'Back to pallet note'):'Open basket'+(docketBasket.length?' ('+docketBasket.length+' dockets)':''));
+  displayedHeading=headingKey;
   menu.querySelectorAll('button[data-page]').forEach(btn=>{
    const i=Number(btn.dataset.page);btn.setAttribute('aria-current',i===idx?'page':'false');
   });
@@ -14984,7 +15129,8 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
    const from=currentPage(),fromDrawer=drawerOpen&&index!==from;
    const direction=pageOrder.indexOf(index)>=pageOrder.indexOf(from)?1:-1;
    if(!fromDrawer)setMenu(false);else body.classList.add('pp-drawer-routing');
-   if(index===from){commitPage(index,historyMode);return;}
+   if(index===from){if(!restoringRoute&&index===0&&body.classList.contains('pp-basket-view')&&navigationSource!=='direct')setBasketScreen('');commitPage(index,historyMode);return;}
+   if(body.classList.contains('pp-basket-view'))setBasketScreen('');
      const command=document.getElementById('nativeHeaderMenu');
      if(command){command.value=routes[index];command.dispatchEvent(new Event('change',{bubbles:true}));}
      else [()=>window.returnToPalletNotes(),()=>window.openStockCountPage(),()=>document.getElementById('menuGenerateHandover').click(),()=>window.openBayLabelsPage(),()=>document.getElementById('menuSettings').click()][index]();
@@ -15021,6 +15167,37 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
 
 
 
+ function setBasketScreen(view){
+   if(view==='resume'&&docketBasket.length)view='basket';
+   body.classList.toggle('pp-basket-view',!!view);
+   body.classList.toggle('pp-basket-resume',view==='resume');
+   const form=document.getElementById('ppBasketResumeForm'),recent=document.getElementById('recentBasketsCard');
+   form.hidden=view!=='resume';
+   if(recent.open!==(view==='resume'))recent.open=view==='resume';
+   if(view==='resume')document.getElementById('ppBasketResumeCode').value='';
+   sync();
+   if(view==='basket')requestAnimationFrame(()=>requestAnimationFrame(sizeBasketPreviews));
+   else if(!view)requestAnimationFrame(()=>{if(currentPage()===0)schedulePreviewLayout();});
+ }
+ function navigateBasket(view,mode='push'){
+   if(currentPage()!==0)return;
+   setBasketScreen(view);commitPage(0,mode);window.scrollTo({top:0,left:0,behavior:'instant'});
+ }
+ window.ppOpenBasketPage=()=>navigateBasket('basket');
+ window.ppOpenBasketResume=()=>{if(!docketBasket.length){cloudStatus('');navigateBasket('resume');}};
+ window.ppCloseBasketPage=({editing=false}={})=>{if(!body.classList.contains('pp-basket-view'))return;setBasketScreen('');if(!editing){commitPage(0,'replace');window.scrollTo({top:0,left:0,behavior:'instant'});}};
+ window.ppBasketResumeComplete=()=>{if(currentPage()===0&&body.classList.contains('pp-basket-resume'))navigateBasket('basket','replace');};
+ document.getElementById('ppBasketPageButton').addEventListener('click',()=>{
+   if(body.classList.contains('pp-basket-resume'))navigateBasket('basket','replace');
+   else if(body.classList.contains('pp-basket-view'))window.ppCloseBasketPage();
+   else window.ppOpenBasketPage();
+ });
+ document.getElementById('ppBasketAddDocket').addEventListener('click',()=>window.ppCloseBasketPage());
+ document.getElementById('ppBasketResumeForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(BasketState.locked||docketBasket.length)return;
+   const code=document.getElementById('ppBasketResumeCode').value;
+   await resumeCloudBasket(code);
+ });
  trigger.addEventListener('click',e=>{e.stopPropagation();setMenu(!drawerOpen)});
  menu.addEventListener('click',e=>{const btn=e.target.closest('button[data-page]');if(btn)route(Number(btn.dataset.page),'push','drawer')});
  document.addEventListener('click',e=>{if(drawerOpen&&!drawer.contains(e.target)&&!top.contains(e.target))setMenu(false)});
@@ -15547,7 +15724,12 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
    for(const [cls,page] of [['settings-page','settings'],['bay-labels-page','stickers'],['handover-page','handover'],['stock-count-page','equipment']])if(body.classList.contains(cls))return page;
    return 'pallet';
   }
-  function key(){const page=currentPage();return page+':'+(page==='pallet'?(tabs?.querySelector('button.active:not([hidden])')?.id||'singleTab'):'');}
+  function key(){
+    const page=currentPage();
+    const sub=body.classList.contains('pp-basket-resume')?'basket-resume':body.classList.contains('pp-basket-view')?'basket':(tabs?.querySelector('button.active:not([hidden])')?.id||'singleTab');
+    return page+':'+(page==='pallet'?sub:'');
+   }
+   function basketRank(sub){return sub==='basket-resume'?2:sub==='basket'?1:0;}
   function tabOrder(id){return Array.from(tabs?.querySelectorAll('button:not([hidden])')||[]).findIndex(tab=>tab.id===id);}
   function reduced(){return !!(motion?.matches||system.matches||document.documentElement.hasAttribute('data-pp-reduced-motion'));}
   function drawerMoving(){return body.classList.contains('pp-nav-drawer-open')||body.classList.contains('pp-drawer-routing')||body.classList.contains('pp-drawer-in-motion');}
@@ -15558,11 +15740,11 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
   function enter(target,kind,direction=1){
    if(!target?.getClientRects().length||reduced()||drawerMoving())return;
    const restarting=active?.target===target;
-   const startOpacity=restarting?Math.max(.86,Math.min(1,Number(getComputedStyle(target).opacity)||1)):.88;
+   const startOpacity=restarting?Math.max(.80,Math.min(1,Number(getComputedStyle(target).opacity)||1)):(kind==='basket'?.75:.88);
    if(active)active.finish();
-   const name=kind==='dock'?'ppDockContentIn':'ppTabContentIn';
+   const name=kind==='dock'?'ppDockContentIn':kind==='basket'?'ppBasketContentIn':'ppTabContentIn';
    target.style.setProperty('--pp-page-start-opacity',String(startOpacity));
-   if(kind==='tab')target.style.setProperty('--pp-page-enter-x',(direction<0?-6:6)+'px');
+   if(kind==='tab'||kind==='basket')target.style.setProperty('--pp-page-enter-x',((direction<0?-1:1)*(kind==='basket'?26:6))+'px');
    if(restarting)void target.offsetWidth;
    target.setAttribute('data-pp-content-motion',kind);
    let timer=0;const started=performance.now();
@@ -15586,11 +15768,14 @@ html body.v3-app #singleForm .single-optional-field > label:not(.expiry-toggle):
   function check(){
    pending=0;const page=currentPage(),next=key();
    if(next===lastKey)return;
-   const changedPage=page!==lastPage,previousTab=tabOrder(lastKey.split(':')[1]),nextTab=tabOrder(next.split(':')[1]);sync();
-   if(changedPage){cancel();return;}
-   if(page==='pallet'&&!drawerMoving()){
-    enter(document.querySelector('body > main > section.panel'),'tab',previousTab>=0&&nextTab<previousTab?-1:1);
-   }
+   const previous=lastKey.split(':')[1],sub=next.split(':')[1];
+    const changedPage=page!==lastPage,previousTab=tabOrder(previous),nextTab=tabOrder(sub);sync();
+    if(changedPage){cancel();return;}
+    if(page==='pallet'&&!drawerMoving()){
+     const from=basketRank(previous),to=basketRank(sub);
+     if(from!==to)enter(document.querySelector('body > main'),'basket',to<from?-1:1);
+     else if(!to)enter(document.querySelector('body > main > section.panel'),'tab',previousTab>=0&&nextTab<previousTab?-1:1);
+    }
   }
   function schedule(){if(!pending)pending=requestAnimationFrame(check);}
   if(tabs)new MutationObserver(schedule).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class','hidden']});
@@ -16045,7 +16230,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.31';
+ const version='4.24.41';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -16440,7 +16625,7 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
 /* Basket workspace. Screen-only; all A4 and SEL geometry stays in the existing print styles. */
 @media screen {
  html body.v3-app #basketPanel{--basket-accent:var(--v3-accent,#f47721);--basket-surface:var(--v3-surface2);--basket-text:var(--v3-text);--basket-line:var(--v3-line);--basket-muted:var(--v3-muted);}
- #basketPanel :is(#basketCount,#ppBasketUndoBar,#ppBasketQr)[hidden]{display:none!important;}
+ #basketPanel :is(#basketCount,#ppBasketQr)[hidden]{display:none!important;}
  /* Shared statistic tiles: used by Basket and Settings > Storage. */
  :is(#basketPanel,#basketStorageCard) .pp-stat-grid{display:grid;grid-template-columns:repeat(var(--pp-stat-columns,3),minmax(0,1fr));gap:8px;margin:14px 0 12px;}
  :is(#basketPanel,#basketStorageCard) .pp-stat-grid>div{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:15px 4px;background:var(--v3-surface2,var(--settings-button,#f5f5f5));border:1px solid var(--v3-line,var(--settings-border,#ddd));border-radius:12px;text-align:center;}
@@ -16476,8 +16661,6 @@ html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryA
  html body.v3-app #basketPanel .basket-top-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
  #basketPanel #printBasketButton,#basketPanel #clearBasketButton{grid-column:1/-1;}
  #basketPanel #printBasketButton{min-height:50px!important;}
- #basketPanel #ppBasketUndoBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;margin:12px 0;background:var(--basket-surface,#f5f5f5);border:1px solid var(--basket-line,#ddd);border-radius:11px;font-size:13px;}
- #basketPanel #ppBasketUndo{margin-left:auto!important;}
  #basketPanel .basket-entry-top{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;}
  #basketPanel .basket-entry-title{font-size:14px;text-align:left;overflow-wrap:anywhere;}
  #basketPanel .pp-basket-item-errors{width:100%;color:#bd3030;font-size:12px;font-weight:700;}
@@ -17251,6 +17434,9 @@ html body .pp-sml-sign .pp-label-location-number{font-size:3.5mm!important;line-
 #ppToastLayer .pp-toast-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;color:var(--toast-color);background:color-mix(in srgb,var(--toast-color) 16%,var(--v3-surface,#242428));}#ppToastLayer svg{width:22px;height:22px;display:block;}
 #ppToastLayer .pp-toast-words{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere;text-transform:none!important;line-height:1.35;}#ppToastLayer .pp-toast-words strong{font-size:14px;font-weight:700;color:var(--v3-text,#f5f5f7);letter-spacing:0;}#ppToastLayer .pp-toast-words span{font-size:12px;font-weight:500;color:var(--v3-muted,#bdc4ce);white-space:pre-wrap;max-height:6.5em;overflow:auto;}
 #ppToastLayer button.pp-toast-close{display:grid!important;place-items:center!important;flex:0 0 34px!important;width:34px!important;min-width:0!important;height:34px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:var(--v3-muted,#bdc4ce)!important;cursor:pointer!important;}
+#ppToastLayer .pp-toast-words span[hidden]{display:none!important}
+#ppToastLayer button.pp-toast-action{display:grid!important;place-items:center!important;flex:0 0 auto!important;min-width:58px!important;width:auto!important;min-height:36px!important;padding:6px 11px!important;margin:0!important;border:0!important;border-radius:12px!important;background:color-mix(in srgb,var(--toast-color) 17%,transparent)!important;box-shadow:none!important;color:var(--toast-color)!important;-webkit-text-fill-color:var(--toast-color)!important;font-size:14px!important;font-weight:750!important;text-transform:none!important;white-space:nowrap!important;cursor:pointer!important;}
+#ppToastLayer button.pp-toast-action:focus-visible{outline:2px solid var(--toast-color)!important;outline-offset:2px;}
 #ppToastLayer button.pp-toast-close svg{width:16px;height:16px;}#ppToastLayer button.pp-toast-close:focus-visible{outline:2px solid var(--toast-color)!important;outline-offset:1px;}
 #ppToastLayer .pp-toast-progress{height:3px;border-radius:99px;overflow:hidden;background:var(--v3-line,#424246);margin-top:11px;}#ppToastLayer .pp-toast-progress>i{display:block;width:100%;height:100%;background:var(--toast-color);transform-origin:left;border-radius:99px;transition:none!important;animation:none!important;}
 #ppToastLayer .pp-toast-card.pp-toast-exit{animation:ppToastExit var(--pp-motion-toast-out) var(--pp-motion-exit-ease) both;pointer-events:none;}@keyframes ppToastEnter{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}@keyframes ppToastExit{from{opacity:var(--pp-toast-from-opacity,1);transform:var(--pp-toast-from,none)}to{opacity:0;transform:var(--pp-toast-to,translateY(-12px))}}@media(prefers-reduced-motion:reduce){#ppToastLayer .pp-toast-card,#ppToastLayer .pp-toast-card.pp-toast-exit{animation:none!important;}}@media print{#ppToastLayer{display:none!important;}}
@@ -17273,7 +17459,7 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
  'use strict';
  const queue=[],recent=new Map();let current=null,seq=0,hostWarning='',timer=0,progressTimer=0,exitTimer=0,start=0,remaining=0,swipe=null;
  const mount=document.createElement('div');mount.id='ppToastLayer';mount.setAttribute('popover','manual');mount.hidden=true;document.body.append(mount);
- const icons={success:'<path d="m5 12 4 4L19 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',warning:'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3h.01"/>',error:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01"/>',skip:'<path d="m5 5 11 7-11 7V5Zm14 0v14"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.1 8.8-8.1a5.5 5.5 0 0 0 0-7.8Z"/>',wifi:'<path d="m3 3 18 18M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 3-2m5-2a15 15 0 0 1 12 4M5 12a10 10 0 0 1 3-2m5-1a10 10 0 0 1 6 3M12 20h.01"/>'};
+ const icons={undo:'<path d="M8 5 3 10l5 5M3 10h12a5 5 0 0 1 0 10h-3"/>',success:'<path d="m5 12 4 4L19 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',warning:'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3h.01"/>',error:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01"/>',skip:'<path d="m5 5 11 7-11 7V5Zm14 0v14"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.1 8.8-8.1a5.5 5.5 0 0 0 0-7.8Z"/>',wifi:'<path d="m3 3 18 18M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 3-2m5-2a15 15 0 0 1 12 4M5 12a10 10 0 0 1 3-2m5-1a10 10 0 0 1 6 3M12 20h.01"/>'};
  const svg=(name)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[name]||icons.info)+'</svg>';
  function classify(raw,error=false,section=''){
   const s=String(raw||'').trim();if(!s)return null;
@@ -17291,9 +17477,11 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
  function front(){if(mount.hidden)return;const d=[...document.querySelectorAll('dialog[open]')].pop();const parent=d||document.body;try{if(typeof mount.showPopover==='function'&&mount.matches(':popover-open'))mount.hidePopover();}catch(_){}if(mount.parentNode!==parent)parent.append(mount);try{if(typeof mount.showPopover==='function')mount.showPopover();}catch(_){mount.removeAttribute('popover');}}
  function hideLayer(){try{if(mount.matches(':popover-open'))mount.hidePopover();}catch(_){}mount.hidden=true;mount.replaceChildren();if(mount.parentNode!==document.body)document.body.append(mount);}
  function stopClock(){clearTimeout(timer);clearInterval(progressTimer);timer=0;progressTimer=0;}
- function dismiss(immediate=false,direction=null){
+ function dismiss(immediate=false,direction=null,invokeDismiss=true){
   if(!current)return;
+  const dismissed=current;
   stopClock();clearTimeout(exitTimer);exitTimer=0;current=null;swipe=null;
+  if(invokeDismiss){try{dismissed.onDismiss?.();}catch(_){}}
   const card=mount.firstElementChild;
   if(immediate||!card||window.ppMotion.reduced()){hideLayer();next();return;}
   const style=getComputedStyle(card),position=window.ppMotion.position(style.transform);
@@ -17326,8 +17514,14 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
  function pause(){if(!current||current.sticky||!timer)return;remaining=Math.max(0,remaining-(performance.now()-start));stopClock();paintProgress(remaining);}
  function next(){if(current||exitTimer||!queue.length)return;current=queue.shift();const item=current;const card=document.createElement('div');card.className='pp-toast-card';card.dataset.kind=item.type;
   const row=document.createElement('div');row.className='pp-toast-row';const glyph=document.createElement('span');glyph.className='pp-toast-icon';glyph.innerHTML=svg(item.icon);
-  const words=document.createElement('div');words.className='pp-toast-words';words.setAttribute('role',item.type==='error'||item.type==='warning'?'alert':'status');words.setAttribute('aria-atomic','true');const title=document.createElement('strong');title.textContent=item.title;const body=document.createElement('span');body.textContent=item.body;words.append(title,body);
-  const close=document.createElement('button');close.type='button';close.className='pp-toast-close';close.setAttribute('aria-label','Dismiss notification');close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.onclick=()=>dismiss();row.append(glyph,words,close);card.append(row);
+  const words=document.createElement('div');words.className='pp-toast-words';words.setAttribute('role',item.type==='error'||item.type==='warning'?'alert':'status');words.setAttribute('aria-atomic','true');const title=document.createElement('strong');title.textContent=item.title;const body=document.createElement('span');body.textContent=item.body;body.hidden=!item.body;words.append(title,body);
+  const close=document.createElement('button');close.type='button';close.className='pp-toast-close';close.setAttribute('aria-label','Dismiss notification');close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.onclick=()=>dismiss();row.append(glyph,words);
+  if(item.action&&typeof item.action.run==='function'){
+   const action=document.createElement('button');action.type='button';action.className='pp-toast-action';action.textContent=String(item.action.label||'Action');
+   action.onclick=()=>{if(current===item){try{item.action.run();}catch(_){}}};
+   row.append(action);
+  }
+  row.append(close);card.append(row);
   if(!item.sticky){const bar=document.createElement('div');bar.className='pp-toast-progress';bar.setAttribute('aria-hidden','true');bar.append(document.createElement('i'));card.append(bar);}
   mount.replaceChildren(card);mount.hidden=false;front();
   card.addEventListener('pointerdown',e=>{
@@ -17358,7 +17552,48 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
   card.addEventListener('pointerup',e=>endSwipe(e));card.addEventListener('pointercancel',e=>endSwipe(e,true));card.addEventListener('lostpointercapture',e=>endSwipe(e,true));card.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)pause();});card.addEventListener('mouseleave',()=>{if(current===item&&!item.sticky&&!timer&&!swipe)arm(remaining);});
   if(!item.sticky)arm(item.duration);
  }
- function notify(text,opts={}){const item=typeof text==='object'?{...text}:classify(text,!!opts.error,opts.section);if(!item||!item.body)return;Object.assign(item,opts);item.title=String(item.title||'Notification').slice(0,100);item.body=String(item.body).slice(0,700);const duration=Number(item.duration);item.duration=Number.isFinite(duration)&&duration>0?duration:(item.type==='error'?8000:4000);item.id=++seq;const key=item.key||item.title+'|'+item.body;const now=Date.now();for(const [k,v] of recent)if(now-v>12000)recent.delete(k);if((current?.key===key)||queue.some(x=>x.key===key)||(!item.sticky&&now-(recent.get(key)||0)<(item.type==='error'||item.type==='warning'?12000:1200)))return;item.key=key;recent.set(key,now);if(queue.length>=8){const drop=queue.findIndex(x=>!x.sticky);if(drop>=0)queue.splice(drop,1);else return;}if(item.sticky){queue.push(item);}else{const at=queue.findIndex(x=>x.sticky);if(at>=0)queue.splice(at,0,item);else queue.push(item);if(current?.sticky){queue.push(current);dismiss(true);return;}}next();}
+ function notify(text,opts={}){
+  const item=typeof text==='object'?{...text}:classify(text,!!opts.error,opts.section);
+  if(!item)return;
+  Object.assign(item,opts);
+  if(!item.body&&!item.action)return;
+  item.title=String(item.title||'Notification').slice(0,100);
+  item.body=String(item.body||'').slice(0,700);
+  const duration=Number(item.duration);
+  item.duration=Number.isFinite(duration)&&duration>0?duration:(item.type==='error'?8000:4000);
+  item.id=++seq;
+  const key=item.key||item.title+'|'+item.body;item.key=key;
+  const now=Date.now();
+  for(const [k,v] of recent)if(now-v>12000)recent.delete(k);
+  if(item.replace&&current?.key===key){
+   // Keep the existing card mounted; a new removal restarts its real countdown.
+   Object.assign(current,item);
+   const words=mount.querySelector('.pp-toast-words');
+   if(words){words.querySelector('strong').textContent=item.title;const sub=words.querySelector('span');sub.textContent=item.body;sub.hidden=!item.body;}
+   const action=mount.querySelector('.pp-toast-action');if(action)action.textContent=String(item.action?.label||'Action');
+   recent.set(key,now);if(!current.sticky)arm(current.duration);return;
+  }
+  const queued=queue.find(x=>x.key===key);
+  if(item.replace&&queued){Object.assign(queued,item);return;}
+  if(!item.replace&&((current?.key===key)||queued||(!item.sticky&&now-(recent.get(key)||0)<(item.type==='error'||item.type==='warning'?12000:1200))))return;
+  recent.set(key,now);
+  if(item.priority){
+   // Show time-sensitive Undo immediately. Preserve any notification it
+   // interrupts by putting it back in the queue, with its time remaining.
+   if(current){
+    const previous=current,left=previous.sticky?previous.duration:Math.max(0,timer?remaining-(performance.now()-start):remaining);
+    if(previous.sticky||left>0)queue.unshift({...previous,duration:left||previous.duration});
+    queue.unshift(item);dismiss(true,null,false);return;
+   }
+   queue.unshift(item);next();return;
+  }
+  if(queue.length>=8){const drop=queue.findIndex(x=>!x.sticky);if(drop>=0)queue.splice(drop,1);else return;}
+  if(item.sticky){queue.push(item);}else{
+   const at=queue.findIndex(x=>x.sticky);if(at>=0)queue.splice(at,0,item);else queue.push(item);
+   if(current?.sticky){queue.push(current);dismiss(true);return;}
+  }
+  next();
+ }
  function clear(key){for(let i=queue.length-1;i>=0;i--)if(queue[i].key===key)queue.splice(i,1);if(current?.key===key)dismiss();recent.delete(key);}
  window.ppNotify=notify;window.ppNotify.clear=clear;
  // Preserve form validation, sync indicators and other inline status text. Only mirror terminal action feedback.
@@ -17422,9 +17657,13 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
      internal tabs fade their contents without moving the navigation controls. */
   @keyframes ppDockContentIn{from{opacity:var(--pp-page-start-opacity,.88)}to{opacity:1}}
   @keyframes ppTabContentIn{from{opacity:var(--pp-page-start-opacity,.88);translate:var(--pp-page-enter-x,0px) 0}to{opacity:1;translate:0 0}}
+  @keyframes ppBasketContentIn{from{opacity:var(--pp-page-start-opacity,.75);translate:var(--pp-page-enter-x,0px) 0}to{opacity:1;translate:0 0}}
+  @keyframes ppBasketHeadingIn{from{opacity:.65}to{opacity:1}}
   @media(prefers-reduced-motion:no-preference){
    html:not([data-pp-reduced-motion]) body.v3-app.pp-bottom-nav-enabled [data-pp-content-motion="dock"]{animation:ppDockContentIn var(--pp-motion-nav) var(--pp-motion-ease) both!important;}
    html:not([data-pp-reduced-motion]) body.v3-app [data-pp-content-motion="tab"]{animation:ppTabContentIn var(--pp-motion-nav) var(--pp-motion-ease) both!important;}
+   html:not([data-pp-reduced-motion]) body.v3-app > main[data-pp-content-motion="basket"]{animation:ppBasketContentIn var(--pp-motion-nav) var(--pp-motion-ease) both!important;}
+   html:not([data-pp-reduced-motion]) body.v3-app:has(> main[data-pp-content-motion="basket"]) #v3Topbar{animation:ppBasketHeadingIn var(--pp-motion-nav) var(--pp-motion-ease) both!important;}
   }
   html body.v3-app:is(.pp-nav-drawer-open,.pp-drawer-routing,.pp-drawer-in-motion) :is([data-pp-content-motion]){animation:none!important;}
   html[data-pp-reduced-motion] body.v3-app :is([data-pp-content-motion]){animation:none!important;}
@@ -17880,5 +18119,343 @@ html body.v3-app #ppDatabaseOptionsSheet #productDbLogin label#productRememberLa
  for(const ev of ['focusin','focusout','resize'])window.addEventListener(ev,()=>{queue();setTimeout(queue,340)},true);
 })();
 </script>
+<style id="pp-basket-page-design">
+/* Basket lives on its own pallet subroute; original print selectors remain untouched. */
+@media screen {
+ html body.v3-app #v3Topbar #ppBasketPageButton{display:none!important}
+ html body.v3-app:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height) var(--pp-nav-height)!important}
+ html body.v3-app.pp-bottom-nav-enabled:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height)!important}
+ html body.v3-app:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar #ppBasketPageButton:not([hidden]){
+ display:grid!important;place-items:center!important;position:relative!important;width:var(--pp-nav-height)!important;height:var(--pp-nav-height)!important;min-width:0!important;min-height:var(--pp-nav-height)!important;margin:0!important;padding:0!important;
+ background:var(--v3-surface2)!important;border:var(--pp-nav-border) solid var(--v3-line)!important;border-radius:var(--pp-nav-radius)!important;box-shadow:none!important;color:var(--v3-text)!important;cursor:pointer;
+ }
+ #ppBasketPageButton .pp-basket-button-icon{display:grid;place-items:center}
+ #ppBasketPageButton svg{width:26px;height:26px;display:block}
+ #ppBasketBadge{position:absolute;right:3px;top:3px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box;border:1.5px solid var(--v3-surface2);border-radius:999px;background:var(--pp-accent-fill,var(--v3-accent));color:var(--v3-accent-text,#fff);font-size:11px!important;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
+ #ppBasketBadge[hidden],body.pp-basket-view #ppBasketBadge{display:none!important}
+ html body.v3-app.pp-basket-view:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:var(--pp-nav-height) minmax(0,1fr) var(--pp-nav-height)!important}
+ html body.v3-app.pp-basket-view.pp-bottom-nav-enabled:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:var(--pp-nav-height) minmax(0,1fr)!important}
+ body.pp-basket-view #ppBasketPageButton{grid-column:1;grid-row:1}
+ body.pp-basket-view #v3PagePill{grid-column:2;grid-row:1}
+ body.pp-basket-view #v3MenuWrap{grid-column:3;grid-row:1}
+ html body.v3-app:not(.pp-basket-view) main > #basketPanel{display:none!important}
+ html body.v3-app.pp-basket-view main > :not(#basketPanel,#basketPrint){display:none!important}
+ html body.v3-app.pp-basket-view main > #basketPanel{
+ display:flex!important;flex-direction:column!important;gap:12px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+ }
+ #basketPanel .pp-basket-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+ html body.v3-app #basketPanel .pp-basket-stats,html body.v3-app #basketPanel [hidden]{display:none!important}
+ html body.v3-app #basketPanel .basket-top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;order:2}
+ html body.v3-app #basketPanel .basket-top-actions .action{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;white-space:normal!important;min-width:0!important;min-height:48px!important;padding:11px 8px!important}
+ html body.v3-app #basketPanel .basket-top-actions .action[hidden]{display:none!important}
+ #basketPanel .basket-top-actions svg,#ppBasketResumeSubmit svg{width:19px;height:19px;flex:0 0 19px}
+ #basketPanel #printBasketButton,#basketPanel #resumeCloudBasketButton,#basketPanel #ppBasketAddDocket{grid-column:1/-1!important}
+ #basketPanel #saveCloudBasketButton,#basketPanel #clearBasketButton{grid-column:auto!important}
+ html body.v3-app #basketPanel #resumeCloudBasketButton{background:var(--pp-accent-fill,var(--v3-accent))!important;color:var(--v3-accent-text,#fff)!important;-webkit-text-fill-color:var(--v3-accent-text,#fff)!important;border-color:transparent!important}
+ #basketPanel .pp-basket-save-state{order:0}
+ #basketPanel #cloudBasketCodeBox{order:3;margin:0!important}
+ #basketPanel #cloudBasketStatus{order:4;margin:0!important}
+ #basketPanel #cloudBasketStatus:empty{display:none!important}
+ #basketPanel #basketItems{order:5;display:grid;gap:12px;min-width:0}
+ #basketPanel.pp-basket-empty #basketItems{order:1}
+ #basketPanel .pp-basket-empty-card{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:32px 12px;border:1px solid var(--v3-line);border-radius:var(--pp-nav-radius,16px);background:var(--v3-surface);color:var(--v3-muted);font-size:14px;
+ }
+ #basketPanel .pp-basket-empty-card svg{width:46px;height:46px;color:var(--v3-muted);opacity:.75;margin-bottom:4px}
+ #basketPanel .pp-basket-empty-card strong{font-size:18px;color:var(--v3-text)}
+ html body.v3-app #basketPanel #recentBasketsCard{display:none!important}
+ html body.v3-app.pp-basket-resume #basketPanel #recentBasketsCard{display:block!important;order:5;margin:0!important}
+ html body.v3-app.pp-basket-resume #basketPanel .basket-top-actions,
+ html body.v3-app.pp-basket-resume #basketPanel #basketItems,
+ html body.v3-app.pp-basket-resume #basketPanel #cloudBasketCodeBox{display:none!important}
+ html body.v3-app #basketPanel #ppBasketResumeForm:not([hidden]){
+ display:grid!important;gap:10px!important;padding:16px!important;background:var(--v3-surface)!important;border:1px solid var(--v3-line)!important;border-radius:var(--pp-nav-radius,16px)!important;order:2;
+ }
+ #ppBasketResumeForm label{margin:0!important}
+ #ppBasketResumeForm input{min-width:0!important;width:100%!important;text-transform:uppercase!important}
+ #ppBasketResumeSubmit{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%!important}
+ html body.v3-app #basketPanel #recentBasketsList{max-height:none!important;overflow:visible!important}
+ html body.v3-app #basketPanel #recentBasketsScroll{display:none!important}
+ html body.v3-app #basketPanel .basket-entry{
+ padding:12px!important;margin:0!important;border:1px solid var(--v3-line)!important;border-radius:var(--pp-nav-radius,16px)!important;background:var(--v3-surface)!important;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:9px;
+ }
+ html body.v3-app #basketPanel .basket-entry:last-child{padding:12px!important;border:1px solid var(--v3-line)!important}
+ html body.v3-app #basketPanel .basket-entry-top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:6px!important;margin:0!important}
+ #basketPanel .basket-entry-title{flex:1 1 80px;min-width:0;font-size:14px!important;line-height:1.2!important;text-transform:uppercase;overflow-wrap:anywhere}
+ html body.v3-app #basketPanel .basket-entry-buttons{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:5px!important;justify-content:flex-end!important;width:auto!important;margin:0!important}
+ html body.v3-app #basketPanel .basket-entry-buttons>.action.pp-basket-icon-action,
+ html body.v3-app #basketPanel .pp-basket-copy-stepper>.action.pp-basket-icon-action{
+ display:grid!important;place-items:center!important;min-width:42px!important;width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;flex:0 0 42px!important;border-radius:11px!important;
+ color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;background:var(--v3-surface2)!important;border:1px solid var(--v3-line)!important;box-shadow:none!important;
+ }
+ #basketPanel .pp-basket-icon-action svg{width:18px;height:18px;display:block}
+ html body.v3-app #basketPanel .basket-entry-buttons>.action.pp-basket-delete{color:#cd3b44!important;-webkit-text-fill-color:#cd3b44!important}
+ html body.v3-app.theme-dark #basketPanel .basket-entry-buttons>.action.pp-basket-delete{color:#ef8e96!important;-webkit-text-fill-color:#ef8e96!important}
+ html body.v3-app #basketPanel .basket-thumbnail{margin:0!important;padding:8px!important;background:var(--v3-surface2)!important;border:1px solid var(--v3-line)!important;border-radius:12px!important}
+ #basketPanel .pp-basket-entry-footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px}
+ html body.v3-app #basketPanel .basket-copies-label{flex:1 1 200px;display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;margin:0!important;font-size:13px!important}
+ #basketPanel .pp-basket-copy-stepper{display:flex;align-items:center;gap:5px}
+ html body.v3-app #basketPanel .basket-copies-label input{width:46px!important;min-width:0!important;min-height:42px!important;height:42px!important;margin:0!important;border-radius:10px!important}
+ html body.v3-app #basketPanel .basket-request-button{width:auto!important;min-height:42px!important;font-size:12px!important;padding:9px 12px!important;margin:0!important}
+ #basketPanel .basket-request-details{margin:0!important}
+ html body.v3-app #basketPanel .pp-basket-item-errors{
+  --pp-basket-error-ink:#b62f3a;--pp-basket-error-bg:#f6dfe1;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;
+  flex:0 1 auto!important;width:auto!important;max-width:100%!important;min-width:0!important;order:3;gap:5px!important;margin:0 0 0 auto!important;
+ }
+ html body.v3-app.theme-dark #basketPanel .pp-basket-item-errors{
+  --pp-basket-error-ink:#ef8e96;--pp-basket-error-bg:#3b272d;
+ }
+ html body.v3-app #basketPanel .pp-basket-error-pill{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center;
+  min-height:30px!important;min-width:94px;max-width:100%;box-sizing:border-box;padding:6px 11px!important;border:0!important;border-radius:22px!important;
+  background:var(--pp-basket-error-bg)!important;background:color-mix(in srgb,var(--pp-basket-error-ink) 13%,var(--v3-surface))!important;
+  color:var(--pp-basket-error-ink)!important;-webkit-text-fill-color:var(--pp-basket-error-ink)!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important;overflow-wrap:anywhere;
+ }
+ #basketPanel .pp-basket-removing .pp-basket-icon-action{pointer-events:none}
+ @media(min-width:850px){html body.v3-app.pp-basket-view main > #basketPanel{max-width:850px!important;margin-inline:auto!important;width:100%!important}}
+ @media(max-width:360px){#basketPanel .basket-entry-title{font-size:12px!important}html body.v3-app #basketPanel .basket-entry-buttons>.action.pp-basket-icon-action{width:40px!important;min-width:40px!important;flex-basis:40px!important}}
+}
+@media print{#ppBasketPageButton,#basketPanel,#ppBasketResumeForm{display:none!important}}
+
+</style>
+<style id="pp-basket-floating-actions">
+/* Overlay controls are siblings of the scaled preview, never part of the printable docket. */
+@media screen{
+ html body.v3-app #basketPanel .basket-thumbnail.pp-basket-action-thumbnail{
+  position:relative!important;overflow:hidden!important;isolation:isolate;margin-top:0!important;padding:8px!important;
+ }
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions{
+  position:absolute!important;z-index:5;top:12px!important;right:calc(12px + var(--pp-basket-paper-side,0px))!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:0!important;width:auto!important;max-width:calc(100% - 10px)!important;
+  padding:2px!important;margin:0!important;border:1px solid var(--v3-line)!important;border-radius:13px!important;box-sizing:border-box;
+  background:var(--v3-surface2)!important;background:color-mix(in srgb,var(--v3-surface2) 93%,transparent)!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 3px 10px #0003!important;
+ }
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action{
+  min-height:34px!important;height:34px!important;width:34px!important;min-width:34px!important;flex:0 0 34px!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;
+ }
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action:active{
+  background:color-mix(in srgb,var(--v3-text) 13%,transparent)!important;
+ }
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action{
+  color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;
+ }
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete{color:#c43c43!important;-webkit-text-fill-color:#c43c43!important}
+ html body.v3-app.theme-dark #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete{color:#ef8e96!important;-webkit-text-fill-color:#ef8e96!important}
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action svg{width:17px;height:17px;color:inherit!important;stroke:currentColor!important;fill:none!important}
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action svg :is(path,rect,circle,line,polyline){color:inherit!important;stroke:currentColor!important;fill:none!important}
+ @media(max-width:360px){
+  html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action{
+   width:31px!important;min-width:31px!important;flex-basis:31px!important;height:33px!important;min-height:33px!important;
+  }
+ }
+}
+@media screen{
+ html body.v3-app #basketPanel .basket-thumbnail>.pp-basket-copy-badge{
+  position:absolute!important;z-index:5;bottom:12px!important;right:calc(12px + var(--pp-basket-paper-side,0px))!important;
+  display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:1px!important;
+  width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:1px 3px!important;box-sizing:border-box;
+  color:var(--v3-text)!important;background:var(--v3-surface2)!important;background:color-mix(in srgb,var(--v3-surface2) 93%,transparent)!important;
+  border:1px solid var(--v3-line)!important;border-radius:12px!important;box-shadow:0 3px 10px #0003!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:text;
+ }
+ html body.v3-app #basketPanel .pp-basket-copy-badge>span{color:inherit!important;font-size:15px!important;line-height:1}
+ html body.v3-app #basketPanel .pp-basket-copy-badge>input{
+  appearance:none!important;-webkit-appearance:none!important;display:block!important;width:27px!important;min-width:0!important;max-width:27px!important;
+  min-height:32px!important;height:32px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  text-align:center!important;box-shadow:none!important;font-size:16px!important;line-height:1!important;font-weight:800!important;color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;
+ }
+ html body.v3-app #basketPanel .pp-basket-copy-badge:focus-within{outline:2px solid var(--v3-accent)!important;outline-offset:1px!important}
+ html body.v3-app #basketPanel .pp-basket-copy-badge:has(input:disabled){opacity:.55}
+}
+@media print{.pp-basket-preview-actions,.pp-basket-copy-badge{display:none!important}}
+</style>
+
+<style id="pp-basket-flight-style">
+@media screen{
+ .pp-basket-flight{
+  position:fixed!important;z-index:2147482000!important;pointer-events:none!important;
+  margin:0!important;padding:0!important;inset:auto;overflow:hidden!important;isolation:isolate;
+  background:#fff!important;border-radius:3px!important;box-shadow:0 8px 28px #0006!important;
+  transform-origin:center;will-change:transform,opacity;
+ }
+ .pp-basket-flight *{pointer-events:none!important;animation:none!important;transition:none!important}
+ .pp-basket-flight-destination{
+  position:fixed!important;z-index:2147481999!important;pointer-events:none!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  width:50px!important;height:50px!important;margin:0!important;padding:0!important;
+  border:1px solid var(--v3-line,#555)!important;border-radius:14px!important;
+  background:var(--v3-surface2,#272729)!important;color:var(--v3-text,#fff)!important;
+  box-shadow:0 4px 18px #0005!important;
+ }
+ .pp-basket-flight-destination svg{width:26px!important;height:26px!important;display:block}
+ .pp-basket-flight-count{
+  position:absolute;right:3px;top:3px;min-width:20px;height:20px;box-sizing:border-box;
+  padding:0 4px;display:grid;place-items:center;border:1.5px solid var(--v3-surface2,#272729);
+  border-radius:999px;background:var(--pp-accent-fill,var(--v3-accent,#3478fa));color:var(--v3-accent-text,#fff);
+  font-size:11px!important;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;
+ }
+ .pp-basket-flight-count[hidden]{display:none!important}
+}
+@media print{.pp-basket-flight,.pp-basket-flight-destination{display:none!important}}
+@media(prefers-reduced-motion:reduce){.pp-basket-flight,.pp-basket-flight-destination{display:none!important}}
+html[data-pp-reduced-motion] :is(.pp-basket-flight,.pp-basket-flight-destination){display:none!important}
+</style>
+<script id="pp-basket-flight-controller">
+(function(){
+ 'use strict';
+ // Only a detached visual snapshot is animated; neither saved nor printable markup is changed.
+ const reduced=()=>window.ppMotion?.reduced()||document.documentElement.hasAttribute('data-pp-reduced-motion');
+ const ids={single:'singleSheet',mixed:'mixedSheet',other:'otherSheet',sold:'soldSheet',pending:'pendingSheet',location:'locationSheet',valspar:'valsparSheet'};
+ const props=('display box-sizing position top right bottom left width height min-width min-height max-width max-height '+
+ 'padding-top padding-right padding-bottom padding-left margin-top margin-right margin-bottom margin-left '+
+ 'border-top-width border-right-width border-bottom-width border-left-width border-top-style border-right-style border-bottom-style border-left-style '+
+ 'border-top-color border-right-color border-bottom-color border-left-color border-radius background-color background-image '+
+ 'color -webkit-text-fill-color font-family font-size font-weight font-style line-height letter-spacing text-align text-transform white-space word-break overflow-wrap '+
+ 'align-items align-content align-self justify-items justify-content justify-self flex-direction flex-wrap flex-grow flex-shrink flex-basis '+
+ 'grid-template-columns grid-template-rows grid-column-start grid-column-end grid-row-start grid-row-end column-gap row-gap '+
+ 'object-fit object-position overflow visibility opacity transform transform-origin').split(' ');
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ let active=null;
+ function viewport(){
+  const v=window.visualViewport;
+  const left=v?.offsetLeft||0,top=v?.offsetTop||0;
+  return {left,top,right:left+(v?.width||innerWidth),bottom:top+(v?.height||innerHeight)};
+ }
+ function visible(r,v,fraction=.5){
+  if(!r||r.width<1||r.height<1)return false;
+  const w=Math.max(0,Math.min(r.right,v.right)-Math.max(r.left,v.left));
+  const h=Math.max(0,Math.min(r.bottom,v.bottom)-Math.max(r.top,v.top));
+  return w*h>=r.width*r.height*fraction;
+ }
+ function capture(button){
+  if(reduced()||button.disabled||typeof Element.prototype.animate!=='function')return null;
+  try{
+   const a5=document.getElementById('a5Preview');
+   const source=type==='other'&&a5&&!a5.hidden?a5:document.getElementById(ids[type]);
+   if(!source||!source.getClientRects().length)return null;
+   const rect=source.getBoundingClientRect(),w=source.offsetWidth,h=source.offsetHeight;
+   if(w<20||h<20||rect.width<20||rect.height<20)return null;
+   const clone=source.cloneNode(true);
+   const originals=[source,...source.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
+   // Snapshot computed layout before add clears the fields. Strip every ID to avoid
+   // interfering with the form/print selectors while a transient copy is in the DOM.
+   originals.forEach((el,i)=>{
+    const c=copies[i];c.removeAttribute('id');c.removeAttribute('autofocus');
+    if(el.namespaceURI==='http://www.w3.org/2000/svg'&&el.tagName.toLowerCase()!=='svg')return;
+    const css=getComputedStyle(el);
+    for(const prop of props){const value=css.getPropertyValue(prop);if(value)c.style.setProperty(prop,value,'important');}
+   });
+   clone.hidden=false;
+   const set=(key,value)=>clone.style.setProperty(key,value,'important');
+   set('position','absolute');set('left','0px');set('top','0px');set('right','auto');set('bottom','auto');
+   set('width',w+'px');set('height',h+'px');set('min-width','0');set('min-height','0');set('max-width','none');set('max-height','none');
+   set('margin','0');set('box-sizing','border-box');set('zoom','1');set('transform-origin','top left');set('transform','none');
+   clone.setAttribute('aria-hidden','true');clone.inert=true;
+   return {clone,rect,w,h};
+  }catch(_){return null;}
+ }
+ function stop(){
+  const old=active;active=null;
+  if(!old)return;
+  clearTimeout(old.timer);
+  old.animations.forEach(a=>{try{a.cancel();}catch(_){}});
+  old.paper?.remove();old.proxy?.remove();
+ }
+ function animate(state,el,frames,options){
+  const a=el.animate(frames,options);state.animations.push(a);return a;
+ }
+ function arrive(snapshot,button,before,count){
+  stop();
+  if(reduced()||typeof Element.prototype.animate!=='function')return;
+  const icon=document.getElementById('ppBasketPageButton'),badge=document.getElementById('ppBasketBadge');
+  if(!icon||!badge)return;
+  const state={animations:[],paper:null,proxy:null,timer:0};active=state;
+  try{
+   const v=viewport(),r=icon.getBoundingClientRect();
+   const targetVisible=visible(r,v,.96);
+   let target=icon,indicator=badge;
+   // The heading normally scrolls away on mobile. Use a short-lived visual
+   // stand-in for the basket, not a new navigation control or scroll jump.
+   if(!targetVisible){
+    const proxy=document.createElement('div');proxy.className='pp-basket-flight-destination';
+    proxy.setAttribute('aria-hidden','true');proxy.inert=true;
+    const basketArt=icon.querySelector('svg')?.cloneNode(true);
+    if(basketArt)proxy.appendChild(basketArt);
+    const b=document.createElement('span');b.className='pp-basket-flight-count';b.textContent=String(before);b.hidden=!before;proxy.appendChild(b);
+    proxy.style.left=(v.right-64)+'px';proxy.style.top=(v.top+14)+'px';
+    document.body.appendChild(proxy);state.proxy=proxy;target=proxy;indicator=b;
+    animate(state,proxy,[{opacity:0,transform:'translateY(-7px) scale(.94)'},{opacity:1,transform:'none'}],{duration:150,easing:'ease-out',fill:'both'});
+   }
+   let completed=false;
+   const finish=()=>{
+    if(active!==state||completed)return;
+    completed=true;
+    state.paper?.remove();
+    if(state.proxy){indicator.textContent=String(count);indicator.hidden=false;}
+    animate(state,target,[{scale:1},{scale:1.10,offset:.42},{scale:1}],{duration:260,easing:'ease-out'});
+    animate(state,indicator,[{scale:1},{scale:1.22,offset:.36},{scale:1}],{duration:300,easing:'ease-out'});
+    if(state.proxy){
+     animate(state,state.proxy,[{opacity:1},{opacity:0,transform:'translateY(-5px)'}],{delay:390,duration:180,easing:'ease-in',fill:'forwards'});
+    }
+    clearTimeout(state.timer);state.timer=setTimeout(()=>{if(active===state)stop();},state.proxy?590:320);
+   };
+   if(!snapshot){finish();return;}
+   const dst=target.getBoundingClientRect(),dx=dst.left+dst.width/2,dy=dst.top+dst.height/2;
+   const r0=snapshot.rect,sourceOnscreen=visible(r0,v,.75);
+   const maxWidth=Math.max(36,v.right-v.left-24),maxHeight=Math.max(36,(v.bottom-v.top)*.56);
+   const width=Math.min(sourceOnscreen?r0.width:Math.min(188,maxWidth*.52),maxWidth,maxHeight*snapshot.w/snapshot.h);
+   const height=width*snapshot.h/snapshot.w;
+   const br=button.getBoundingClientRect();
+   const sx=clamp(sourceOnscreen?r0.left+r0.width/2:br.left+br.width/2,v.left+width/2+6,v.right-width/2-6);
+   const sy=clamp(sourceOnscreen?r0.top+r0.height/2:br.bottom+height/2+10,v.top+height/2+6,v.bottom-height/2-6);
+   const paper=document.createElement('div');paper.className='pp-basket-flight';paper.setAttribute('aria-hidden','true');paper.inert=true;
+   Object.assign(paper.style,{left:(sx-width/2)+'px',top:(sy-height/2)+'px',width:width+'px',height:height+'px'});
+   snapshot.clone.style.setProperty('transform','scale('+width/snapshot.w+')','important');
+   paper.appendChild(snapshot.clone);document.body.appendChild(paper);state.paper=paper;
+   const x=dx-sx,y=dy-sy;
+   const frame=(px,py,scale,angle,opacity,offset)=>({transform:'translate3d('+px+'px,'+py+'px,0) rotate('+angle+'deg) scale('+scale+')',opacity,offset});
+   const bend=Math.min(42,Math.abs(y)*.14+14)*(x>=0?-1:1);
+   const flight=animate(state,paper,[
+    frame(0,0,sourceOnscreen?1:.78,0,sourceOnscreen?1:.25,0),
+    frame(x*.10,y*.12-12,sourceOnscreen?.94:1,-3,1,.18),
+    frame(x*.55+bend,y*.55-18,.62,-6,1,.54),
+    frame(x*.88,y*.88,.27,-2,1,.82),
+    frame(x,y,.065,0,0,1)
+   ],{duration:610,easing:'cubic-bezier(.32,.04,.35,1)',fill:'forwards'});
+   flight.onfinish=finish;
+   // Safety net in older mobile browsers if animationend is lost.
+   state.timer=setTimeout(()=>{if(active===state)finish();},700);
+  }catch(_){stop();}
+ }
+ window.ppBasketMotion={capture,arrive};
+ function init(){
+  const body=document.body;
+  const route=()=>['pp-basket-view','pp-basket-resume','handover-page','stock-count-page','bay-labels-page','settings-page','tasks-page','pp-nav-drawer-open'].map(c=>body.classList.contains(c)).join(':');
+  let current=route();
+  new MutationObserver(()=>{const next=route();if(current!==next){current=next;stop();}}).observe(body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pp:navigation-motion-cancel',stop);
+  window.addEventListener('pagehide',stop);window.addEventListener('beforeprint',stop);
+  window.ppReducedMotion?.addEventListener('change',()=>{if(reduced())stop();});
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{if(reduced())stop();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+
+<style id="pp-basket-delete-motion-v440">
+@media screen{
+ #basketItems .pp-basket-collapse-slot{
+  overflow:hidden!important;overflow-anchor:none;min-width:0;min-height:0;margin:0;padding:0;border:0;
+ }
+ #basketItems .pp-basket-collapse-slot>.basket-entry{
+  transform-origin:center top;pointer-events:none!important;
+ }
+}
+</style>
+
 </body>
 </html>
