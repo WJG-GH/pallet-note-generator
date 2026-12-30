@@ -6267,7 +6267,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <section class="panel">
 <h2 id="formTitle">SINGLE PALLET NOTE</h2>
 <div class="fields" id="singleForm">
-<label>Product / description<div class="description-product-row"><div class="description-autocomplete-anchor"><input aria-autocomplete="list" aria-controls="descriptionMatches" aria-expanded="false" autocomplete="off" id="description" maxlength="35" oninput="productDescriptionChanged()" placeholder="Product description"/><div class="description-matches" hidden="" id="descriptionMatches" role="listbox"></div></div><select aria-label="Select saved product by category" id="singleProductPicker" title="Select product from database"><option value="">▾</option></select></div></label>
+<div class="pp-description-field"><label for="description">Product / description</label><div class="description-product-row"><div class="description-autocomplete-anchor"><input autocomplete="off" autocorrect="on" list="savedProductDescriptions" id="description" maxlength="35" oninput="productDescriptionChanged(event)" placeholder="Product description"/><div class="description-matches" hidden id="descriptionMatches" role="listbox" aria-label="Matching products"></div></div><select aria-label="Select saved product by category" id="singleProductPicker" title="Select product from database"><option value="">▾</option></select></div></div>
 <datalist id="savedProductDescriptions"></datalist>
 <div class="single-barcode-entry">
 <label>Barcode<input id="singleCode" inputmode="numeric" maxlength="32" oninput="updatePreview()" placeholder="Enter barcode"/></label>
@@ -7958,6 +7958,7 @@ function valsparBind(){
 
 function setType(next){
   type=next;
+  if(type!=='mixed')window.ppCloseMultiProductLookup?.();
   if(type!=='other')LabelLayout.preview();
   vpId('valsparTab').classList.toggle('active',type==='valspar');vpId('valsparForm').hidden=type!=='valspar';vpId('valsparSheet').hidden=type!=='valspar';vpId('valsparPreviewNav').hidden=type!=='valspar';
   document.getElementById('singleTab').classList.toggle('active',type==='single');
@@ -7995,7 +7996,8 @@ function buildMixedInputs(){
   for(let i=1;i<=4;i++){
     const group=document.createElement('div');
     group.style.cssText='border:0;border-radius:0;padding:0;background:transparent;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,100px);gap:8px';
-    group.innerHTML=`<label>Barcode<input id="mcode${i}" inputmode="numeric" maxlength="32" placeholder="Enter barcode" oninput="updatePreview()"></label><label>Qty (3 digits)<input id="mqty${i}" maxlength="3" inputmode="numeric" pattern="[0-9]*" placeholder="Qty" oninput="this.value=this.value.replace(/\D/g,'').slice(0,3);updatePreview()"></label>`;
+    group.className='pp-multi-barcode-row';group.dataset.multiRow=String(i);
+    group.innerHTML=`<div class="pp-multi-code-field"><label for="mcode${i}">Barcode</label><div class="pp-multi-code-wrap"><input id="mcode${i}" inputmode="numeric" maxlength="32" aria-label="Barcode ${i}" placeholder="Enter barcode" oninput="updatePreview()"><button class="pp-multi-lookup-trigger" type="button" data-multi-lookup="${i}" aria-label="Search product database for barcode ${i}" aria-expanded="false" aria-controls="ppMultiProductLookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div></div><label>Qty (3 digits)<input id="mqty${i}" maxlength="3" inputmode="numeric" pattern="[0-9]*" placeholder="Qty" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,3);updatePreview()"></label>`;
     host.appendChild(group);
   }
 }
@@ -8333,6 +8335,7 @@ function fitTextToBoxes(root=document){
   fitDocketValues(root);
 }
 function clearForm(){
+  window.ppCloseMultiProductLookup?.();
   if(type==='valspar'){if(!valsparBusy){setEditingState(-1);valsparClear();}return;}
   document.getElementById('otherSign').value='';
   document.getElementById('customSignText').value='';
@@ -8343,6 +8346,7 @@ function clearForm(){
     if(el.type==='checkbox')el.checked=false; else el.value='';
     if(isDocketInitialField(el))delete el.dataset.initialsChecked;
   });
+  window.ppResetProductDescriptionSelection?.();
   document.getElementById('singleCopies').value='1';
   LabelLayout.resetCopies();
   document.getElementById('soldCopies').value='1';
@@ -8535,6 +8539,7 @@ function setEditingState(index){
   document.getElementById('cancelEditButton').hidden = index < 0;
 }
 function editBasketDocket(index){
+  window.ppCloseMultiProductLookup?.();
   const item=docketBasket[index];
   if(!item||BasketState.locked) return;
   window.ppCloseBasketPage?.({editing:true});
@@ -8545,6 +8550,7 @@ function editBasketDocket(index){
     if(id==='otherSize')return;
     if(field) { const saved=(item.values && item.values[id]) || ''; if(field.type==='checkbox')field.checked=saved===true||saved==='true'; else field.value=field.type==='date' ? normalizeDateForInput(saved) : saved; }
   });
+  window.ppResetProductDescriptionSelection?.();
   setEditingState(index);
   if(type==='single') document.getElementById('singleCopies').value=String(item.copies||1);
   if(type==='sold') document.getElementById('soldCopies').value=String(item.copies||1);
@@ -8588,6 +8594,7 @@ const ProductRetention=(()=>{
 })();
 
 function addToBasket(){
+  window.ppCloseMultiProductLookup?.();
   if(type==='valspar'){valsparAdd();return;}
   if(BasketState.locked)return;
   if(editingBasketIndex<0&&docketBasket.length>=200){alert("Basket limit: 200 dockets.");return;}
@@ -8666,6 +8673,7 @@ function addToBasket(){
   });
   document.getElementById('includeExpiry').checked=false;
   document.getElementById('includeSingleLocation').checked=false;
+  window.ppResetProductDescriptionSelection?.();
   // Keep completed by and located date populated for the next docket.
   // The saved basket item retains its own validation data; reset the new form’s warning state.
   Object.values(docketInitialFields).forEach(id=>{
@@ -8805,11 +8813,8 @@ function basketProductAlreadyExists(item){
   const products=window.sharedProductsForScanSheet;
   if(!Array.isArray(products))return false;
   const v=item.values||{};
-  const norm=x=>String(x??'').trim().replace(/\s+/g,' ').toUpperCase();
   const barcode=String(v.singleCode??'').trim();
-  const description=norm(v.description);
-  return products.some(p=>(barcode && String(p.barcode??'').trim()===barcode) ||
-    (description && norm(p.description)===description));
+  return !!barcode && products.some(p=>String(p.barcode??'').trim()===barcode);
 }
 // Single-tap removal with reversible history. The outgoing card collapses in
 // its own layout slot, allowing the remaining cards to flow up with it.
@@ -9780,13 +9785,159 @@ window.addEventListener('afterprint', () => {
 // Intentionally keep the prepared print pages in #basketPrint until the next
 // print action replaces them. The print layer is hidden in normal screen mode.
 </script>
+<script id="pp-multi-product-lookup-v445">
+(function(){
+ 'use strict';
+ const host=document.getElementById('mixedLines');
+ if(!host)return;
+ const key='pp-recent-product-selections-v1';
+ const normalize=s=>String(s??'').trim().replace(/\s+/g,' ').toUpperCase();
+ const validCode=s=>/^\d{1,13}$/.test(String(s??'').trim());
+ let recent=[];
+ try{
+   const saved=JSON.parse(localStorage.getItem(key)||'[]');
+   if(Array.isArray(saved))recent=[...new Set(saved.map(String).filter(validCode))].slice(0,5);
+ }catch(_){}
+ function rememberProductSelection(value){
+   const code=String(value??'').trim();
+   if(!validCode(code))return;
+   recent=[code,...recent.filter(v=>v!==code)].slice(0,5);
+   try{localStorage.setItem(key,JSON.stringify(recent));}catch(_){}
+ }
+ window.ppRememberProductSelection=rememberProductSelection;
+ const picker=document.createElement('div');picker.id='ppMultiProductLookup';picker.className='pp-multi-product-lookup';picker.hidden=true;picker.setAttribute('role','region');picker.setAttribute('aria-label','Search product database');
+ picker.innerHTML='<div class="pp-multi-search-line"><div class="pp-multi-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="ppMultiProductQuery" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search products" aria-label="Search product description or barcode"></div><button type="button" class="pp-multi-lookup-close" aria-label="Close product search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="ppMultiProductResults" class="pp-multi-product-results" role="group" aria-label="Matching products"></div><div class="pp-multi-search-status" role="status" aria-live="polite"></div>';
+ host.appendChild(picker);
+ const input=picker.querySelector('#ppMultiProductQuery'),results=picker.querySelector('#ppMultiProductResults'),status=picker.querySelector('.pp-multi-search-status');
+ let activeRow=0;
+ function getProducts(){
+   const catalogue=window.sharedProductsForScanSheet;
+   if(!Array.isArray(catalogue))return null;
+   const byCode=new Map();
+   for(const p of catalogue){
+     const barcode=String(p?.barcode??'').trim(),description=String(p?.description??'').trim();
+     if(!validCode(barcode)||!description||byCode.has(barcode))continue;
+     byCode.set(barcode,{barcode,description});
+   }
+   return [...byCode.values()].sort((a,b)=>normalize(a.description).localeCompare(normalize(b.description),'en',{numeric:true,sensitivity:'base'})||a.barcode.localeCompare(b.barcode));
+ }
+ function rank(p,query){
+   const name=normalize(p.description),code=p.barcode;
+   if(name===query||code===query)return 0;
+   if(name.startsWith(query)||code.startsWith(query))return 1;
+   if(name.split(' ').some(word=>word.startsWith(query)))return 2;
+   return 3;
+ }
+ function matchesQuery(p,query){
+   const haystack=normalize(p.description)+' '+p.barcode;
+   return query.split(' ').filter(Boolean).every(word=>haystack.includes(word));
+ }
+ function render(){
+   if(!activeRow)return;
+   results.replaceChildren();
+   const catalogue=getProducts(),query=normalize(input.value);
+   status.textContent='';
+   if(catalogue===null){status.textContent='Product database is loading. You can still enter a barcode.';return;}
+   function addSection(label,items){
+     if(!items.length)return;
+     if(label){const heading=document.createElement('div');heading.className='pp-multi-result-heading';heading.textContent=label;results.appendChild(heading);}
+     for(const product of items){
+       const button=document.createElement('button');button.type='button';button.className='pp-multi-result';button.dataset.lookupBarcode=product.barcode;
+       button.setAttribute('aria-label',product.description+', barcode '+product.barcode);
+       const info=document.createElement('span');info.className='pp-multi-result-info';
+       const name=document.createElement('span');name.className='pp-multi-result-name';name.textContent=product.description;
+       const code=document.createElement('span');code.className='pp-multi-result-code';
+       const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
+       const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M3 5v14 M7 5v14 M11 5v14 M14 5v14 M17 5v14 M21 5v14');icon.appendChild(path);
+       code.append(icon,document.createTextNode(product.barcode));info.append(name,code);
+       const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.classList.add('pp-multi-result-arrow');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('aria-hidden','true');
+       const arrow=document.createElementNS('http://www.w3.org/2000/svg','path');arrow.setAttribute('d','m9 18 6-6-6-6');chevron.appendChild(arrow);
+       button.append(info,chevron);results.appendChild(button);
+     }
+   }
+   if(query){
+     const filtered=catalogue.filter(p=>matchesQuery(p,query)).sort((a,b)=>rank(a,query)-rank(b,query));
+     if(!filtered.length){status.textContent='No matching products';return;}
+     addSection('',filtered);
+   }else{
+     const byCode=new Map(catalogue.map(p=>[p.barcode,p]));
+     const local=recent.map(code=>byCode.get(code)).filter(Boolean);
+     addSection('Recently used',local);
+     if(!catalogue.length)status.textContent='No products saved yet';
+     else if(!local.length)status.textContent='No recently used products yet. Search by description or barcode.';
+   }
+   results.scrollTop=0;
+ }
+ window.ppRefreshMultiProductLookup=render;
+ function markActive(row){
+   host.querySelectorAll('[data-multi-lookup]').forEach(button=>button.setAttribute('aria-expanded',String(Number(button.dataset.multiLookup)===row)));
+ }
+ function close(){
+   if(!activeRow)return;
+   activeRow=0;markActive(0);
+   // Dismiss the search keyboard but never focus or modify the barcode field.
+   if(picker.contains(document.activeElement))document.activeElement.blur();
+   picker.hidden=true;input.value='';results.replaceChildren();status.textContent='';
+ }
+ window.ppCloseMultiProductLookup=close;
+ function open(row){
+   if(activeRow===row){close();return;}
+   close();
+   const target=host.querySelector('[data-multi-row="'+row+'"]');
+   if(!target)return;
+   activeRow=row;target.appendChild(picker);picker.hidden=false;
+   picker.setAttribute('aria-label','Search product database for barcode '+row);
+   markActive(row);render();input.focus({preventScroll:true});
+ }
+ function choose(barcode){
+   if(!activeRow)return;
+   const product=getProducts()?.find(p=>p.barcode===barcode);
+   const field=document.getElementById('mcode'+activeRow);
+   if(!field||!product){render();return;}
+   field.value=product.barcode;
+   // Keep quantity and every other barcode untouched. No input event is
+   // dispatched, so the scanner's existing auto-advance is not invoked.
+   rememberProductSelection(product.barcode);close();updatePreview();fitPreview();
+ }
+ input.addEventListener('input',render);
+ input.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){event.preventDefault();const previous=activeRow;close();host.querySelector('[data-multi-lookup="'+previous+'"]')?.focus({preventScroll:true});}
+   if(event.key==='Enter'){
+     event.preventDefault();
+     const matches=results.querySelectorAll('[data-lookup-barcode]');
+     if(matches.length===1)choose(matches[0].dataset.lookupBarcode);
+   }
+ });
+ picker.querySelector('.pp-multi-lookup-close').addEventListener('click',event=>{
+   const previous=activeRow;close();
+   if(event.detail===0)host.querySelector('[data-multi-lookup="'+previous+'"]')?.focus({preventScroll:true});
+ });
+ results.addEventListener('click',event=>{
+   const button=event.target.closest('[data-lookup-barcode]');
+   if(button)choose(button.dataset.lookupBarcode);
+ });
+ host.addEventListener('click',event=>{
+   const trigger=event.target.closest('[data-multi-lookup]');
+   if(trigger){open(Number(trigger.dataset.multiLookup));return;}
+   if(event.target.closest('input[id^="mcode"]'))close();
+ });
+ host.addEventListener('focusin',event=>{
+   // Tapping back into the current barcode closes its search before typing.
+   if(activeRow&&event.target.id==='mcode'+activeRow)close();
+ });
+ document.addEventListener('click',event=>{
+   if(activeRow&&!picker.contains(event.target)&&!event.target.closest('[data-multi-lookup]'))close();
+ });
+ window.addEventListener('pp:navigation-motion-cancel',close);
+})();
+</script>
 <script>
 (function(){
  'use strict';
  const byId=id=>document.getElementById(id);
  const normalize=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
  const API=PALLET_SUPABASE_URL+'/functions/v1/product-database';
- let products=[], password='', editingId=null;
+ let products=[], password='', editingId=null, suggestionsReady=false;
  const categoryStateKey='pallet-note-product-category-open-v1';
  let categoryOpenState={};
  try{const saved=JSON.parse(localStorage.getItem(categoryStateKey)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))categoryOpenState=saved;}catch(e){}
@@ -9851,6 +10002,7 @@ window.addEventListener('afterprint', () => {
      position.finish();
    }
    if(docketBasket.length>before){
+     window.ppRememberProductSelection?.(p.barcode);
      const item=docketBasket[docketBasket.length-1];
      const errors=docketValidationErrors(item.type,item.values);
      const feedback=errors.length?'Added to basket · '+errors.join(' · '):'Added to basket';
@@ -9896,11 +10048,12 @@ window.addEventListener('afterprint', () => {
  dbSearch.addEventListener('keydown',e=>{if(e.key==='Escape'&&dbSearch.value){e.preventDefault();dbSearch.value='';filterDatabase();}});
  function refresh(){
    const list=byId('savedProductDescriptions');list.replaceChildren();
+   const seenDescriptions=new Set();
    const picker=byId('singleProductPicker');
    picker.replaceChildren();
    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='▾';picker.appendChild(placeholder);
    const output=byId('productDbList');output.replaceChildren();
-   products.sort((a,b)=>normalize(a.description).localeCompare(normalize(b.description), undefined, {numeric:true, sensitivity:"base"}));
+   products.sort((a,b)=>normalize(a.description).localeCompare(normalize(b.description), undefined, {numeric:true, sensitivity:"base"}) || String(a.barcode).localeCompare(String(b.barcode)));
    const categoryNames=window.sharedProductCategories||['Other'];
    for(const p of products)if(p.category&&!categoryNames.includes(p.category))categoryNames.push(p.category);
    const groups=new Map();
@@ -9939,8 +10092,12 @@ window.addEventListener('afterprint', () => {
      sections.set(category,{section,items,count,total:0});
    }
    products.forEach(p=>{
-     const option=document.createElement('option');option.value=p.description;list.appendChild(option);
-     const category=groups.has(p.category)?p.category:'Other';const pickOption=document.createElement('option');pickOption.value=p.description;pickOption.textContent=p.description;groups.get(category).appendChild(pickOption);
+     const descriptionKey=normalize(p.description);
+     if(descriptionKey&&!seenDescriptions.has(descriptionKey)){
+       seenDescriptions.add(descriptionKey);
+       const option=document.createElement('option');option.value=String(p.description);list.appendChild(option);
+     }
+     const category=groups.has(p.category)?p.category:'Other';const pickOption=document.createElement('option');pickOption.value=String(p.id??p.barcode);pickOption.textContent=p.description+' · '+p.barcode+' · QTY '+p.quantity;groups.get(category).appendChild(pickOption);
      const item=document.createElement('div');item.className='product-db-item';item.dataset.dbSearch=normalize(p.description)+' '+String(p.barcode||'');
      const name=document.createElement('div');name.className='product-db-name';
      const strong=document.createElement('strong');strong.textContent=p.description;
@@ -9973,7 +10130,7 @@ window.addEventListener('afterprint', () => {
    }
    for(const group of groups.values())if(group.children.length)picker.appendChild(group);
    picker.value=''; // Always display only the arrow, never the selected product name.
-   if(typeof renderDescriptionMatches==='function')renderDescriptionMatches();
+   if(suggestionsReady&&(document.activeElement===descriptionInput||!matchPanel.hidden))renderDescriptionMatches();
    if(!products.length){const empty=document.createElement('p');empty.className='hint pp-db-empty';empty.textContent='No products saved yet.';output.appendChild(empty);}
    filterDatabase();
 
@@ -10021,7 +10178,7 @@ window.ppCatalogue=(()=>{
  }
  return {register,start};
 })();
- const load=window.ppCatalogue.register('products',()=>request(),data=>{products=data.products||[];window.sharedProductsForScanSheet=products;refresh();if(typeof window.updateSingleDocketCategory==='function')window.updateSingleDocketCategory();renderBasket();});
+ const load=window.ppCatalogue.register('products',()=>request(),data=>{products=data.products||[];window.sharedProductsForScanSheet=products;refresh();window.ppRefreshMultiProductLookup?.();if(typeof window.updateSingleDocketCategory==='function')window.updateSingleDocketCategory();renderBasket();});
  window.reloadProductDatabase=load;
  document.addEventListener('pp-product-retention-renewed',event=>{
    const rows=Array.isArray(event.detail)?event.detail:[];
@@ -10035,86 +10192,173 @@ window.ppCatalogue=(()=>{
    if(reload)byId('productDbMessage').textContent='Product retention renewed. Reopen the app to refresh recovered products.';
  });
  document.addEventListener('shared-product-categories-updated',refresh);
- byId('singleProductPicker').addEventListener('change',function(){
-   if(!this.value)return;
-   byId('description').value=this.value;
-   window.productDescriptionChanged();
-   this.value=''; // Restore the arrow after choosing a product.
- });
- const descriptionInput=byId('description');
- const matchPanel=byId('descriptionMatches');
- let selectedMatch=-1;
- const touchInput=window.matchMedia('(pointer: coarse)');
- const appleTouch=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const useNativeDescriptionSuggestions=()=>appleTouch||touchInput.matches;
- function hideDescriptionMatches(){matchPanel.hidden=true;if(!useNativeDescriptionSuggestions())descriptionInput.setAttribute('aria-expanded','false');selectedMatch=-1;}
- function configureDescriptionSuggestions(){
-   hideDescriptionMatches();
-   if(useNativeDescriptionSuggestions()){
-     descriptionInput.setAttribute('list','savedProductDescriptions');
-     descriptionInput.setAttribute('autocomplete','off');
-     descriptionInput.setAttribute('autocorrect','on');
-     descriptionInput.removeAttribute('aria-autocomplete');
-     descriptionInput.removeAttribute('aria-controls');
-     descriptionInput.removeAttribute('aria-expanded');
-   }else{
-     descriptionInput.removeAttribute('list');
-     descriptionInput.setAttribute('autocomplete','off');
-     descriptionInput.removeAttribute('autocorrect');
-     descriptionInput.setAttribute('aria-autocomplete','list');
-     descriptionInput.setAttribute('aria-controls','descriptionMatches');
-     descriptionInput.setAttribute('aria-expanded','false');
-   }
+ // Description-first lookup. Only confirmed, unambiguous descriptions may
+ // autofill. Identical product names are distinct records identified by barcode.
+ const descriptionInput=byId('description'), matchPanel=byId('descriptionMatches');
+ const barcodeInput=byId('singleCode'), qtyInput=byId('qty');
+ const expiryToggle=byId('includeExpiry'), expiryInput=byId('expiry');
+ let selectedMatch=-1, panelKey='', suppressedQuery='', autoFilled=null, descriptionDirty=false;
+ let lastDescriptionValue=normalize(descriptionInput.value);
+ // The same native datalist that supplied iPhone's keyboard suggestions is
+ // active until a complete description actually needs the custom picker.
+ function useNativeDescriptionSuggestions(){
+   if(descriptionInput.getAttribute('list')!=='savedProductDescriptions')descriptionInput.setAttribute('list','savedProductDescriptions');
+   descriptionInput.removeAttribute('role');
+   descriptionInput.removeAttribute('aria-autocomplete');
+   descriptionInput.removeAttribute('aria-controls');
+   descriptionInput.removeAttribute('aria-expanded');
  }
- configureDescriptionSuggestions();
- if(touchInput.addEventListener)touchInput.addEventListener('change',configureDescriptionSuggestions);
- else if(touchInput.addListener)touchInput.addListener(configureDescriptionSuggestions);
+ function useCustomDescriptionSuggestions(){
+   descriptionInput.removeAttribute('list');
+   descriptionInput.setAttribute('role','combobox');
+   descriptionInput.setAttribute('aria-autocomplete','list');
+   descriptionInput.setAttribute('aria-controls','descriptionMatches');
+   descriptionInput.setAttribute('aria-expanded','true');
+ }
+ function getDescriptionMatches(value){
+   const query=normalize(value);
+   if(!query)return [];
+   const exact=products.filter(p=>normalize(p.description)===query);
+   // A stored full description that is also the beginning of another name
+   // is ambiguous. Never autoselect a mere partial match as the user types.
+   if(!exact.length)return [];
+   return [...exact,...products.filter(p=>normalize(p.description)!==query&&normalize(p.description).startsWith(query+' '))];
+ }
+ function hideDescriptionMatches(){
+   matchPanel.hidden=true;useNativeDescriptionSuggestions();
+   descriptionInput.removeAttribute('aria-activedescendant');selectedMatch=-1;
+   matchPanel.querySelectorAll('.description-match').forEach(item=>{item.classList.remove('is-selected');item.setAttribute('aria-selected','false');});
+ }
+ function resetDescriptionSelection(){
+   autoFilled=null;suppressedQuery='';descriptionDirty=false;panelKey='';lastDescriptionValue=normalize(descriptionInput.value);hideDescriptionMatches();
+ }
+ window.ppResetProductDescriptionSelection=resetDescriptionSelection;
  function renderDescriptionMatches(){
-   if(useNativeDescriptionSuggestions()){hideDescriptionMatches();return;}
    const query=normalize(descriptionInput.value);
-   if(document.activeElement!==descriptionInput|| (query && products.some(p=>normalize(p.description)===query))){hideDescriptionMatches();return;}
-   const matches=products.filter(p=>!query||normalize(p.description).includes(query)).slice(0,60);
-   matchPanel.replaceChildren();selectedMatch=-1;
-   if(!matches.length){hideDescriptionMatches();return;}
-   matches.forEach(p=>{
-     const item=document.createElement('button');item.type='button';item.className='description-match';
-     item.setAttribute('role','option');item.textContent=p.description;
-     item.addEventListener('pointerdown',e=>e.preventDefault());
-     item.addEventListener('click',()=>chooseDescriptionMatch(p.description));
-     matchPanel.appendChild(item);
-   });
-   matchPanel.hidden=false;descriptionInput.setAttribute('aria-expanded','true');
- }
- function chooseDescriptionMatch(value){descriptionInput.value=value;hideDescriptionMatches();window.productDescriptionChanged();descriptionInput.focus();}
- descriptionInput.addEventListener('focus',renderDescriptionMatches);
- descriptionInput.addEventListener('blur',()=>setTimeout(hideDescriptionMatches,120));
- descriptionInput.addEventListener('keydown',e=>{
-   if(matchPanel.hidden)return;
-   const items=[...matchPanel.querySelectorAll('.description-match')];
-   if(e.key==='Escape'){hideDescriptionMatches();e.preventDefault();return;}
-   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-     e.preventDefault();selectedMatch=(selectedMatch+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
-     items.forEach((item,i)=>item.classList.toggle('is-selected',i===selectedMatch));
-     items[selectedMatch]?.scrollIntoView({block:'nearest'});
-   }else if(e.key==='Enter'&&selectedMatch>=0){e.preventDefault();items[selectedMatch].click();}
- });
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('.description-autocomplete-anchor'))hideDescriptionMatches();});
- window.addEventListener('resize',hideDescriptionMatches);
- window.productDescriptionChanged=function(){
-   const descriptionField=byId('description');
-   if(descriptionField.value.length>35)descriptionField.value=descriptionField.value.slice(0,35);
-   const description=normalize(descriptionField.value);
-   const product=products.find(p=>normalize(p.description)===description);
-   if(product){
-     byId('singleCode').value=product.barcode;
-     byId('qty').value=product.quantity;
-     byId('includeExpiry').checked=product.expiry_required===true;
-     byId('expiry').value=''; // Expiry date is always entered manually for each docket.
+   const matches=getDescriptionMatches(query);
+   if(!query||matches.length<2||suppressedQuery===query||(!descriptionDirty&&barcodeInput.value.trim())){hideDescriptionMatches();return;}
+   const key=JSON.stringify(matches.map(p=>[p.id,p.barcode,p.description,p.quantity,p.expiry_required]));
+   if(panelKey!==key){
+     panelKey=key;matchPanel.replaceChildren();selectedMatch=-1;
+     descriptionInput.removeAttribute('aria-activedescendant');
+     const heading=document.createElement('div');heading.className='pp-match-heading';heading.setAttribute('role','presentation');heading.textContent=matches.length+' matching products';matchPanel.appendChild(heading);
+     matches.forEach((p,i)=>{
+       const item=document.createElement('button');item.type='button';item.className='description-match pp-match-card';item.id='pp-description-match-'+i;
+       item.setAttribute('role','option');item.setAttribute('aria-selected','false');
+       const info=document.createElement('span');info.className='pp-match-info';
+       const name=document.createElement('span');name.className='pp-match-name';name.textContent=p.description;
+       const code=document.createElement('span');code.className='pp-match-code';
+       const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
+       const bars=document.createElementNS('http://www.w3.org/2000/svg','path');bars.setAttribute('d','M3 5v14 M7 5v14 M11 5v14 M14 5v14 M17 5v14 M21 5v14');icon.appendChild(bars);
+       code.append(icon,document.createTextNode(String(p.barcode)));info.append(name,code);
+       const right=document.createElement('span');right.className='pp-match-right';
+       const quantity=document.createElement('span');quantity.className='pp-match-qty';
+       const caption=document.createElement('span');caption.className='pp-match-qty-caption';caption.textContent='QTY';
+       const value=document.createElement('span');value.className='pp-match-qty-value';value.textContent=String(p.quantity??'');quantity.append(caption,value);
+       const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('aria-hidden','true');
+       const arrow=document.createElementNS('http://www.w3.org/2000/svg','path');arrow.setAttribute('d','m9 18 6-6-6-6');chevron.appendChild(arrow);
+       right.append(quantity,chevron);item.append(info,right);
+       item.setAttribute('aria-label',p.description+', barcode '+p.barcode+', quantity '+p.quantity);
+       item.addEventListener('click',()=>chooseDescriptionMatch(p));matchPanel.appendChild(item);
+     });
+     const manual=document.createElement('button');manual.type='button';manual.className='description-match pp-match-manual';manual.id='pp-description-match-manual';
+     manual.setAttribute('role','option');manual.setAttribute('aria-selected','false');manual.textContent='+ Use entered description';
+     manual.addEventListener('click',()=>{suppressedQuery=normalize(descriptionInput.value);autoFilled=null;descriptionDirty=false;hideDescriptionMatches();barcodeInput.focus();});
+     matchPanel.appendChild(manual);
    }
+   matchPanel.hidden=false;useCustomDescriptionSuggestions();
+ }
+ function chooseDescriptionMatch(product){
+   const previousBarcode=barcodeInput.value.trim();
+   descriptionInput.value=String(product.description).slice(0,35);lastDescriptionValue=normalize(descriptionInput.value);
+   barcodeInput.value=String(product.barcode);qtyInput.value=String(product.quantity??'');
+   expiryToggle.checked=product.expiry_required===true;
+   if(previousBarcode!==String(product.barcode))expiryInput.value='';
+   autoFilled={query:normalize(descriptionInput.value),barcode:barcodeInput.value,qty:qtyInput.value,expiry:expiryToggle.checked};
+   suppressedQuery=normalize(descriptionInput.value);descriptionDirty=false;hideDescriptionMatches();updatePreview();
+   window.ppRememberProductSelection?.(product.barcode);
+   descriptionInput.blur();
+ }
+ function confirmDescription(){
+   if(!descriptionDirty)return;
+   const query=normalize(descriptionInput.value);
+   const matches=getDescriptionMatches(query);
+   if(suppressedQuery===query){descriptionDirty=false;return;}
+   if(matches.length>1){renderDescriptionMatches();return;}
+   descriptionDirty=false;hideDescriptionMatches();
+   if(matches.length!==1)return;
+   const product=matches[0], code=String(product.barcode);
+   // A manually supplied barcode is authoritative; do not change its fields
+   // to those of a different saved product just because the names match.
+   if(barcodeInput.value.trim()&&barcodeInput.value.trim()!==code)return;
+   const filled={query,barcode:null,qty:null,expiry:null};
+   if(!barcodeInput.value.trim()){barcodeInput.value=code;filled.barcode=code;}
+   if(!qtyInput.value.trim()){qtyInput.value=String(product.quantity??'');filled.qty=qtyInput.value;}
+   if(product.expiry_required===true&&!expiryToggle.checked){expiryToggle.checked=true;filled.expiry=true;}
+   if(filled.barcode!==null||filled.qty!==null||filled.expiry!==null)autoFilled=filled;
+   window.ppRememberProductSelection?.(code);
    updatePreview();
-   if(product)hideDescriptionMatches();else renderDescriptionMatches();
+ }
+ descriptionInput.addEventListener('focus',renderDescriptionMatches);
+ descriptionInput.addEventListener('change',e=>{
+   // Some native suggestion pickers commit with change but no input event.
+   if(normalize(descriptionInput.value)!==lastDescriptionValue)window.productDescriptionChanged(e);
+   confirmDescription();
+ });
+ descriptionInput.addEventListener('blur',confirmDescription);
+ descriptionInput.addEventListener('keydown',e=>{
+   const items=[...matchPanel.querySelectorAll('.description-match')];
+   if(e.key==='Escape'&&!matchPanel.hidden){suppressedQuery=normalize(descriptionInput.value);descriptionDirty=false;hideDescriptionMatches();e.preventDefault();return;}
+   if(!matchPanel.hidden&&items.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+     e.preventDefault();
+     selectedMatch=selectedMatch<0?(e.key==='ArrowDown'?0:items.length-1):(selectedMatch+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+     items.forEach((item,i)=>{item.classList.toggle('is-selected',i===selectedMatch);item.setAttribute('aria-selected',String(i===selectedMatch));});
+     descriptionInput.setAttribute('aria-activedescendant',items[selectedMatch].id);
+   }else if(e.key==='Enter'){
+     if(!matchPanel.hidden){
+       e.preventDefault();
+       if(selectedMatch>=0){items[selectedMatch]?.click();return;}
+       confirmDescription();
+     }else{
+       // Do not cancel Enter: browsers may be committing a native suggestion.
+       setTimeout(()=>{if(normalize(descriptionInput.value)!==lastDescriptionValue)window.productDescriptionChanged();confirmDescription();},0);
+     }
+   }
+ });
+ barcodeInput.addEventListener('input',()=>{
+   suppressedQuery=normalize(descriptionInput.value);descriptionDirty=false;hideDescriptionMatches();
+   if(autoFilled&&autoFilled.barcode!==null&&barcodeInput.value.trim()!==autoFilled.barcode){
+     if(autoFilled.qty!==null&&qtyInput.value===autoFilled.qty)qtyInput.value='';
+     if(autoFilled.expiry===true&&expiryToggle.checked&&!expiryInput.value)expiryToggle.checked=false;
+     autoFilled=null;updatePreview();
+   }
+ });
+ qtyInput.addEventListener('input',()=>{if(autoFilled)autoFilled.qty=null;});
+ expiryToggle.addEventListener('change',()=>{if(autoFilled)autoFilled.expiry=null;});
+ window.productDescriptionChanged=function(event){
+   if(descriptionInput.value.length>35)descriptionInput.value=descriptionInput.value.slice(0,35);
+   const query=normalize(descriptionInput.value);
+   if(autoFilled&&query!==autoFilled.query){
+     if(autoFilled.barcode!==null&&barcodeInput.value===autoFilled.barcode)barcodeInput.value='';
+     if(autoFilled.qty!==null&&qtyInput.value===autoFilled.qty)qtyInput.value='';
+     if(autoFilled.expiry!==null&&expiryToggle.checked===autoFilled.expiry&&!expiryInput.value)expiryToggle.checked=false;
+     autoFilled=null;
+   }
+   if(suppressedQuery!==query)suppressedQuery='';
+   descriptionDirty=true;lastDescriptionValue=query;updatePreview();renderDescriptionMatches();
+   // A native suggestion replacing the typed text is a deliberate selection;
+   // regular individual keystrokes must never trigger an automatic selection.
+   if(event?.isTrusted&&event.type==='input'&&matchPanel.hidden&&(
+      event.inputType==='insertReplacementText' ||
+      (event.inputType==='insertText'&&typeof event.data==='string'&&event.data.length>1)
+   ))confirmDescription();
  };
- byId('description').addEventListener('change',window.productDescriptionChanged);
+ byId('singleProductPicker').addEventListener('change',function(){
+   const product=products.find(p=>String(p.id??p.barcode)===this.value);
+   if(product)chooseDescriptionMatch(product);
+   this.value='';
+ });
+ suggestionsReady=true;useNativeDescriptionSuggestions();
  byId('toggleProductDatabase').onclick=()=>{const body=byId('productDatabaseBody');body.hidden=!body.hidden;byId('toggleProductDatabase').setAttribute('aria-expanded',String(!body.hidden));};
  const rootDB=window,productKeep=byId('productRemember');
  let restoring=false,started=false;
@@ -10174,6 +10418,7 @@ window.ppCatalogue=(()=>{
    const description=normalize(byId('productDbDescription').value);
    const barcode=byId('productDbBarcode').value.trim();const quantity=Number(byId('productDbQty').value.trim());
    if(!description||!/^[0-9]{1,13}$/.test(barcode)||!/^\d{1,3}$/.test(byId('productDbQty').value.trim())){status('Enter description, numeric barcode (up to 13 digits), and quantity (up to 3 digits).');return;}
+   if(products.some(p=>String(p.barcode??'').trim()===barcode&&String(p.id)!==String(editingId))){status('Barcode already exists.');return;}
    try{await request(editingId===null?'POST':'PUT',{...(editingId===null?{}:{id:editingId}),description,barcode,quantity,expiry_required:byId('productDbExpiryRequired').checked,category:byId('productDbCategory').value});await load();status('Product saved for all devices.');clearFields();}
    catch(e){status(e.message);}
  };
@@ -16333,7 +16578,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.42';
+ const version='4.24.46';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -18634,13 +18879,13 @@ html[data-pp-reduced-motion] :is(.pp-basket-flight,.pp-basket-flight-destination
  html body.v3-app #basketPanel #cloudBasketCodeBox #ppBasketQr svg{
   width:100%!important;height:100%!important;display:block;shape-rendering:crispEdges;
  }
- #cloudBasketCodeBox .pp-basket-code-share-words{display:grid;flex:1;min-width:0;justify-items:start;gap:9px}
+ #cloudBasketCodeBox .pp-basket-code-share-words{display:grid;flex:1;min-width:0;justify-items:stretch;gap:9px}
  html body.v3-app #basketPanel #cloudBasketCodeBox .pp-basket-code-share-words strong{
   color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;font-size:13px!important;font-weight:700!important;line-height:1.25;
  }
  html body.v3-app #basketPanel #cloudBasketCodeBox #copyCloudBasketCodeButton{
-  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;max-width:100%;width:auto!important;min-width:0!important;
-  min-height:38px!important;margin:0!important;padding:8px 11px!important;border:0!important;border-radius:10px!important;box-shadow:none!important;
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;max-width:100%;width:100%!important;min-width:0!important;
+  min-height:44px!important;margin:0!important;padding:8px 11px!important;border:0!important;border-radius:10px!important;box-shadow:none!important;
   background:color-mix(in srgb,var(--v3-accent,#7753d7) 16%,var(--v3-surface2))!important;
   color:var(--v3-accent,#7753d7)!important;-webkit-text-fill-color:var(--v3-accent,#7753d7)!important;
   font-size:13px!important;font-weight:700!important;line-height:1.2!important;text-transform:none!important;white-space:normal!important;
@@ -18666,5 +18911,84 @@ html[data-pp-reduced-motion] :is(.pp-basket-flight,.pp-basket-flight-destination
 }
 </style>
 
+<style id="pp-product-match-cards-v443">
+@media screen {
+ html body.v3-app #singleForm .pp-description-field{display:grid;gap:6px;min-width:0;width:100%}
+ html body.v3-app #singleForm .pp-description-field>label{color:var(--v3-muted)!important;font:700 14px/1.3 var(--v3-font)!important;text-transform:uppercase!important;margin:0!important}
+ html body.v3-app #singleForm .description-product-row{min-width:0}
+ html body.v3-app #descriptionMatches{
+   position:static!important;max-height:none!important;inset:auto!important;
+   border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+   overflow:visible!important;padding:0!important;margin:12px 0 0!important;
+ }
+ html body.v3-app #descriptionMatches:not([hidden]){display:grid!important;gap:8px!important}
+ html body.v3-app #descriptionMatches[hidden]{display:none!important}
+ html body.v3-app #descriptionMatches .pp-match-heading{color:var(--v3-muted)!important;font:650 12px/1.3 var(--v3-font)!important;text-transform:none!important;margin:0 1px 1px}
+ html body.v3-app #descriptionMatches>button.pp-match-card{
+   display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:9px!important;align-items:center!important;
+   background:var(--v3-surface2)!important;color:var(--v3-text)!important;border:1px solid var(--v3-line)!important;border-radius:13px!important;
+   padding:11px 12px!important;min-height:72px!important;width:100%!important;max-width:100%!important;
+   text-align:left!important;text-transform:none!important;white-space:normal!important;touch-action:manipulation;
+   box-shadow:none!important;transition:background .14s ease,border-color .14s ease;
+ }
+ html body.v3-app #descriptionMatches>button.pp-match-card:is(:active,:focus-visible,.is-selected){
+   background:color-mix(in srgb,var(--v3-accent) 15%,var(--v3-surface2))!important;border-color:var(--v3-accent)!important
+ }
+ #descriptionMatches .pp-match-info{display:grid;gap:6px;min-width:0}
+ #descriptionMatches .pp-match-name{font:750 14px/1.25 var(--v3-font)!important;color:var(--v3-text)!important;overflow-wrap:anywhere}
+ #descriptionMatches .pp-match-code{display:flex;align-items:center;gap:6px;color:var(--v3-muted)!important;font:550 12px/1.25 var(--v3-font)!important;letter-spacing:.1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+ #descriptionMatches .pp-match-right{display:flex;align-items:center;gap:7px}
+ #descriptionMatches .pp-match-qty{display:grid;gap:4px;min-width:48px;padding:7px 10px;text-align:center;border-radius:9px;background:color-mix(in srgb,var(--v3-text) 8%,var(--v3-surface2));color:var(--v3-text)}
+ #descriptionMatches .pp-match-qty-caption{color:var(--v3-muted)!important;font:600 11px/1.1 var(--v3-font)!important}
+ #descriptionMatches .pp-match-qty-value{color:var(--v3-text)!important;font:750 16px/1.1 var(--v3-font)!important;font-variant-numeric:tabular-nums}
+ #descriptionMatches :is(.pp-match-code,.pp-match-right)>svg{display:block;flex:none;width:15px;height:15px;color:var(--v3-muted);stroke:currentColor!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none!important}
+ html body.v3-app #descriptionMatches>button.pp-match-manual{display:flex!important;justify-content:center!important;align-items:center!important;min-height:44px!important;padding:5px!important;background:transparent!important;border:0!important;border-radius:10px!important;color:var(--v3-accent)!important;-webkit-text-fill-color:var(--v3-accent)!important;text-transform:none!important;font:650 13px/1.25 var(--v3-font)!important;text-align:center!important;box-shadow:none!important}
+ @media(max-width:360px){
+   html body.v3-app #descriptionMatches>button.pp-match-card{padding:9px!important;gap:5px!important}
+   #descriptionMatches .pp-match-code{font-size:11px!important;gap:4px}
+   #descriptionMatches .pp-match-qty{padding:7px;min-width:40px}
+   #descriptionMatches .pp-match-right{gap:4px}
+ }
+ @media(prefers-reduced-motion:reduce){#descriptionMatches>button.pp-match-card{transition:none!important}}
+}
+@media print{#descriptionMatches{display:none!important}}
+</style>
+<style id="pp-multi-lookup-style-v445">
+@media screen{
+ html body.v3-app #mixedLines .pp-multi-barcode-row{grid-template-columns:minmax(0,1fr) minmax(61px,26%)!important;align-items:start!important;gap:8px!important;min-width:0}
+ html body.v3-app #mixedLines .pp-multi-code-field{display:grid;gap:6px;min-width:0}
+ html body.v3-app #mixedLines .pp-multi-code-field>label{color:var(--v3-muted)!important;font:700 14px/1.3 var(--v3-font)!important;text-transform:uppercase!important;margin:0!important;min-width:0}
+ #mixedLines .pp-multi-code-wrap{position:relative;min-width:0;width:100%}
+ html body.v3-app main .fields #mixedLines .pp-multi-code-wrap>input{padding-right:45px!important;min-height:46px!important}
+ html body.v3-app #mixedLines .pp-multi-code-wrap>button.pp-multi-lookup-trigger{position:absolute!important;right:1px!important;top:1px!important;bottom:auto!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;border:none!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:var(--v3-accent)!important;-webkit-text-fill-color:var(--v3-accent)!important;touch-action:manipulation}
+ html body.v3-app #mixedLines .pp-multi-lookup-trigger[aria-expanded=true]{background:color-mix(in srgb,var(--v3-accent) 15%,var(--v3-field))!important}
+ #mixedLines .pp-multi-lookup-trigger svg{display:block!important;width:19px!important;height:19px!important;stroke:currentColor!important;fill:none!important}
+ html body.v3-app #ppMultiProductLookup{grid-column:1/-1;display:grid!important;gap:8px!important;padding:10px!important;background:var(--v3-surface2)!important;border:1px solid var(--v3-line)!important;border-radius:13px!important;margin:2px 0 0!important;min-width:0!important;box-shadow:none!important}
+ html body.v3-app #ppMultiProductLookup[hidden]{display:none!important}
+ #ppMultiProductLookup .pp-multi-search-line{display:flex;align-items:center;gap:5px;min-width:0}
+ #ppMultiProductLookup .pp-multi-search-wrap{position:relative;min-width:0;flex:1}
+ #ppMultiProductLookup .pp-multi-search-wrap>svg{position:absolute;left:11px;top:14px;width:17px;height:17px;stroke:var(--v3-muted)!important;fill:none!important;pointer-events:none}
+ html body.v3-app #ppMultiProductLookup #ppMultiProductQuery{padding-left:35px!important;text-transform:none!important;min-height:44px!important;appearance:none!important;-webkit-appearance:none!important}
+ html body.v3-app #ppMultiProductLookup button.pp-multi-lookup-close{display:grid!important;place-items:center!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:none!important;border-radius:10px!important;background:transparent!important;color:var(--v3-muted)!important;box-shadow:none!important;flex:none}
+ #ppMultiProductLookup .pp-multi-lookup-close svg{width:18px!important;height:18px!important;stroke:currentColor!important;fill:none!important}
+ #ppMultiProductLookup .pp-multi-product-results{display:grid;gap:7px;max-height:min(296px,42dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;min-width:0}
+ #ppMultiProductLookup .pp-multi-result-heading{font:650 12px/1.3 var(--v3-font)!important;color:var(--v3-muted)!important;text-transform:none!important;margin:3px 1px 0}
+ html body.v3-app #ppMultiProductLookup button.pp-multi-result{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:57px!important;background:var(--v3-surface)!important;color:var(--v3-text)!important;border:1px solid var(--v3-line)!important;border-radius:12px!important;padding:10px!important;margin:0!important;text-align:left!important;text-transform:none!important;white-space:normal!important;box-shadow:none!important;touch-action:manipulation}
+ html body.v3-app #ppMultiProductLookup button.pp-multi-result:is(:active,:focus-visible){background:color-mix(in srgb,var(--v3-accent) 15%,var(--v3-surface2))!important;border-color:var(--v3-accent)!important}
+ #ppMultiProductLookup .pp-multi-result-info{display:grid;min-width:0;gap:5px}
+ #ppMultiProductLookup .pp-multi-result-name{font:750 14px/1.25 var(--v3-font)!important;color:var(--v3-text)!important;overflow-wrap:anywhere}
+ #ppMultiProductLookup .pp-multi-result-code{display:flex;align-items:center;gap:6px;font:550 12px/1.25 var(--v3-font)!important;color:var(--v3-muted)!important;letter-spacing:.1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+ #ppMultiProductLookup :is(.pp-multi-result-code svg,.pp-multi-result-arrow){width:15px!important;height:15px!important;flex:none;color:var(--v3-muted)!important;stroke:currentColor!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none!important}
+ #ppMultiProductLookup .pp-multi-search-status{font:550 12px/1.35 var(--v3-font)!important;color:var(--v3-muted)!important;text-align:center}
+ #ppMultiProductLookup .pp-multi-search-status:empty,#ppMultiProductLookup .pp-multi-product-results:empty{display:none!important}
+ @media(max-width:360px){
+   html body.v3-app #mixedLines .pp-multi-barcode-row{grid-template-columns:minmax(0,1fr) 61px!important}
+   html body.v3-app #mixedLines .pp-multi-code-wrap>input{padding-left:7px!important;padding-right:42px!important;font-size:15px!important}
+   html body.v3-app #mixedLines .pp-multi-code-wrap>button.pp-multi-lookup-trigger{width:39px!important;min-width:39px!important;max-width:39px!important}
+   html body.v3-app #ppMultiProductLookup{padding:8px!important}
+ }
+}
+@media print{#ppMultiProductLookup,.pp-multi-lookup-trigger{display:none!important}}
+</style>
 </body>
 </html>
