@@ -6696,24 +6696,28 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 </div>
 </dialog>
 </section>
-<div class="database-subpanel" hidden="" id="productRequestAdmin">
-<h3 style="margin:16px 0 8px">Pending product requests <span id="pendingRequestCount"></span></h3>
-<div id="pendingProductRequests"></div>
-</div>
-<div hidden="" id="productDbAdmin">
-<section aria-label="Add or edit product" class="database-subpanel admin-product-panel">
-<h3 class="database-admin-title">ADD / EDIT PRODUCT</h3>
-<div class="product-manager-fields">
-<label>Description<input autocomplete="off" id="productDbDescription" placeholder="PRODUCT DESCRIPTION"/></label>
-<label>Barcode<input id="productDbBarcode" inputmode="numeric" maxlength="13" placeholder="BARCODE"/></label>
-<label class="product-category-field">Category<select id="productDbCategory"><option value="Other">Other</option></select></label>
-<label>Quantity<input id="productDbQty" inputmode="numeric" maxlength="3" placeholder="QTY"/></label>
-<label class="expiry-toggle" style="grid-column:1/-1"><input id="productDbExpiryRequired" type="checkbox"/><span>EXPIRY DATE REQUIRED</span></label>
-</div>
+<div hidden id="productDbAdmin">
+<button class="action primary" id="toggleAddProduct" type="button" aria-haspopup="dialog" aria-controls="ppProductEditorDialog" aria-expanded="false">+ ADD A PRODUCT</button>
+<dialog id="ppProductEditorDialog" aria-labelledby="ppProductEditorTitle">
+<div class="pp-request-modal-inner">
+<div class="pp-request-modal-heading"><h3 id="ppProductEditorTitle" tabindex="-1" autofocus>Add a product</h3><button id="ppProductEditorClose" class="action" type="button" aria-label="Close product editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<form id="ppProductEditorForm">
+<div class="request-description-row"><label>Product / description<input autocomplete="off" id="productDbDescription" maxlength="180" placeholder="PRODUCT DESCRIPTION" required/></label></div>
+<div class="request-barcode-row"><label>Barcode<input id="productDbBarcode" inputmode="numeric" maxlength="13" pattern="[0-9]{1,13}" placeholder="ENTER BARCODE" required/></label><label>Qty (3 digits)<input id="productDbQty" inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" placeholder="QTY" required/></label></div>
+<label class="expiry-toggle"><input id="productDbExpiryRequired" type="checkbox"/><span>EXPIRY DATE REQUIRED</span></label>
+<div class="product-manager-fields"><label class="product-category-field">Category<select id="productDbCategory"><option value="Other">Other</option></select></label></div>
 <p class="hint" id="ppProductRetentionEdit" hidden></p>
-<div class="actions product-db-save-actions" style="margin:12px 0"><button class="action primary" id="saveProductDb" type="button">Save product</button><button class="action" id="clearProductDb" type="button">Clear</button></div>
-</section>
-</div><p aria-live="polite" class="hint" id="productDbMessage" role="status"></p>
+<button class="action primary" id="saveProductDb" style="width:100%;margin-top:12px" type="submit">Save product</button>
+</form>
+<p aria-live="polite" class="hint" id="ppProductEditorMessage" role="status"></p>
+</div>
+</dialog>
+</div>
+<details hidden id="productRequestAdmin" class="pp-pending-product-requests">
+<summary><span>Pending product requests</span><span class="pp-pending-count" id="pendingRequestCount">0</span><svg class="pp-pending-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div id="pendingProductRequests"></div>
+</details>
+<p aria-live="polite" class="hint" id="productDbMessage" role="status"></p>
 <section aria-label="Product categories" class="database-subpanel database-list-panel">
 <h3>PRODUCT DATABASE</h3>
 <div class="pp-db-search-wrap">
@@ -6738,7 +6742,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <div class="pp-db-options-head"><h2 id="ppDatabaseOptionsTitle" tabindex="-1" autofocus>Database options</h2><button type="button" id="ppDatabaseOptionsClose" aria-label="Close database options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <details id="ppDatabaseAdminSection"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7l9-4Z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span><svg class="pp-db-admin-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div class="pp-db-admin-detail"><form id="productDbLogin" data-pp-credential-form><input placeholder="Admin password" aria-label="Admin password" autocomplete="off" data-pp-password-field data-pp-password-autocomplete="current-password" id="productDbPassword" type="hidden"/><label id="productRememberLabel"><input type="checkbox" id="productRemember"><span>Remember this device for 7 days<br><small>Only on your own device.</small></span></label><button class="action primary" id="productDbLoginButton" type="button">ADMIN LOGIN</button></form>
-<div hidden id="settingsAdminLogout"><p class="hint">Administrator · Signed in</p><button class="action" id="productDbLogoutButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Log out</button></div>
+<div hidden id="settingsAdminLogout"><p class="hint" id="ppAdminSignedInStatus">Administrator · Signed in</p><div class="pp-admin-mode-row"><label for="ppProductAdminMode">Admin mode</label><label class="pp-haptic-switch"><input id="ppProductAdminMode" type="checkbox" role="switch" aria-label="Admin mode"><span aria-hidden="true"></span></label></div><button class="action" id="productDbLogoutButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Log out</button></div>
 <p id="ppDatabaseAdminStatus" class="hint" role="status" aria-live="polite"></p></div></details>
 </div></dialog>
 </div>
@@ -9937,23 +9941,60 @@ window.addEventListener('afterprint', () => {
  const byId=id=>document.getElementById(id);
  const normalize=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
  const API=PALLET_SUPABASE_URL+'/functions/v1/product-database';
- let products=[], password='', editingId=null, suggestionsReady=false;
+ let products=[], password='', signedInPassword='', rememberedUntil=0, editingId=null, suggestionsReady=false;
+ const adminModeSubscribers=new Set();
+ // Only verified, enabled credentials reach the existing privileged modules.
+ window.ppSubscribeProductAdminMode=fn=>{adminModeSubscribers.add(fn);fn(password);return()=>adminModeSubscribers.delete(fn);};
  const categoryStateKey='pallet-note-product-category-open-v1';
  let categoryOpenState={};
  try{const saved=JSON.parse(localStorage.getItem(categoryStateKey)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))categoryOpenState=saved;}catch(e){}
  const status=s=>{byId('productDbMessage').textContent=s;};
  const adminStatus=s=>{byId('ppDatabaseAdminStatus').textContent=s;};
- async function request(method='GET',body){
+ async function request(method='GET',body,credential=password){
    const headers={'apikey':PALLET_SUPABASE_KEY};
    if(body!==undefined)headers['Content-Type']='application/json';
-   if(method!=='GET')headers['x-admin-password']=password;
+   if(method!=='GET'){
+     if(!credential)throw Error('Enable admin mode first.');
+     headers['x-admin-password']=credential;
+   }
    const response=await fetch(API,{method,cache:'no-store',headers,signal:window.ppRequestSignal(),...(body!==undefined?{body:JSON.stringify(body)}:{})});
    const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw Error(data.error||'Server error ('+response.status+')');
+   if(!response.ok){const e=Error(data.error||'Server error ('+response.status+')');e.status=response.status;throw e;}
    return data;
  }
- function setAdmin(value){ppSetRecentLabelAdmin(value?password:'');byId('productDbLogin').hidden=value;byId('settingsAdminLogout').hidden=!value;byId('productDbAdmin').hidden=!value;byId('categoryAdminPanel').hidden=!value;const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=value;refresh();}
+ function setAdmin(value){
+   const active=!!value&&!!signedInPassword,previous=password;
+   password=active?signedInPassword:'';
+   ppSetRecentLabelAdmin(password);
+   byId('productDbLogin').hidden=!!signedInPassword;
+   byId('settingsAdminLogout').hidden=!signedInPassword;
+   byId('ppProductAdminMode').checked=active;
+   byId('ppAdminSignedInStatus').textContent=rememberedUntil>Date.now()?'Administrator · Remembered on this device':'Administrator · Signed in';
+   byId('productDbAdmin').hidden=!active;byId('categoryAdminPanel').hidden=!active;
+   const requestSection=document.querySelector('#productDatabasePanel .product-request-section');if(requestSection)requestSection.hidden=active;
+   if(!active&&previous){
+     const editor=byId('ppProductEditorDialog');
+     if(editor?.open)editor.close();
+     clearFields();
+   }
+   refresh();
+   if(previous!==password)for(const fn of adminModeSubscribers){try{fn(password)}catch(e){console.error('Admin mode update failed',e)}}
+ }
  function clearFields(){editingId=null;['productDbDescription','productDbBarcode','productDbQty'].forEach(id=>byId(id).value='');byId('productDbExpiryRequired').checked=false;byId('productDbCategory').value='Other';byId('ppProductRetentionEdit').hidden=true;byId('ppProductRetentionEdit').textContent='';}
+ function openProductEditor(product,opener){
+   const dialog=byId('ppProductEditorDialog'),save=byId('saveProductDb');
+   if(!password||dialog.open||save.disabled)return;
+   clearFields();
+   byId('ppProductEditorTitle').textContent=product?'Edit product':'Add a product';
+   save.textContent=product?'Save changes':'Save product';
+   byId('ppProductEditorMessage').textContent='';
+   if(product){
+     editingId=product.id;byId('productDbDescription').value=product.description;byId('productDbBarcode').value=product.barcode;byId('productDbQty').value=product.quantity;byId('productDbExpiryRequired').checked=product.expiry_required===true;byId('productDbCategory').value=product.category||'Other';
+     const info=byId('ppProductRetentionEdit');const date=v=>Number.isFinite(Date.parse(v||''))?new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not yet recorded';
+     info.textContent='Last used: '+date(product.last_used_at)+' · Database retention until: '+date(product.retention_until);info.hidden=false;
+   }
+   dialog.ppOpen?.(opener);
+ }
  // Keep the clicked product at its viewport position while the basket above grows.
  // Explicit anchoring also works on WebKit, where native scroll anchoring is limited.
  let cancelDatabaseAnchor=null;
@@ -9971,7 +10012,35 @@ window.addEventListener('afterprint', () => {
    for(const event of ['touchstart','wheel','pointerdown','keydown'])window.addEventListener(event,stop,{capture:true,passive:true});
    return {restore,finish(){restore();frame=requestAnimationFrame(()=>{restore();frame=requestAnimationFrame(()=>{restore();stop();});});}};
  }
+ function syncDatabaseQuickAction(button){
+   const multi=type==='mixed';
+   button.setAttribute('aria-label','Add '+(button.dataset.productDescription||'product')+(multi?' to multi docket':' to basket'));
+   if(!button.disabled)button.textContent=multi?'+ ADD TO MULTI':'+ ADD TO BASKET';
+ }
+ window.ppSyncDatabaseQuickActions=()=>byId('productDbList').querySelectorAll('button.pp-product-db-add').forEach(syncDatabaseQuickAction);
+ function addMultiDatabaseProduct(p,button){
+   if(type!=='mixed'||button.disabled)return;
+   const code=String(p.barcode??'').trim();
+   if(!/^\d{1,13}$/.test(code)){status('Product has an invalid barcode.');return;}
+   const field=[1,2,3,4].map(i=>byId('mcode'+i)).find(el=>el&&!String(el.value??'').trim());
+   const notice=button.parentElement.querySelector('.pp-db-add-feedback');
+   if(!field){
+     if(notice){notice.textContent='All four barcode fields are filled.';notice.hidden=false;}
+     status('All four barcode fields are filled.');
+     return;
+   }
+   window.ppCloseMultiProductLookup?.();
+   field.value=code;
+   // Deliberately keep the manually entered quantities and all other docket fields.
+   window.ppRememberProductSelection?.(code);
+   updatePreview();fitPreview();
+   if(notice){notice.textContent='Added to barcode '+field.id.slice(5);notice.hidden=false;}
+   button.disabled=true;button.textContent='ADDED TO MULTI';
+   setTimeout(()=>{button.disabled=false;syncDatabaseQuickAction(button);if(notice)notice.hidden=true;},1200);
+ }
  function addDatabaseProduct(p,button){
+   if(type==='mixed'){addMultiDatabaseProduct(p,button);return;}
+
    if(BasketState.locked){alert('Please wait until the current basket action finishes.');return;}
    if(docketBasket.length>=200){alert('Basket limit: 200 dockets.');return;}
    const saved=snapshotFields(), previousType=type, previousEdit=editingBasketIndex;
@@ -10013,7 +10082,7 @@ window.addEventListener('afterprint', () => {
      const animated=window.ppActionMotion?.(button,'add')===true;
      button.disabled=true;
      if(!animated)button.textContent='ADDED TO BASKET';
-     setTimeout(()=>{button.disabled=false;button.textContent='+ ADD TO BASKET';if(notice)notice.hidden=true;},2000);
+     setTimeout(()=>{button.disabled=false;syncDatabaseQuickAction(button);if(notice)notice.hidden=true;},2000);
    }
    position.restore();
  }
@@ -10112,11 +10181,11 @@ window.addEventListener('afterprint', () => {
      name.append(strong,details,qty,meta);item.append(name);
      const actions=document.createElement('div');actions.className='pp-product-db-actions';
      if(password){
-       const edit=document.createElement('button');edit.type='button';edit.className='action';edit.textContent='Edit';edit.onclick=()=>{editingId=p.id;byId('productDbDescription').value=p.description;byId('productDbBarcode').value=p.barcode;byId('productDbQty').value=p.quantity;byId('productDbExpiryRequired').checked=p.expiry_required===true;byId('productDbCategory').value=p.category||'Other';const info=byId('ppProductRetentionEdit');const date=v=>Number.isFinite(Date.parse(v||''))?new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'Not yet recorded';info.textContent='Last used: '+date(p.last_used_at)+' · Database retention until: '+date(p.retention_until);info.hidden=false;byId('productDbDescription').focus();};
+       const edit=document.createElement('button');edit.type='button';edit.className='action';edit.textContent='Edit';edit.onclick=()=>openProductEditor(p,edit);
        const remove=document.createElement('button');remove.type='button';remove.className='action';remove.textContent='Remove';remove.onclick=async()=>{if(!confirm('Remove '+p.description+'?'))return;try{await request('DELETE',{id:p.id});await load();status('Product removed.');}catch(e){status(e.message);}};
        actions.classList.add('is-admin');actions.append(edit,remove);
      }else{
-       const add=document.createElement('button');add.type='button';add.className='action primary pp-product-db-add';add.textContent='+ ADD TO BASKET';add.setAttribute('aria-label','Add '+p.description+' to basket');
+       const add=document.createElement('button');add.type='button';add.className='action primary pp-product-db-add';add.dataset.productDescription=p.description;syncDatabaseQuickAction(add);
        add.onclick=()=>addDatabaseProduct(p,add);
        const notice=document.createElement('div');notice.className='hint pp-db-add-feedback';notice.setAttribute('role','status');notice.hidden=true;
        actions.append(add,notice);
@@ -10361,11 +10430,16 @@ window.ppCatalogue=(()=>{
  suggestionsReady=true;useNativeDescriptionSuggestions();
  byId('toggleProductDatabase').onclick=()=>{const body=byId('productDatabaseBody');body.hidden=!body.hidden;byId('toggleProductDatabase').setAttribute('aria-expanded',String(!body.hidden));};
  const rootDB=window,productKeep=byId('productRemember');
- let restoring=false,started=false;
+ const modeKey='pp-product-admin-mode-v1';
+ let started=false,loginAttempt=0;
+ function modePreference(value){
+   try{if(value===undefined)return localStorage.getItem(modeKey)!=='off';if(value===null)localStorage.removeItem(modeKey);else localStorage.setItem(modeKey,value?'on':'off');}catch{}
+   return true;
+ }
  function storeLogin(value){
   return new Promise((resolve,reject)=>{
    const req=rootDB.indexedDB.open('pp-product-login',1);
-   req.onupgradeneeded=()=>req.result.createObjectStore('login');
+   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('login'))req.result.createObjectStore('login')};
    req.onerror=req.onblocked=()=>reject(Error('Device storage unavailable'));
    req.onsuccess=()=>{
     const db=req.result,tx=db.transaction('login',value===undefined?'readonly':'readwrite'),os=tx.objectStore('login');
@@ -10375,54 +10449,88 @@ window.ppCatalogue=(()=>{
    }
   })
  }
- async function saveLogin(password){
+ async function saveLogin(credential){
   const c=rootDB.crypto,key=await c.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']),iv=c.getRandomValues(new Uint8Array(12));
-  const data=await c.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(password));
-  await storeLogin({key,iv,data,until:Date.now()+7*86400000})
+  const data=await c.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(credential));
+  const until=Date.now()+7*86400000;
+  await storeLogin({key,iv,data,until});
+  return until;
  }
-
- byId('productDbLogin').onsubmit=e=>{e.preventDefault();byId('productDbLoginButton').click()};
- window.addEventListener('load',async()=>{
-  try{
-   const entry=await storeLogin();
-   if(!entry||started)return;
-   if(!Number.isFinite(entry.until)||entry.until<=Date.now()||entry.until>Date.now()+7*86400000)return await storeLogin(null);
-   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:entry.iv},entry.key,entry.data);
-   const field=byId('productDbPassword');
-   if(started||field.value)return;
-   restoring=true;
-   try{field.value=new TextDecoder().decode(plain);byId('productDbLoginButton').click()}
-   finally{field.value='';restoring=false}
-  }catch{}
- },{once:true});
- byId('productDbLoginButton').onclick=async()=>{
-   const entered=byId('productDbPassword').value,restore=restoring,keep=productKeep.checked;started=true;
+ async function signIn(entered,{restore=false,until=0}={}){
    if(!entered){adminStatus('Enter administrator password.');return;}
    const button=byId('productDbLoginButton');
-   button.disabled=true;adminStatus('Checking password...');
-   password=entered;
-   try {
-     const result=await request('POST',{action:'verify-password'});
-     if(!result.authenticated)throw Error('Password verification failed');
+   if(button.disabled)return;
+   const keep=productKeep.checked,attempt=++loginAttempt;started=true;
+   button.disabled=true;adminStatus('Checking password…');
+   try{
+     const result=await request('POST',{action:'verify-password'},entered);
+     if(!result.authenticated){const error=Error('Password verification failed');error.status=401;throw error;}
+     if(attempt!==loginAttempt)return;
      byId('productDbPassword').value='';
      let notice='';
-     if(!restore)try{if(keep)await saveLogin(entered);else await storeLogin(null)}catch{notice='Device storage unavailable.'}
-     setAdmin(true);adminStatus(notice);document.dispatchEvent(new Event('product-db-admin-login'));status('Management unlocked.');
-   } catch(e) {
-     password='';setAdmin(false);adminStatus(e.message||'Incorrect administrator password');
-   } finally {button.disabled=false;}
-
+     rememberedUntil=restore?until:0;
+     if(!restore)try{
+       if(keep)rememberedUntil=await saveLogin(entered);
+       else await storeLogin(null);
+     }catch{notice=keep?'Signed in for this visit only. Device storage unavailable.':'Could not clear saved login. Clear site data.';}
+     if(attempt!==loginAttempt)return;
+     signedInPassword=entered;
+     if(!restore)modePreference(true);
+     setAdmin(restore?modePreference():true);
+     adminStatus(notice);
+     if(!restore&&!notice)document.dispatchEvent(new Event('product-db-admin-login'));
+     status(password?'Management unlocked.':'Signed in. Admin mode is off.');
+   }catch(e){
+     if(attempt!==loginAttempt)return;
+     signedInPassword='';rememberedUntil=0;setAdmin(false);
+     if(restore&&(e.status===401||e.status===403)){try{await storeLogin(null)}catch{}}
+     adminStatus(restore?'Saved login could not be verified. Please sign in again.':e.message||'Incorrect administrator password');
+   }finally{button.disabled=false;}
+ }
+ byId('productDbLogin').onsubmit=e=>{e.preventDefault();byId('productDbLoginButton').click()};
+ byId('productDbLoginButton').onclick=()=>signIn(byId('productDbPassword').value);
+ window.addEventListener('load',async()=>{
+   try{
+     const entry=await storeLogin();
+     if(!entry||started)return;
+     if(!Number.isFinite(entry.until)||entry.until<=Date.now()||entry.until>Date.now()+7*86400000){await storeLogin(null);return;}
+     const plain=await rootDB.crypto.subtle.decrypt({name:'AES-GCM',iv:entry.iv},entry.key,entry.data);
+     if(started||byId('productDbPassword').value)return;
+     productKeep.checked=true;
+     await signIn(new TextDecoder().decode(plain),{restore:true,until:entry.until});
+   }catch{}
+ },{once:true});
+ byId('ppProductAdminMode').addEventListener('change',()=>{
+   const enable=byId('ppProductAdminMode').checked;
+   if(!signedInPassword){setAdmin(false);return;}
+   modePreference(enable);setAdmin(enable);adminStatus('');
+   status(enable?'Management unlocked.':'Admin mode disabled. Still signed in.');
+ });
+ byId('productDbLogoutButton').onclick=()=>{
+   started=true;++loginAttempt;productKeep.checked=false;modePreference(null);
+   signedInPassword='';rememberedUntil=0;clearFields();setAdmin(false);
+   adminStatus('Signed out.');status('Management locked.');
+   storeLogin(null).catch(()=>adminStatus('Could not clear saved login. Clear site data.'));
  };
- byId('productDbLogoutButton').onclick=()=>{started=true;productKeep.checked=false;storeLogin(null).catch(()=>adminStatus('Could not clear saved login. Clear site data.'));password='';clearFields();setAdmin(false);adminStatus('Management locked.');status('Management locked.');};
- byId('saveProductDb').onclick=async()=>{
+ byId('toggleAddProduct').onclick=()=>openProductEditor(null,byId('toggleAddProduct'));
+ byId('ppProductEditorForm').onsubmit=async e=>{
+   e.preventDefault();
+   const dialog=byId('ppProductEditorDialog'),button=byId('saveProductDb'),message=byId('ppProductEditorMessage');
+   if(!password||!dialog.open||button.disabled||dialog.classList?.contains('pp-request-closing'))return;
    const description=normalize(byId('productDbDescription').value);
    const barcode=byId('productDbBarcode').value.trim();const quantity=Number(byId('productDbQty').value.trim());
-   if(!description||!/^[0-9]{1,13}$/.test(barcode)||!/^\d{1,3}$/.test(byId('productDbQty').value.trim())){status('Enter description, numeric barcode (up to 13 digits), and quantity (up to 3 digits).');return;}
-   if(products.some(p=>String(p.barcode??'').trim()===barcode&&String(p.id)!==String(editingId))){status('Barcode already exists.');return;}
-   try{await request(editingId===null?'POST':'PUT',{...(editingId===null?{}:{id:editingId}),description,barcode,quantity,expiry_required:byId('productDbExpiryRequired').checked,category:byId('productDbCategory').value});await load();status('Product saved for all devices.');clearFields();}
-   catch(e){status(e.message);}
+   if(!description||!/^[0-9]{1,13}$/.test(barcode)||!/^\d{1,3}$/.test(byId('productDbQty').value.trim())){message.textContent='Enter description, numeric barcode (up to 13 digits), and quantity (up to 3 digits).';return;}
+   if(products.some(p=>String(p.barcode??'').trim()===barcode&&String(p.id)!==String(editingId))){message.textContent='Barcode already exists.';return;}
+   button.disabled=true;message.textContent='';
+   try{
+     await request(editingId===null?'POST':'PUT',{...(editingId===null?{}:{id:editingId}),description,barcode,quantity,expiry_required:byId('productDbExpiryRequired').checked,category:byId('productDbCategory').value});
+   }catch(error){message.textContent=error.message||'Unable to save product.';button.disabled=false;return;}
+   dialog.ppRequestDismiss?.();
+   status('Product saved for all devices.');
+   try{await load();}catch{status('Product saved. Could not refresh the shared catalogue.');}
+   finally{button.disabled=false;}
  };
- byId('clearProductDb').onclick=()=>{clearFields();status('');window.ppActionMotion?.('clearProductDb','clear');};
+ byId('ppProductEditorDialog').addEventListener('close',()=>{clearFields();byId('ppProductEditorMessage').textContent='';});
  setAdmin(false);
 })();
 </script>
@@ -10504,9 +10612,11 @@ document.addEventListener('input', function(event) {
     if(!adminPassword)return;
     const list=el('pendingProductRequests');
     try{
-      const data=await api('GET',null,adminPassword);
+      const credential=adminPassword;
+      const data=await api('GET',null,credential);
+      if(!adminPassword||adminPassword!==credential)return;
       const requests=data.requests||[];list.replaceChildren();
-      el('pendingRequestCount').textContent='('+requests.length+')';
+      el('pendingRequestCount').textContent=String(requests.length);
       if(!requests.length){const p=document.createElement('p');p.className='hint';p.textContent='No pending requests.';list.append(p);}
       for(const request of requests){
         const card=document.createElement('div');card.className='product-request-item';
@@ -10579,16 +10689,14 @@ document.addEventListener('input', function(event) {
         actions.insertBefore(editBtn,actions.children[1]);
         card.append(title,detail,actions);list.append(card);
       }
-    }catch(err){list.textContent='Unable to load requests: '+err.message;}
+    }catch(err){if(adminPassword){el('pendingRequestCount').textContent='!';list.textContent='Unable to load requests: '+err.message;}}
   }
-  el('productDbLoginButton').addEventListener('click',()=>{
-    const entered=el('productDbPassword').value;
-    if(!entered)return;
-    // Existing login verifies password asynchronously. Only reveal requests after success.
-    const listener=()=>{adminPassword=entered;el('productRequestAdmin').hidden=false;refreshPending();};
-    document.addEventListener('product-db-admin-login',listener,{once:true});
+  window.ppSubscribeProductAdminMode(credential=>{
+    adminPassword=credential;
+    el('productRequestAdmin').hidden=!credential;
+    if(credential){el('pendingRequestCount').textContent='…';el('pendingProductRequests').textContent='Loading requests…';refreshPending();}
+    else{el('productRequestAdmin').open=false;el('pendingProductRequests').replaceChildren();el('pendingRequestCount').textContent='0';}
   });
-  el('productDbLogoutButton').addEventListener('click',()=>{adminPassword='';el('productRequestAdmin').hidden=true;});
 })();
 </script>
 <script>
@@ -10908,19 +11016,15 @@ body.theme-dark{--settings-ink:#f1f5f9;--settings-card:#1c2838;--settings-border
 <script>
 (function(){
  // Admin credentials are held in memory only; the login event fires after the input is cleared.
- let verifiedAdminPassword='',candidate='',storageGeneration=0,storageController=null;
+ let verifiedAdminPassword='',storageGeneration=0,storageController=null;
  const adminControls=document.getElementById('basketStorageAdminControls');
  const management=document.getElementById('ppStorageManagement');
  const clearButton=document.getElementById('basketStorageClear');
  const clearStatus=document.getElementById('basketStorageClearStatus');
- const loginButton=document.getElementById('productDbLoginButton');
- loginButton.addEventListener('click',()=>{if(!loginButton.disabled)candidate=document.getElementById('productDbPassword').value;},true);
- new MutationObserver(()=>{if(!loginButton.disabled)candidate='';}).observe(loginButton,{attributes:true,attributeFilter:['disabled']});
- document.addEventListener('product-db-admin-login',()=>{
-   verifiedAdminPassword=candidate;candidate='';adminControls.hidden=management.hidden=!verifiedAdminPassword;
- });
- document.getElementById('productDbLogoutButton').addEventListener('click',()=>{
-   verifiedAdminPassword='';candidate='';adminControls.hidden=management.hidden=true;management.open=false;clearStatus.textContent='';
+ window.ppSubscribeProductAdminMode(credential=>{
+   verifiedAdminPassword=credential;
+   adminControls.hidden=management.hidden=!credential;
+   if(!credential){management.open=false;clearStatus.textContent='';}
  });
  clearButton.addEventListener('click',async()=>{
    if(!verifiedAdminPassword)return;
@@ -11153,7 +11257,7 @@ const PALLET_FIXED_CATEGORY_COLOURS={"aggregates":"#43A1D2","cement":"#2860F4","
  async function call(method,body){
    const headers={apikey:PALLET_SUPABASE_KEY};
    if(body)headers['Content-Type']='application/json';
-   if(method==='POST')headers['x-admin-password']=managementPassword;
+   if(method==='POST'){if(!managementPassword)throw Error('Enable admin mode first.');headers['x-admin-password']=managementPassword;}
    const response=await fetch(url+'?resource=categories',{method,headers,cache:'no-store',signal:window.ppRequestSignal(),...(body?{body:JSON.stringify(body)}:{})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(data.error||'Category operation failed');
@@ -11201,12 +11305,10 @@ const PALLET_FIXED_CATEGORY_COLOURS={"aggregates":"#43A1D2","cement":"#2860F4","
    try{await call('POST',{action:'add',name});$('newCategoryName').value='';await refresh();status('Category added.');}
    catch(e){status(e.message)}finally{button.disabled=false}
  };
- $('productDbLoginButton').addEventListener('click',()=>{
-   const entered=$('productDbPassword').value;
-   if(!entered)return;
-   document.addEventListener('product-db-admin-login',()=>{managementPassword=entered;refresh().catch(e=>status(e.message))},{once:true});
- },true);
- $('productDbLogoutButton').addEventListener('click',()=>{managementPassword='';});
+ window.ppSubscribeProductAdminMode(credential=>{
+   managementPassword=credential;
+   if(credential)refresh().catch(e=>status(e.message));
+ });
  window.ppCatalogue.start();
 })();
 </script>
@@ -13188,7 +13290,7 @@ body.stock-count-page #singleDatabaseInline,body.settings-page #singleDatabaseIn
  const setExpanded=open=>{wrapper.classList.toggle('pp-db-collapsed',!open);summary.setAttribute('aria-expanded',String(open));};
  setExpanded(false);
  summary.addEventListener('click',()=>setExpanded(summary.getAttribute('aria-expanded')!=='true'));
- wrapper.addEventListener('click',e=>{if(e.target.closest?.('#toggleProductRequest'))setExpanded(true);},true);
+ wrapper.addEventListener('click',e=>{if(e.target.closest?.('#toggleProductRequest,#toggleAddProduct'))setExpanded(true);},true);
  const outer=document.createElement('div');outer.id='ppDatabaseHeadingWrap';
  const menu=document.createElement('button');menu.type='button';menu.id='ppDatabaseOptions';menu.setAttribute('aria-label','Database options');menu.setAttribute('aria-haspopup','dialog');menu.setAttribute('aria-controls','ppDatabaseOptionsSheet');menu.setAttribute('aria-expanded','false');menu.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
  const dialog=panel.querySelector('#ppDatabaseOptionsSheet');
@@ -13198,10 +13300,17 @@ body.stock-count-page #singleDatabaseInline,body.settings-page #singleDatabaseIn
  if(toggle){toggle.hidden=true;}
  document.getElementById('productDatabaseBody').hidden=false;
  document.getElementById('menuProductDatabase').hidden=true;
- // Database is now an inline Single form feature, never a separate page.
- const single=document.getElementById('singleTab');
- const otherTabs=['multiTab','locationTab','otherTab','labelTab'].map(id=>document.getElementById(id)).filter(Boolean);
- function sync(){const onSingle=single?.classList.contains('active');const onPage=!document.body.matches('.stock-count-page,.settings-page,.handover-page,.tasks-page,.bay-labels-page');const show=onSingle&&onPage;wrapper.style.display=show?'':'none';outer.hidden=!show;if(show){panel.hidden=false;document.getElementById('productDatabaseBody').hidden=false;}else if(dialog.open)dialog.close();}
+ // One shared inline database for Single and Multi pallet notes.
+ const single=document.getElementById('singleTab'),multi=document.getElementById('mixedTab');
+ const otherTabs=['mixedTab','locationTab','otherTab','soldTab','pendingTab','valsparTab'].map(id=>document.getElementById(id)).filter(Boolean);
+ function sync(){
+   const onDocket=single?.classList.contains('active')||multi?.classList.contains('active');
+   const onPage=!document.body.matches('.stock-count-page,.settings-page,.handover-page,.tasks-page,.bay-labels-page,.pp-basket-view');
+   const show=onDocket&&onPage;
+   wrapper.style.display=show?'':'none';outer.hidden=!show;
+   if(show){panel.hidden=false;document.getElementById('productDatabaseBody').hidden=false;window.ppSyncDatabaseQuickActions?.();}
+   else for(const sheet of [dialog,...panel.querySelectorAll('dialog[open]')])if(sheet.open)sheet.close();
+ }
  [single,...otherTabs].forEach(el=>el?.addEventListener('click',()=>requestAnimationFrame(sync)));
  const tabs=document.querySelector('main > .tabs');
  if(tabs)new MutationObserver(sync).observe(tabs,{attributes:true,subtree:true,attributeFilter:['class']});
@@ -16477,18 +16586,18 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 /* pp-feedback-style-v363 */
 
 @media screen{
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) [hidden],#feedbackSettingsCard [hidden],#ppIssueAdmin[hidden],#ppIssueAdmin [hidden]{display:none!important}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-feedback-row{display:flex;align-items:center;gap:14px;justify-content:space-between}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-feedback-row>div{flex:1;min-width:0}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-feedback-help,#feedbackSettingsCard .pp-feedback-help,#ppIssueAdmin .pp-feedback-help{font-size:13px;line-height:1.45;color:var(--v3-muted,var(--muted));margin:5px 0 10px;overflow-wrap:anywhere}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-feedback-help:empty,#feedbackSettingsCard .pp-feedback-help:empty,#ppIssueAdmin .pp-feedback-help:empty{display:none}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch{position:relative;display:block!important;width:48px;height:28px;flex:0 0 48px;margin:0!important;cursor:pointer}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch input{position:absolute!important;inset:0!important;width:48px!important;height:28px!important;margin:0!important;opacity:0!important;z-index:1;cursor:pointer}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch span{position:absolute;inset:0;background:var(--v3-surface2,#252527);border:1px solid var(--v3-line,#48484b);border-radius:99px;transition:background var(--pp-accent-colour-transition,.18s) ease;pointer-events:none}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch span:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch input:checked+span{background:var(--v3-accent,var(--user-accent,#3478f6));border-color:transparent}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch input:checked+span:after{transform:translateX(20px)}
-:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch input:focus-visible+span{outline:2px solid var(--v3-accent,#3478f6);outline-offset:3px}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) [hidden],#feedbackSettingsCard [hidden],#ppIssueAdmin[hidden],#ppIssueAdmin [hidden]{display:none!important}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-feedback-row{display:flex;align-items:center;gap:14px;justify-content:space-between}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-feedback-row>div{flex:1;min-width:0}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-feedback-help,#feedbackSettingsCard .pp-feedback-help,#ppIssueAdmin .pp-feedback-help{font-size:13px;line-height:1.45;color:var(--v3-muted,var(--muted));margin:5px 0 10px;overflow-wrap:anywhere}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-feedback-help:empty,#feedbackSettingsCard .pp-feedback-help:empty,#ppIssueAdmin .pp-feedback-help:empty{display:none}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch{position:relative;display:block!important;width:48px;height:28px;flex:0 0 48px;margin:0!important;cursor:pointer}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch input{position:absolute!important;inset:0!important;width:48px!important;height:28px!important;margin:0!important;opacity:0!important;z-index:1;cursor:pointer}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch span{position:absolute;inset:0;background:var(--v3-surface2,#252527);border:1px solid var(--v3-line,#48484b);border-radius:99px;transition:background var(--pp-accent-colour-transition,.18s) ease;pointer-events:none}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch span:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .18s ease}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch input:checked+span{background:var(--v3-accent,var(--user-accent,#3478f6));border-color:transparent}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch input:checked+span:after{transform:translateX(20px)}
+:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch input:focus-visible+span{outline:2px solid var(--v3-accent,#3478f6);outline-offset:3px}
 #feedbackSettingsCard #ppReportToggle,#ppIssueAdmin #ppIssueRefresh{width:100%;margin-top:10px}
 #feedbackSettingsCard #ppIssueForm{margin-top:16px;display:grid;gap:8px}
 #feedbackSettingsCard #ppIssueForm :is(select,textarea){width:100%;box-sizing:border-box;font-size:16px;min-height:44px;background:var(--v3-field);color:var(--v3-text);border:1px solid var(--v3-line);border-radius:12px;padding:12px}
@@ -16499,7 +16608,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
 #ppIssueAdmin .pp-issue-item{padding:12px;border:1px solid var(--v3-line);border-radius:12px;background:var(--v3-surface2);overflow-wrap:anywhere}
 #ppIssueAdmin .pp-issue-description{white-space:pre-wrap;margin:8px 0 12px;line-height:1.4}
 #ppIssueAdmin .pp-issue-item button{width:100%}
-@media(prefers-reduced-motion:reduce){:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch span,:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings) .pp-haptic-switch span:after{transition:none}}
+@media(prefers-reduced-motion:reduce){:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch span,:is(#hapticSettingsCard,#actionSoundsSettingsCard,#reducedMotionSettingsCard,#ppSecretSettings,#ppBottomNavSetting,#ppPageVisibilitySettings,#settingsAdminLogout) .pp-haptic-switch span:after{transition:none}}
 }
 
 </style>
@@ -16578,18 +16687,17 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.46';
+ const version='4.24.50';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
  form.addEventListener('submit',async e=>{e.preventDefault();if(send.disabled)return;const area=by('ppIssueArea').value,description=by('ppIssueDescription').value.trim();if(!area||description.length<5){status.textContent='Choose a page and describe the issue.';return;}send.disabled=true;by('ppIssueCancel').disabled=true;open.disabled=true;status.textContent='Submitting report…';try{const r=await api('POST',{area,description,version});if(r.ok!==true)throw Error('Report was not confirmed');form.reset();setForm(false);status.textContent='Issue reported successfully. Thank you.';}catch(err){status.textContent='Could not submit report: '+err.message;}finally{send.disabled=false;by('ppIssueCancel').disabled=false;open.disabled=false}});
- const admin=by('ppIssueAdmin'),list=by('ppIssueList'),adminStatus=by('ppIssueAdminStatus'),refresh=by('ppIssueRefresh'),pager=by('ppIssuePager'),prev=by('ppIssuePrev'),next=by('ppIssueNext');let adminPassword='',candidate='',offset=0,seq=0;
- // Existing login clears the password field before dispatching its success event.
- by('productDbLoginButton').addEventListener('click',()=>{candidate=by('productDbPassword').value},true);
- new MutationObserver(()=>{if(!by('productDbLoginButton').disabled)candidate=''}).observe(by('productDbLoginButton'),{attributes:true,attributeFilter:['disabled']});
- document.addEventListener('product-db-admin-login',()=>{adminPassword=candidate;candidate='';if(!adminPassword)return;admin.hidden=false;offset=0;load()});
- function logout(){seq++;candidate='';adminPassword='';admin.hidden=true;list.replaceChildren();adminStatus.textContent='';pager.hidden=true;refresh.disabled=false;}
- by('productDbLogoutButton').addEventListener('click',logout);
+ const admin=by('ppIssueAdmin'),list=by('ppIssueList'),adminStatus=by('ppIssueAdminStatus'),refresh=by('ppIssueRefresh'),pager=by('ppIssuePager'),prev=by('ppIssuePrev'),next=by('ppIssueNext');let adminPassword='',offset=0,seq=0;
+ function logout(){seq++;adminPassword='';admin.hidden=true;list.replaceChildren();adminStatus.textContent='';pager.hidden=true;refresh.disabled=false;}
+ window.ppSubscribeProductAdminMode(credential=>{
+   if(!credential){logout();return;}
+   adminPassword=credential;admin.hidden=false;offset=0;load();
+ });
  async function load(){if(!adminPassword)return;const token=++seq;refresh.disabled=true;prev.disabled=true;next.disabled=true;adminStatus.textContent='Loading reports…';try{const data=await api('GET',undefined,adminPassword,offset);if(token!==seq||!adminPassword)return;if(!Array.isArray(data.reports))throw Error('Invalid response');list.replaceChildren();if(!data.reports.length)list.textContent='No reports found.';for(const r of data.reports){const row=document.createElement('div');row.className='pp-issue-item';const title=document.createElement('strong');title.textContent=r.area+(r.resolved?' · Resolved':' · Open');const meta=document.createElement('p');meta.className='pp-feedback-help';meta.textContent=new Date(r.created_at).toLocaleString('en-GB')+' · v'+r.app_version;const desc=document.createElement('p');desc.className='pp-issue-description';desc.textContent=r.description;const btn=document.createElement('button');btn.type='button';btn.className='action';btn.textContent=r.resolved?'Reopen issue':'Mark resolved';btn.onclick=async()=>{if(!adminPassword)return;btn.disabled=true;const oldToken=seq;try{await api('PATCH',{id:r.id,resolved:!r.resolved},adminPassword);if(oldToken===seq&&adminPassword){offset=0;await load()}}catch(e){if(oldToken===seq)adminStatus.textContent=e.message}finally{btn.disabled=false}};row.append(title,meta,desc,btn);list.append(row)}pager.hidden=offset===0&&!data.more;prev.disabled=offset===0;next.disabled=!data.more;adminStatus.textContent='';}catch(e){if(token===seq)adminStatus.textContent='Could not load reports: '+e.message;}finally{if(token===seq)refresh.disabled=false}}
  refresh.addEventListener('click',()=>{offset=0;load()});prev.addEventListener('click',()=>{offset=Math.max(0,offset-50);load()});next.addEventListener('click',()=>{offset+=50;load()});
  by('menuSettings').addEventListener('click',()=>{if(adminPassword){offset=0;load()}});
@@ -16891,11 +16999,11 @@ html body.v3-app.theme-dark #productDatabasePanel :is(.category-row,.product-db-
 html body.v3-app.theme-dark #productDatabasePanel :is(.hint,.product-db-meta,.product-db-meta>div) {color:var(--pp-admin-muted)!important;-webkit-text-fill-color:var(--pp-admin-muted)!important;}
 html body.v3-app.theme-dark #productDatabasePanel :is(.product-db-name,.product-db-name>strong,.product-db-name>div:not(.hint),.product-request-item>strong,.product-request-item>div:not(.actions),.category-row>strong,.pending-request-edit label) {color:var(--v3-text)!important;}
 html body.v3-app.theme-dark #productDatabasePanel :is(.product-db-category>summary,.product-db-category>summary:hover) {background:var(--v3-surface2)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;box-shadow:none!important;}
-html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryAdminPanel,#productRequestAdmin,#productDbList,.database-admin-login-panel) button:not(.primary) {
+html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryAdminPanel,#productRequestAdmin,#productDbList,.database-admin-login-panel) button:not(.primary,#ppProductEditorClose) {
   background:var(--v3-surface2)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;box-shadow:none!important;
 }
 html body.v3-app.theme-dark #productDatabasePanel :is(#productDbAdmin,#categoryAdminPanel,#productRequestAdmin,.database-admin-login-panel) :is(input:not([type=checkbox]):not([type=hidden]),select,textarea) {
-  background:var(--v3-field)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;
+  background-color:var(--v3-field)!important;border-color:var(--v3-line)!important;color:var(--v3-text)!important;
 }
 
 /* pp-recent-labels-v392 */
@@ -17288,37 +17396,39 @@ html body #productDatabasePanel #ppProductDbSearchStatus{margin:0 0 10px!importa
 
 /* pp-product-request-modal-style */
 
-html body #productDatabasePanel #ppProductRequestDialog:not([open]),#ppProductRequestFeedback[hidden]{display:none!important;}
+html body #productDatabasePanel :is(#ppProductRequestDialog,#ppProductEditorDialog):not([open]),#ppProductRequestFeedback[hidden]{display:none!important;}
 html body.v3-app #productDatabasePanel .product-request-section:not([hidden]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;}
-html body.v3-app #productDatabasePanel #toggleProductRequest{width:100%!important;min-height:48px!important;margin:0!important;box-sizing:border-box!important;background:var(--pp-accent-fill,var(--v3-accent)) border-box no-repeat!important;border-color:var(--pp-gradient-border,var(--v3-accent))!important;color:#fff!important;}
-html body.v3-app #productDatabasePanel #ppProductRequestDialog{box-sizing:border-box;position:fixed!important;inset:auto 0 var(--pp-request-bottom,0px)!important;margin:0 auto!important;width:min(100%,560px)!important;max-width:none!important;max-height:85vh;max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top) - 12px),var(--pp-request-viewport,100dvh));padding:0!important;border:0!important;border-radius:24px 24px 0 0!important;background:var(--v3-surface,#1c1c1e)!important;color:var(--v3-text,#f5f5f7)!important;box-shadow:none!important;overflow:auto;overscroll-behavior:contain;transform:translateY(var(--pp-request-drag,0px));}
-#ppProductRequestDialog::backdrop{background:rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-#ppProductRequestDialog[open]{animation:ppRequestSheetIn var(--pp-motion-sheet) var(--pp-motion-ease) both;}
-#ppProductRequestDialog[open].pp-request-dragging{animation:none!important;transition:none!important;}
-#ppProductRequestDialog[open].pp-request-settle{animation:none!important;transition:transform var(--pp-motion-settle) var(--pp-motion-ease)!important;}
-#ppProductRequestDialog[open].pp-request-closing{animation:ppRequestSheetOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both!important;transition:none!important;}
-#ppProductRequestDialog.pp-request-closing::backdrop{animation:ppAccountBackdropOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both;}
-#ppProductRequestDialog.pp-request-closing .pp-request-modal-inner{pointer-events:none;}
-#ppProductRequestDialog .pp-request-modal-inner{padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;min-width:0;}
-#ppProductRequestDialog .pp-request-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;min-height:44px;touch-action:none;}
-html body.v3-app #singleDatabaseInline #productDatabasePanel #ppProductRequestTitle,html body.v3-app #productDatabasePanel #ppProductRequestTitle{margin:0!important;padding:0!important;border:0!important;min-width:0;flex:1;font-size:18px!important;font-weight:700!important;line-height:1.2!important;text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;outline:none!important;}
-html body.v3-app #productDatabasePanel #ppProductRequestClose{display:grid!important;place-items:center;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--v3-text)!important;}
-#ppProductRequestClose svg{width:21px;height:21px;pointer-events:none;}
-#ppProductRequestDialog #productRequestMessage:empty{display:none!important;}
-#ppProductRequestDialog #productRequestMessage{margin:12px 0 0!important;overflow-wrap:anywhere;}
+html body.v3-app #productDatabasePanel :is(#toggleProductRequest,#toggleAddProduct){width:100%!important;min-height:48px!important;margin:0!important;box-sizing:border-box!important;background:var(--pp-accent-fill,var(--v3-accent)) border-box no-repeat!important;border-color:var(--pp-gradient-border,var(--v3-accent))!important;color:#fff!important;}
+html body.v3-app #productDatabasePanel :is(#ppProductRequestDialog,#ppProductEditorDialog){box-sizing:border-box;position:fixed!important;inset:auto 0 var(--pp-request-bottom,0px)!important;margin:0 auto!important;width:min(100%,560px)!important;max-width:none!important;max-height:85vh;max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top) - 12px),var(--pp-request-viewport,100dvh));padding:0!important;border:0!important;border-radius:24px 24px 0 0!important;background:var(--v3-surface,#1c1c1e)!important;color:var(--v3-text,#f5f5f7)!important;box-shadow:none!important;overflow:auto;overscroll-behavior:contain;transform:translateY(var(--pp-request-drag,0px));}
+:is(#ppProductRequestDialog,#ppProductEditorDialog)::backdrop{background:rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog)[open]{animation:ppRequestSheetIn var(--pp-motion-sheet) var(--pp-motion-ease) both;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog)[open].pp-request-dragging{animation:none!important;transition:none!important;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog)[open].pp-request-settle{animation:none!important;transition:transform var(--pp-motion-settle) var(--pp-motion-ease)!important;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog)[open].pp-request-closing{animation:ppRequestSheetOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both!important;transition:none!important;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog).pp-request-closing::backdrop{animation:ppAccountBackdropOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog).pp-request-closing .pp-request-modal-inner{pointer-events:none;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog) .pp-request-modal-inner{padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;min-width:0;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog) .pp-request-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;min-height:44px;touch-action:none;}
+html body.v3-app #singleDatabaseInline #productDatabasePanel :is(#ppProductRequestTitle,#ppProductEditorTitle),html body.v3-app #productDatabasePanel :is(#ppProductRequestTitle,#ppProductEditorTitle){margin:0!important;padding:0!important;border:0!important;min-width:0;flex:1;font-size:18px!important;font-weight:700!important;line-height:1.2!important;text-transform:none!important;letter-spacing:0!important;color:var(--v3-text)!important;outline:none!important;}
+html body.v3-app #productDatabasePanel :is(#ppProductRequestClose,#ppProductEditorClose){display:grid!important;place-items:center;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--v3-text)!important;}
+:is(#ppProductRequestClose,#ppProductEditorClose) svg{width:21px;height:21px;pointer-events:none;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog) :is(#productRequestMessage,#ppProductEditorMessage):empty{display:none!important;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog) :is(#productRequestMessage,#ppProductEditorMessage){margin:12px 0 0!important;overflow-wrap:anywhere;}
 #ppProductRequestFeedback{margin:10px 0 0!important;}
 @keyframes ppRequestSheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes ppRequestSheetOut{from{transform:var(--pp-sheet-exit-transform,translateY(var(--pp-request-drag,0px)))}to{transform:translateY(100%)}}
-@media(max-width:360px){#ppProductRequestDialog .pp-request-modal-inner{padding:14px 14px calc(14px + env(safe-area-inset-bottom));}html body #singleDatabaseInline #ppProductRequestDialog .request-barcode-row{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:8px!important;}}
-@media(prefers-reduced-motion:reduce){#ppProductRequestDialog,#ppProductRequestDialog::backdrop{animation:none!important;transition:none!important;}}
-html[data-pp-reduced-motion] #ppProductRequestDialog,html[data-pp-reduced-motion] #ppProductRequestDialog::backdrop{animation:none!important;transition:none!important;}
-@media print{#ppProductRequestDialog{display:none!important;}}
+@media(max-width:360px){:is(#ppProductRequestDialog,#ppProductEditorDialog) .pp-request-modal-inner{padding:14px 14px calc(14px + env(safe-area-inset-bottom));}html body #singleDatabaseInline :is(#ppProductRequestDialog,#ppProductEditorDialog) .request-barcode-row{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:8px!important;}}
+@media(prefers-reduced-motion:reduce){:is(#ppProductRequestDialog,#ppProductEditorDialog),:is(#ppProductRequestDialog,#ppProductEditorDialog)::backdrop{animation:none!important;transition:none!important;}}
+html[data-pp-reduced-motion] :is(#ppProductRequestDialog,#ppProductEditorDialog),html[data-pp-reduced-motion] :is(#ppProductRequestDialog,#ppProductEditorDialog)::backdrop{animation:none!important;transition:none!important;}
+@media print{:is(#ppProductRequestDialog,#ppProductEditorDialog){display:none!important;}}
 
 </style>
 <script id="pp-product-request-modal-script">
 (function(){
- const dialog=document.getElementById('ppProductRequestDialog'),trigger=document.getElementById('toggleProductRequest'),close=document.getElementById('ppProductRequestClose'),submit=document.getElementById('submitProductRequest'),feedback=document.getElementById('ppProductRequestFeedback');
- if(!dialog||!trigger||!close||!submit||!feedback)return;
+ function install(dialogId,triggerId,closeId,submitId,feedbackId){
+ const dialog=document.getElementById(dialogId),trigger=document.getElementById(triggerId),close=document.getElementById(closeId),submit=document.getElementById(submitId),feedback=feedbackId&&document.getElementById(feedbackId);
+ if(!dialog||!trigger||!close||!submit)return;
+ let opener=trigger;
  const head=dialog.querySelector('.pp-request-modal-heading');
  let timer=0,drag=null,backdropDown=false;
  const reduced=()=>window.ppReducedMotion?.matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17326,18 +17436,22 @@ html[data-pp-reduced-motion] #ppProductRequestDialog,html[data-pp-reduced-motion
  function finish(){clearTimeout(timer);if(dialog.open)dialog.close();}
  function dismiss(force=false){if(!dialog.open||dialog.classList.contains('pp-request-closing')||(!force&&submit.disabled))return;if(reduced()){finish();return;}window.ppMotion.exitSheet(dialog,'request');timer=setTimeout(finish,window.ppMotion.timing.sheetOut);}
  dialog.ppRequestDismiss=()=>dismiss(true);
- trigger.addEventListener('click',()=>{if(dialog.open||trigger.closest('[hidden]'))return;feedback.hidden=true;dialog.showModal();trigger.setAttribute('aria-expanded','true');size();});
+ dialog.ppOpen=(source=trigger)=>{if(dialog.open||trigger.closest('[hidden]')||submit.disabled)return;opener=source;if(feedback)feedback.hidden=true;dialog.showModal();trigger.setAttribute('aria-expanded','true');size();};
+ if(feedbackId)trigger.addEventListener('click',()=>dialog.ppOpen(trigger));
  close.addEventListener('click',()=>dismiss());
  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
  dialog.addEventListener('pointerdown',e=>{backdropDown=e.target===dialog;});
  dialog.addEventListener('click',e=>{if(backdropDown&&e.target===dialog)dismiss();backdropDown=false;});
- dialog.addEventListener('close',()=>{clearTimeout(timer);drag=null;backdropDown=false;dialog.classList.remove('pp-request-closing','pp-request-dragging','pp-request-settle');for(const key of ['--pp-request-viewport','--pp-request-bottom','--pp-request-drag'])dialog.style.removeProperty(key);trigger.setAttribute('aria-expanded','false');if(!trigger.closest('[hidden]'))trigger.focus({preventScroll:true});});
+ dialog.addEventListener('close',()=>{clearTimeout(timer);drag=null;backdropDown=false;dialog.classList.remove('pp-request-closing','pp-request-dragging','pp-request-settle');for(const key of ['--pp-request-viewport','--pp-request-bottom','--pp-request-drag'])dialog.style.removeProperty(key);trigger.setAttribute('aria-expanded','false');if(opener?.isConnected&&!opener.closest('[hidden]'))opener.focus({preventScroll:true});else if(!trigger.closest('[hidden]'))trigger.focus({preventScroll:true});opener=trigger;});
  head.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||e.target.closest('button')||dialog.scrollTop>0||reduced()||submit.disabled||dialog.classList.contains('pp-request-closing'))return;drag={id:e.pointerId,y:e.clientY,t:performance.now(),dy:0};drag.base=window.ppMotion.beginSheetDrag(dialog,'request');head.setPointerCapture(e.pointerId);});
  head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dy=e.clientY-drag.y;if(drag.dy>4||dialog.classList.contains('pp-request-dragging')){dialog.classList.add('pp-request-dragging');dialog.style.setProperty('--pp-request-drag',Math.max(0,(drag.base||0)+drag.dy)+'px');}});
  function end(e,cancel){if(!drag||e.pointerId!==drag.id)return;const dy=drag.dy,elapsed=performance.now()-drag.t;drag=null;if(!cancel&&!submit.disabled&&(dy>90||(dy>35&&dy/Math.max(1,elapsed)>.55)))dismiss();else{window.ppMotion.settleSheet(dialog,'request');}}
  head.addEventListener('pointerup',e=>end(e,false));head.addEventListener('pointercancel',e=>end(e,true));head.addEventListener('lostpointercapture',e=>end(e,true));
  window.visualViewport?.addEventListener('resize',size);window.visualViewport?.addEventListener('scroll',size);
  new MutationObserver(()=>{if(trigger.closest('[hidden]')&&dialog.open)dialog.close();}).observe(trigger.parentElement,{attributes:true,attributeFilter:['hidden']});
+ }
+ install('ppProductRequestDialog','toggleProductRequest','ppProductRequestClose','submitProductRequest','ppProductRequestFeedback');
+ install('ppProductEditorDialog','toggleAddProduct','ppProductEditorClose','saveProductDb',null);
 })();
 </script>
 <style>
@@ -17623,7 +17737,7 @@ html[data-pp-reduced-motion] #ppDatabaseOptionsSheet,html[data-pp-reduced-motion
  const reduced=()=>window.ppReducedMotion?.matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function close(){clearTimeout(timer);if(d.open)d.close();}
  function dismiss(){if(!d.open||d.classList.contains('pp-db-closing'))return;if(reduced()){close();return;}window.ppMotion.exitSheet(d,'db');timer=setTimeout(close,window.ppMotion.timing.sheetOut);}
- menu.addEventListener('click',()=>{if(d.open)return;admin.open=false;by('ppDatabaseAdminStatus').textContent='';d.showModal();menu.setAttribute('aria-expanded','true');});
+ menu.addEventListener('click',()=>{if(d.open)return;admin.open= !by('settingsAdminLogout').hidden;d.showModal();menu.setAttribute('aria-expanded','true');});
  by('ppDatabaseOptionsClose').addEventListener('click',dismiss);
  d.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
  d.addEventListener('close',()=>{clearTimeout(timer);drag=null;backdrop=false;d.classList.remove('pp-db-closing','pp-db-dragging','pp-db-settle');d.style.removeProperty('--pp-db-drag');menu.setAttribute('aria-expanded','false');if(!login.disabled)password.value='';});
@@ -17645,14 +17759,14 @@ html[data-pp-reduced-motion] #ppDatabaseOptionsSheet,html[data-pp-reduced-motion
   right:auto!important;bottom:auto!important;width:var(--pp-sheet-lock-width)!important;
   overflow:hidden!important;overscroll-behavior:none!important;
  }
- html[data-pp-sheet-scroll-lock] :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog)[open],
+ html[data-pp-sheet-scroll-lock] :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog)[open],
  html[data-pp-sheet-scroll-lock] #ppDatabaseOptionsSheet {overscroll-behavior:contain!important;}
 }
 </style>
 <script id="pp-sheet-scroll-lock-script-v511">
 (function(){
  'use strict';
- const ids=['ppDatabaseOptionsSheet','ppProductRequestDialog'];
+ const ids=['ppDatabaseOptionsSheet','ppProductRequestDialog','ppProductEditorDialog'];
  const sheets=ids.map(id=>document.getElementById(id)).filter(Boolean);
  const root=document.documentElement, body=document.body;
  let locked=null, printing=false;
@@ -17765,10 +17879,10 @@ html body .pp-sml-sign .pp-label-location-number{font-size:3.5mm!important;line-
   /* If WebKit exposes the bottom strip as the root background, match the
      full-width open sheet rather than leaving the black page colour there. */
   @media (max-width:560px) and (orientation:portrait) {
-    html[data-pp-ios-home-screen]:has(body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog)[open]) {
+    html[data-pp-ios-home-screen]:has(body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog)[open]) {
       background-color:#1c1c1e!important;
     }
-    html[data-pp-ios-home-screen]:has(body.v3-app.theme-light :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog)[open]) {
+    html[data-pp-ios-home-screen]:has(body.v3-app.theme-light :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog)[open]) {
       background-color:#fff!important;
     }
   }
@@ -18989,6 +19103,53 @@ html[data-pp-reduced-motion] :is(.pp-basket-flight,.pp-basket-flight-destination
  }
 }
 @media print{#ppMultiProductLookup,.pp-multi-lookup-trigger{display:none!important}}
+</style>
+<style id="pp-admin-mode-v447">
+@media screen {
+html body.v3-app #ppDatabaseOptionsSheet .pp-admin-mode-row{display:flex!important;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:4px 2px;margin:6px 0 8px;border-bottom:1px solid var(--v3-line,#48484b);}
+html body.v3-app #ppDatabaseOptionsSheet .pp-admin-mode-row>label:first-child{font:600 14px/1.4 system-ui!important;color:var(--v3-text)!important;letter-spacing:normal!important;text-transform:none!important;width:auto!important;margin:0!important;}
+html body.v3-app #ppDatabaseOptionsSheet .pp-admin-mode-row .pp-haptic-switch{min-width:48px!important;min-height:28px!important;padding:0!important;}
+html body.v3-app #ppDatabaseOptionsSheet .pp-admin-mode-row .pp-haptic-switch input{min-width:0!important;min-height:0!important;}
+}
+</style>
+<style id="pp-admin-product-sheet-v448">
+@media screen {
+html body.v3-app #productDatabasePanel #productDbAdmin:not([hidden]){margin:0 0 12px!important;}
+html body.v3-app #productDatabasePanel #ppProductEditorForm{display:grid!important;gap:12px;min-width:0;}
+html body.v3-app #productDatabasePanel #ppProductEditorForm label{min-width:0;margin:0!important;}
+html body.v3-app #productDatabasePanel #ppProductEditorForm .request-description-row{width:100%;min-width:0;}
+html body.v3-app #productDatabasePanel #ppProductEditorForm .request-barcode-row{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important;gap:10px!important;}
+html body.v3-app #productDatabasePanel #ppProductEditorForm .request-barcode-row input{box-sizing:border-box;min-width:0;width:100%!important;}
+html body.v3-app #productDatabasePanel #ppProductEditorForm .product-manager-fields{margin:0!important;}
+html body.v3-app #productDatabasePanel #ppProductEditorForm #saveProductDb{width:100%!important;margin:0!important;}
+html body.v3-app #productDatabasePanel #productRequestAdmin[hidden]{display:none!important;}
+html body.v3-app #productDatabasePanel #productRequestAdmin:not([hidden]){display:block!important;border:1px solid var(--v3-line,#48484b)!important;background:var(--v3-surface2,#252527)!important;border-radius:var(--v3-radius,14px)!important;margin:0 0 16px!important;padding:0!important;overflow:hidden;box-shadow:none!important;}
+html body.v3-app #productDatabasePanel #productRequestAdmin>summary{display:flex!important;align-items:center;gap:10px;min-height:52px;padding:12px 14px!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--v3-text)!important;cursor:pointer;list-style:none;font-size:15px!important;text-transform:none!important;}
+#productRequestAdmin>summary::-webkit-details-marker{display:none;}
+#productRequestAdmin>summary::before,#productRequestAdmin>summary::after{content:none!important;display:none!important;}
+#productRequestAdmin .pp-pending-count{margin-left:auto;flex:none;font-weight:700;}
+#productRequestAdmin .pp-pending-chevron{width:19px;height:19px;flex:none;transition:transform .2s ease;}
+#productRequestAdmin[open] .pp-pending-chevron{transform:rotate(180deg);}
+#productRequestAdmin:not([open])>#pendingProductRequests{display:none!important;}
+#pendingProductRequests{padding:0 12px 12px;}
+#pendingProductRequests>.hint{margin:4px 2px 0!important;}
+}
+@media screen{
+html body.v3-app #productDatabasePanel #productDbAdmin #ppProductEditorDialog #ppProductEditorClose,
+html body.v3-app #productDatabasePanel #productDbAdmin #ppProductEditorDialog #ppProductEditorClose:is(:hover,:active,:focus){
+ background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+}
+html body.v3-app #productDatabasePanel #ppProductEditorForm>label.expiry-toggle{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;
+}
+html body.v3-app #productDatabasePanel #ppProductEditorForm>label.expiry-toggle>input{
+ flex:0 0 24px!important;width:24px!important;height:24px!important;min-width:24px!important;margin:0!important;
+}
+html body.v3-app #productDatabasePanel #ppProductEditorForm>label.expiry-toggle>span{
+ display:inline!important;width:auto!important;margin:0!important;line-height:1.3!important;
+}
+}
+@media print{#ppProductEditorDialog,#productDbAdmin,#productRequestAdmin{display:none!important;}}
 </style>
 </body>
 </html>
