@@ -6627,11 +6627,34 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <button class="action" id="ppBasketAddDocket" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>Add a docket</span></button>
 </div>
 
-<div id="cloudBasketCodeBox" style="display:none;margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc">
-<div style="font-weight:700">Your basket code</div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><strong id="cloudBasketCode" style="font-size:20px;letter-spacing:1px;overflow-wrap:anywhere"></strong><button class="action" id="copyCloudBasketCodeButton" type="button">Copy code</button></div>
-<button class="action" type="button" id="ppBasketQrToggle" aria-expanded="false">Show QR code</button><div id="ppBasketQr" hidden></div>
-<p class="hint" style="margin:6px 0 0">Scan or enter this code on another device to resume. Anyone with the code can access and edit this basket.</p>
+<div id="cloudBasketCodeBox" style="display:none" data-saved-state="clean">
+  <button id="ppBasketQrToggle" class="pp-basket-code-toggle" type="button" aria-expanded="false" aria-controls="ppBasketCodeDetails">
+    <span class="pp-basket-code-leading">
+      <span class="pp-basket-code-icon" aria-hidden="true">
+        <svg class="pp-code-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+        <svg class="pp-code-dirty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg>
+      </span>
+      <span class="pp-basket-code-words">
+        <strong id="ppBasketCodeStatus">Saved online</strong>
+        <span>Basket code</span>
+      </span>
+    </span>
+    <span class="pp-basket-code-trailing">
+      <strong id="cloudBasketCode"></strong>
+      <svg class="pp-basket-code-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </span>
+  </button>
+  <div id="ppBasketCodeDetails" hidden inert>
+    <div class="pp-basket-code-share">
+      <div id="ppBasketQr"></div>
+      <div class="pp-basket-code-share-words">
+        <strong>Scan to resume</strong>
+        <button class="action" id="copyCloudBasketCodeButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy code</span></button>
+      </div>
+    </div>
+    <p class="hint pp-basket-code-warning" id="ppBasketCodeWarning" hidden>Save changes before sharing the latest version of this basket.</p>
+    <p class="hint pp-basket-code-privacy">Anyone with this code can access and edit the saved basket.</p>
+  </div>
 </div>
 <p class="hint" id="cloudBasketStatus" role="status" style="margin:8px 0"></p>
 <form id="ppBasketResumeForm" hidden><label for="ppBasketResumeCode">Basket code</label><input id="ppBasketResumeCode" type="text" placeholder="BQ-12345" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="16"><button class="action primary" id="ppBasketResumeSubmit" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2M3 19l3-9h16l-3 9z"/></svg><span>Resume basket</span></button></form>
@@ -8408,6 +8431,10 @@ const BasketState = (()=>{
     byId('saveCloudBasketButton').disabled=!n||busy||printing;byId('resumeCloudBasketButton').disabled=busy||printing;byId('clearBasketButton').disabled=!n||busy||printing;
     const status=byId('ppBasketSaveState'), icon=byId('ppBasketSaveIcon'), clean=!!cloudBasketCode&&signature(docketBasket)===savedSignature;
     status.textContent=!localOK?'Device backup unavailable':!n?'Basket empty':clean?'All changes saved online':cloudBasketCode?'Saved on device · online save needed':'Saved on this device';
+    const codeBox=byId('cloudBasketCodeBox');
+    codeBox.dataset.savedState=clean?'clean':'dirty';
+    byId('ppBasketCodeStatus').textContent=clean?'Saved online':'Unsaved changes';
+    byId('ppBasketCodeWarning').hidden=clean;
     status.parentElement.classList.toggle('pp-basket-backup-warning',!localOK);
     icon.classList.toggle('is-saved',localOK&&n>0);icon.textContent=localOK&&n?'✓':'●';byId('ppBasketSaveTime').textContent=savedAt&&n&&localOK?new Date(savedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
     byId('basketItems').querySelectorAll('button,input,select').forEach(el=>{if(busy||printing){if(!el.disabled){el.dataset.ppBasketLocked='1';el.disabled=true;}}else if(el.dataset.ppBasketLocked){delete el.dataset.ppBasketLocked;el.disabled=false;}});
@@ -8465,7 +8492,14 @@ const BasketState = (()=>{
   // A short visual removal must not globally disable or dim all the other cards.
   // Persist the committed change immediately; defer the full UI refresh until the collapse ends.
   function setRemoving(value){removing=!!value;if(removing)persist();}
-  function setCode(code){if(code)showCloudCode(code);else{cloudBasketCode='';byId('cloudBasketCode').textContent='';byId('cloudBasketCodeBox').style.display='none';}byId('ppBasketQr').hidden=true;byId('ppBasketQrToggle').setAttribute('aria-expanded','false');byId('ppBasketQrToggle').textContent='Show QR code';}
+  function setCode(code){
+    if(code)showCloudCode(code);
+    else{
+      setBasketCodeExpanded(false,false);
+      cloudBasketCode='';byId('cloudBasketCode').textContent='';byId('cloudBasketCodeBox').style.display='none';
+      const qr=byId('ppBasketQr');qr.replaceChildren();delete qr.dataset.code;
+    }
+  }
   function setBusy(value){busy=value;update();}
   function setPrinting(value){printing=value;update();}
   function markSaved(snapshot){savedSignature=snapshot;}
@@ -8474,7 +8508,10 @@ const BasketState = (()=>{
     new MutationObserver(()=>{
       if(undo.length&&(!document.body.classList.contains('pp-basket-view')||document.body.classList.contains('pp-basket-resume')))forgetUndo();
     }).observe(document.body,{attributes:true,attributeFilter:['class']});
-    byId('ppBasketQrToggle').onclick=()=>{const wrap=byId('ppBasketQr'),btn=byId('ppBasketQrToggle');wrap.hidden=!wrap.hidden;btn.setAttribute('aria-expanded',String(!wrap.hidden));btn.textContent=wrap.hidden?'Show QR code':'Hide QR code';if(!wrap.hidden){wrap.replaceChildren();const img=document.createElement('img');wrap.append(img);setQrImage(img,cloudBasketCode);const svg=wrap.querySelector("svg");if(svg){const [x,y,w,h]=svg.getAttribute("viewBox").split(/\s+/).map(Number);svg.setAttribute("viewBox",`${x-14} ${y-14} ${w+28} ${h+28}`);}}};
+    byId('ppBasketQrToggle').onclick=()=>{
+      const expanded=byId('ppBasketQrToggle').getAttribute('aria-expanded')==='true';
+      setBasketCodeExpanded(!expanded);
+    };
   }
   return {copies,pageCount,payload,signature,validCode,normalize,update,restore,forgetUndo,rememberUndo,setCode,setBusy,setPrinting,setRemoving,markSaved,bind,get locked(){return busy||printing||removing;}};
 })();
@@ -9071,11 +9108,77 @@ function renderBasket(){
 const PALLET_SUPABASE_URL = 'https://rfhkrnkhlwvfzzfzgzzt.supabase.co';
 const PALLET_SUPABASE_KEY = 'sb_publishable_R3DI87Uh9a0bj9FagdPGtA_bygZeAvW';
 let cloudBasketCode = '';
-function cloudStatus(message){ document.getElementById('cloudBasketStatus').textContent=message; }
+function cloudStatus(message,{transient=false}={}){
+  const status=document.getElementById('cloudBasketStatus');
+  if(transient&&typeof window.ppNotify==='function'){
+    status.textContent='';
+    window.ppNotify(message,{section:'Basket'});
+  }else status.textContent=message;
+}
+let ppBasketCodeMotion=null;
+function setBasketCodeExpanded(expanded,animate=true){
+  const toggle=document.getElementById('ppBasketQrToggle'),details=document.getElementById('ppBasketCodeDetails');
+  if(!toggle||!details)return;
+  expanded=!!expanded&&!!cloudBasketCode;
+  const wasHidden=details.hidden;
+  const from=wasHidden?0:details.getBoundingClientRect().height;
+  const fromOpacity=wasHidden?0:Math.max(0,Math.min(1,Number(getComputedStyle(details).opacity)||0));
+  if(ppBasketCodeMotion){const old=ppBasketCodeMotion;ppBasketCodeMotion=null;old.cancel();}
+  toggle.setAttribute('aria-expanded',String(expanded));
+  details.inert=!expanded;
+  if(expanded){
+    const qr=document.getElementById('ppBasketQr');
+    if(qr.dataset.code!==cloudBasketCode){
+      qr.replaceChildren();const img=document.createElement('img');qr.appendChild(img);
+      setQrImage(img,cloudBasketCode);
+      const svg=qr.querySelector('svg');
+      if(svg){
+        // The QR generator has a two-module border. Expand to four modules
+        // for a robust quiet zone while keeping the paper background white.
+        const [x,y,w,h]=svg.getAttribute('viewBox').split(/\s+/).map(Number);
+        svg.setAttribute('viewBox',`${x-14} ${y-14} ${w+28} ${h+28}`);
+        qr.dataset.code=cloudBasketCode;
+      }
+    }
+    details.hidden=false;
+  }
+  const reduced=window.ppMotion?.reduced()||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!animate||reduced||typeof details.animate!=='function'||!details.getClientRects().length||(!expanded&&wasHidden)){
+    details.hidden=!expanded;return;
+  }
+  const to=expanded?details.scrollHeight:0;
+  if(Math.abs(to-from)<1){details.hidden=!expanded;return;}
+  const motion=details.animate([{height:from+'px',opacity:fromOpacity},{height:to+'px',opacity:expanded?1:0}],{
+    duration:window.ppMotion?.timing.nav||240,easing:'cubic-bezier(.22,.78,.25,1)',fill:'both'
+  });
+  ppBasketCodeMotion=motion;
+  const finish=()=>{
+    if(ppBasketCodeMotion!==motion)return;
+    ppBasketCodeMotion=null;details.hidden=!expanded;motion.cancel();
+  };
+  motion.finished.then(finish,finish);
+}
 function showCloudCode(code){
+  const changed=cloudBasketCode!==code;
   cloudBasketCode=code;
   document.getElementById('cloudBasketCode').textContent=code;
   document.getElementById('cloudBasketCodeBox').style.display='block';
+  // Start collapsed for a newly saved or resumed code. A subsequent save of
+  // the same code does not unexpectedly close an open sharing panel.
+  if(changed)setBasketCodeExpanded(false,false);
+}
+async function copyBasketCode(){
+  const code=cloudBasketCode;if(!code)return;
+  let copied=false;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);copied=true;}}catch(_){}
+  if(!copied){
+    const field=document.createElement('textarea');field.value=code;field.setAttribute('readonly','');
+    field.style.cssText='position:fixed;top:0;left:-9999px;opacity:0;pointer-events:none;';
+    document.body.appendChild(field);field.select();field.setSelectionRange(0,code.length);
+    try{copied=document.execCommand('copy')===true;}catch(_){}finally{field.remove();}
+  }
+  if(copied)cloudStatus('Basket code copied.',{transient:true});
+  else cloudStatus('Could not copy automatically. Write down the basket code shown above.');
 }
 async function palletRpc(name, payload){
   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
@@ -9098,7 +9201,7 @@ async function saveCloudBasket(){
     const code=await palletRpc('save_pallet_basket',{p_data:payload,p_code:cloudBasketCode||null});
     if(typeof code!=='string'||!BasketState.validCode(code))throw Error('Invalid basket code returned');
     BasketState.setCode(code);BasketState.markSaved(snapshot);BasketState.forgetUndo();
-    cloudStatus('Basket saved online. Keep this code to resume on another device.');
+    cloudStatus('Basket saved online.',{transient:true});
     document.dispatchEvent(new Event('pp-basket-saved'));window.ppActionMotion?.(btn,'save');
   }catch(e){cloudStatus('Could not save: '+e.message+'. Your device copy has been retained if local storage is available.');}
   finally{BasketState.setBusy(false);}
@@ -9116,7 +9219,7 @@ async function resumeCloudBasket(selectedCode){
     // Validate all six docket types before replacing the current basket.
     docketBasket.splice(0,docketBasket.length,...items);BasketState.forgetUndo();
     setEditingState(-1);BasketState.setCode(code);BasketState.markSaved(BasketState.signature(docketBasket));renderBasket();
-    cloudStatus('Basket resumed: '+docketBasket.length+' dockets. Save again to update this code.');window.ppBasketResumeComplete?.();return true;
+    cloudStatus('Basket resumed: '+docketBasket.length+' dockets.',{transient:true});window.ppBasketResumeComplete?.();return true;
   }catch(e){cloudStatus('Could not resume: '+e.message+'. Current basket retained.');return false;}
   finally{BasketState.setBusy(false);}
 }
@@ -9630,7 +9733,7 @@ document.addEventListener('click', function(event) {
     case 'clearBasketButton': if(!BasketState.locked&&confirm('Empty the current basket? Saved online baskets will remain available.'))clearBasket();break;
     case 'saveCloudBasketButton': saveCloudBasket(); break;
     case 'resumeCloudBasketButton': window.ppOpenBasketResume?.(); break;
-    case 'copyCloudBasketCodeButton': navigator.clipboard.writeText(cloudBasketCode).then(()=>{cloudStatus('Basket code copied.');window.ppActionMotion?.(button,'copy');}).catch(()=>cloudStatus('Select and copy the code shown above.')); break;
+    case 'copyCloudBasketCodeButton': void copyBasketCode(); break;
   }
 });
 // iOS print preview can fire visibilitychange/afterprint while the user is
@@ -16230,7 +16333,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.41';
+ const version='4.24.42';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -18454,6 +18557,112 @@ html[data-pp-reduced-motion] :is(.pp-basket-flight,.pp-basket-flight-destination
  #basketItems .pp-basket-collapse-slot>.basket-entry{
   transform-origin:center top;pointer-events:none!important;
  }
+}
+</style>
+
+
+<style id="pp-basket-code-collapse-v442">
+@media screen{
+ html body.v3-app #basketPanel #cloudBasketCodeBox{
+  --pp-code-ok:#168358;--pp-code-warn:#a6650c;
+  color-scheme:inherit!important;background:var(--v3-surface)!important;
+  color:var(--v3-text)!important;border:1px solid var(--v3-line)!important;
+  border-radius:var(--pp-nav-radius,16px)!important;padding:0!important;margin:0!important;
+  overflow:hidden!important;box-shadow:none!important;
+ }
+ html body.v3-app.theme-dark #basketPanel #cloudBasketCodeBox{
+  --pp-code-ok:#71d6b0;--pp-code-warn:#ecc071;
+ }
+ html body.v3-app #basketPanel #cloudBasketCodeBox #ppBasketQrToggle{
+  appearance:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;text-align:left!important;width:100%!important;min-width:0!important;min-height:62px!important;
+  height:auto!important;margin:0!important;padding:12px!important;box-sizing:border-box!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;box-shadow:none!important;
+  font:inherit!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer;
+ }
+ #cloudBasketCodeBox .pp-basket-code-leading,#cloudBasketCodeBox .pp-basket-code-trailing{
+  display:flex;align-items:center;gap:9px;min-width:0;
+ }
+ #cloudBasketCodeBox .pp-basket-code-leading{flex:1 1 auto}
+ #cloudBasketCodeBox .pp-basket-code-trailing{flex:0 1 auto;justify-content:flex-end;gap:8px}
+ #cloudBasketCodeBox .pp-basket-code-icon{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;
+  color:var(--pp-code-ok)!important;-webkit-text-fill-color:var(--pp-code-ok)!important;
+  background:color-mix(in srgb,var(--pp-code-ok) 14%,var(--v3-surface))!important;
+ }
+ #cloudBasketCodeBox[data-saved-state="dirty"] .pp-basket-code-icon{
+  color:var(--pp-code-warn)!important;-webkit-text-fill-color:var(--pp-code-warn)!important;
+  background:color-mix(in srgb,var(--pp-code-warn) 15%,var(--v3-surface))!important;
+ }
+ #cloudBasketCodeBox .pp-basket-code-icon svg{display:block;width:19px;height:19px;color:inherit;stroke:currentColor!important;fill:none!important}
+ #cloudBasketCodeBox[data-saved-state="clean"] .pp-code-dirty,#cloudBasketCodeBox[data-saved-state="dirty"] .pp-code-check{display:none!important}
+ #cloudBasketCodeBox .pp-basket-code-words{display:grid;gap:3px;min-width:0}
+ html body.v3-app #basketPanel #cloudBasketCodeBox #ppBasketCodeStatus{
+  color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;
+  font-size:14px!important;font-weight:700!important;line-height:1.2!important;text-transform:none!important;overflow-wrap:anywhere;
+ }
+ html body.v3-app #basketPanel #cloudBasketCodeBox .pp-basket-code-words>span{
+  color:var(--v3-muted)!important;-webkit-text-fill-color:var(--v3-muted)!important;
+  font-size:11px!important;font-weight:550!important;line-height:1.25!important;
+ }
+ html body.v3-app #basketPanel #cloudBasketCodeBox #cloudBasketCode{
+  display:block;max-width:100%;min-width:0;text-align:center;
+  padding:8px 9px!important;border-radius:10px!important;background:var(--v3-surface2)!important;
+  color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;
+  font-size:15px!important;font-weight:800!important;font-variant-numeric:tabular-nums;letter-spacing:.25px!important;
+  text-transform:none!important;line-height:1.2!important;overflow-wrap:anywhere;user-select:text;
+ }
+ #cloudBasketCodeBox .pp-basket-code-chevron{
+  width:18px;height:18px;flex:0 0 18px;color:var(--v3-muted);stroke:currentColor!important;fill:none!important;
+  transition:transform var(--pp-motion-nav,240ms) var(--pp-motion-ease,ease);
+ }
+ #cloudBasketCodeBox #ppBasketQrToggle[aria-expanded="true"] .pp-basket-code-chevron{transform:rotate(180deg)}
+ #cloudBasketCodeBox #ppBasketCodeDetails{
+  box-sizing:border-box;overflow:hidden!important;display:flow-root;
+  padding:0;margin:0;min-height:0;
+ }
+ #cloudBasketCodeBox #ppBasketCodeDetails[hidden]{display:none!important}
+ #cloudBasketCodeBox .pp-basket-code-share{
+  display:flex;gap:12px;align-items:center;min-width:0;margin:0 12px 10px;padding:10px;
+  background:var(--v3-surface2)!important;border-radius:12px;
+ }
+ html body.v3-app #basketPanel #cloudBasketCodeBox #ppBasketQr{
+  display:grid!important;place-items:center;flex:0 0 102px;width:102px;height:102px;
+  padding:0!important;margin:0!important;border:0!important;border-radius:8px!important;background:#fff!important;overflow:hidden;
+ }
+ html body.v3-app #basketPanel #cloudBasketCodeBox #ppBasketQr svg{
+  width:100%!important;height:100%!important;display:block;shape-rendering:crispEdges;
+ }
+ #cloudBasketCodeBox .pp-basket-code-share-words{display:grid;flex:1;min-width:0;justify-items:start;gap:9px}
+ html body.v3-app #basketPanel #cloudBasketCodeBox .pp-basket-code-share-words strong{
+  color:var(--v3-text)!important;-webkit-text-fill-color:var(--v3-text)!important;font-size:13px!important;font-weight:700!important;line-height:1.25;
+ }
+ html body.v3-app #basketPanel #cloudBasketCodeBox #copyCloudBasketCodeButton{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;max-width:100%;width:auto!important;min-width:0!important;
+  min-height:38px!important;margin:0!important;padding:8px 11px!important;border:0!important;border-radius:10px!important;box-shadow:none!important;
+  background:color-mix(in srgb,var(--v3-accent,#7753d7) 16%,var(--v3-surface2))!important;
+  color:var(--v3-accent,#7753d7)!important;-webkit-text-fill-color:var(--v3-accent,#7753d7)!important;
+  font-size:13px!important;font-weight:700!important;line-height:1.2!important;text-transform:none!important;white-space:normal!important;
+ }
+ #cloudBasketCodeBox #copyCloudBasketCodeButton svg{width:17px;height:17px;flex:none;stroke:currentColor!important;fill:none!important}
+ html body.v3-app #basketPanel #cloudBasketCodeBox .pp-basket-code-privacy,
+ html body.v3-app #basketPanel #cloudBasketCodeBox .pp-basket-code-warning{
+  color:var(--v3-muted)!important;-webkit-text-fill-color:var(--v3-muted)!important;
+  font-size:12px!important;line-height:1.4!important;font-weight:500!important;text-transform:none!important;
+  margin:0 12px 12px!important;padding:0!important;
+ }
+ html body.v3-app #basketPanel #cloudBasketCodeBox .pp-basket-code-warning{
+  color:var(--pp-code-warn)!important;-webkit-text-fill-color:var(--pp-code-warn)!important;font-weight:650!important;
+ }
+ @media(max-width:360px){
+  html body.v3-app #basketPanel #cloudBasketCodeBox #ppBasketQrToggle{padding:10px!important;gap:7px!important}
+  #cloudBasketCodeBox .pp-basket-code-leading,#cloudBasketCodeBox .pp-basket-code-trailing{gap:6px}
+  #cloudBasketCodeBox .pp-basket-code-icon{width:30px;height:30px;flex-basis:30px}
+  html body.v3-app #basketPanel #cloudBasketCodeBox #cloudBasketCode{font-size:13px!important;padding:7px!important}
+  html body.v3-app #basketPanel #cloudBasketCodeBox #ppBasketCodeStatus{font-size:13px!important}
+ }
+ @media(prefers-reduced-motion:reduce){#cloudBasketCodeBox .pp-basket-code-chevron{transition:none!important}}
 }
 </style>
 
