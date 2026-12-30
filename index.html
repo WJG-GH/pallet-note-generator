@@ -6157,24 +6157,24 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 </div>
 <div class="settings-navigation-customisation">
 <details class="pp-settings-disclosure" id="ppPageNavigationDisclosure"><summary>Page navigation</summary><div class="pp-settings-disclosure-body">
-<p class="navigation-editor-help">Drag the handle to reorder. Untick to hide a page. Settings is always available.</p>
+<p class="navigation-editor-help">Hold and drag to reorder. Untick to hide a page. Settings is always available.</p>
 <div id="ppPageOrderEditor" aria-label="Customise main navigation pages">
-<div class="navigation-tab-editor-row" data-page="0"><label><input id="ppPalletEnabled" type="checkbox" aria-label="Show Pallet Note page"><span class="nav-tab-name">Pallet Note</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Pallet Note" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
-<div class="navigation-tab-editor-row" data-page="1"><label><input id="ppEquipmentEnabled" type="checkbox" aria-label="Show Equipment Count page"><span class="nav-tab-name">Equipment Count</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Equipment Count" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
-<div class="navigation-tab-editor-row" data-page="2"><label><input id="ppHandoverEnabled" type="checkbox" aria-label="Show Handover page"><span class="nav-tab-name">Handover</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Handover" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
-<div class="navigation-tab-editor-row" data-page="3"><label><input id="ppLocationEnabled" type="checkbox" aria-label="Show Location Sticker page"><span class="nav-tab-name">Location Sticker</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Location Sticker" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
-<div class="navigation-tab-editor-row" data-page="4"><label><input id="ppSettingsAlwaysEnabled" type="checkbox" aria-label="Show Settings page" checked disabled><span class="nav-tab-name">Settings</span></label><button type="button" class="nav-drag-handle nav-order-handle" data-action="drag" aria-label="Reorder Settings" title="Hold and drag to reorder; use arrow keys when focused">≡</button></div>
+<div class="navigation-tab-editor-row" data-page="0"><label><input id="ppPalletEnabled" type="checkbox" aria-label="Show Pallet Note page"><span class="nav-tab-name">Pallet Note</span></label></div>
+<div class="navigation-tab-editor-row" data-page="1"><label><input id="ppEquipmentEnabled" type="checkbox" aria-label="Show Equipment Count page"><span class="nav-tab-name">Equipment Count</span></label></div>
+<div class="navigation-tab-editor-row" data-page="2"><label><input id="ppHandoverEnabled" type="checkbox" aria-label="Show Handover page"><span class="nav-tab-name">Handover</span></label></div>
+<div class="navigation-tab-editor-row" data-page="3"><label><input id="ppLocationEnabled" type="checkbox" aria-label="Show Location Sticker page" checked><span class="nav-tab-name">Location Sticker</span></label></div>
+<div class="navigation-tab-editor-row" data-page="4"><label><input id="ppSettingsAlwaysEnabled" type="checkbox" aria-label="Show Settings page" checked disabled><span class="nav-tab-name">Settings</span></label></div>
 </div>
 <button class="action" id="ppResetPageOrder" type="button">RESTORE DEFAULT PAGE ORDER</button>
 <div id="ppPageOrderStatus" role="status" class="pp-order-sr"></div>
 </div></details>
 <details class="pp-settings-disclosure"><summary>Pallet Note navigation</summary><div class="pp-settings-disclosure-body">
-<p class="navigation-editor-help">Drag the handle to reorder. Untick to hide a tab.</p>
+<p class="navigation-editor-help">Hold and drag to reorder. Untick to hide a tab.</p>
 <div aria-label="Customise navigation tabs" id="navigationTabEditor"></div>
 <button class="action" id="resetNavigationTabs" style="width:100%;margin-top:12px" type="button">RESTORE DEFAULT TABS</button>
 </div></details>
 <details class="pp-settings-disclosure equipment-navigation-settings"><summary>Equipment Count navigation</summary><div class="pp-settings-disclosure-body">
-<p class="navigation-editor-help">Drag the handle to reorder. Untick to hide a tab.</p>
+<p class="navigation-editor-help">Hold and drag to reorder. Untick to hide a tab.</p>
 <div aria-label="Customise equipment count navigation tabs" id="equipmentNavigationTabEditor"></div>
 <button class="action" id="resetEquipmentNavigationTabs" style="width:100%;margin-top:12px" type="button">RESTORE DEFAULT EQUIPMENT TABS</button>
 </div></details>
@@ -6669,6 +6669,15 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 </details>
 <div id="basketItems"><p class="hint">Your basket is empty.</p></div>
 </section>
+<div id="ppLabelDbWrap" role="region" aria-label="Shared label database" hidden>
+<div class="pp-label-db-heading-row"><button type="button" id="ppLabelDbHeading" aria-expanded="false" aria-controls="ppLabelDbBody"><span class="pp-label-db-heading-fill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg><span>LABEL DATABASE &amp; REQUESTS</span><i></i></span></button><button type="button" id="ppLabelDbMore" aria-label="Label database options" aria-haspopup="dialog" aria-controls="ppDatabaseOptionsSheet" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+<div id="ppLabelDbBody" hidden>
+<button type="button" class="action primary" id="ppRequestLabel">+ REQUEST A LABEL</button>
+<div class="pp-label-db-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input type="search" id="ppLabelDbSearch" aria-label="Search labels" placeholder="SEARCH LABELS" autocomplete="off"></div>
+<div id="ppLabelDbList" aria-label="Approved label presets"></div>
+<p id="ppLabelDbStatus" class="hint" role="status" aria-live="polite"></p>
+</div>
+</div>
 <section class="panel" hidden="" id="productDatabasePanel">
 <div class="database-page-heading" hidden="" style="display:none!important"><button aria-hidden="true" class="action" hidden="" id="backToGenerator" style="display:none!important" tabindex="-1" type="button">← Back to generator</button></div>
 <button aria-expanded="false" class="action" id="toggleProductDatabase" style="width:100%;text-align:left;font-weight:700" type="button">DATABASE ▾</button>
@@ -6715,6 +6724,13 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <div class="pp-db-admin-detail"><form id="productDbLogin" data-pp-credential-form><input placeholder="Admin password" aria-label="Admin password" autocomplete="off" data-pp-password-field data-pp-password-autocomplete="current-password" id="productDbPassword" type="hidden"/><label id="productRememberLabel"><input type="checkbox" id="productRemember"><span>Remember this device for 7 days<br><small>Only on your own device.</small></span></label><button class="action primary" id="productDbLoginButton" type="button">ADMIN LOGIN</button></form>
 <div hidden id="settingsAdminLogout"><p class="hint" id="ppAdminSignedInStatus">Administrator · Signed in</p><div class="pp-admin-mode-row"><label for="ppProductAdminMode">Admin mode</label><label class="pp-haptic-switch"><input id="ppProductAdminMode" type="checkbox" role="switch" aria-label="Admin mode"><span aria-hidden="true"></span></label></div><button class="action" id="productDbLogoutButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Log out</button></div>
 <p id="ppDatabaseAdminStatus" class="hint" role="status" aria-live="polite"></p>
+<section id="ppLabelDbManagement" aria-label="Manage label database" hidden>
+<button type="button" class="action" id="ppLabelDbRefresh">REFRESH DATABASE</button>
+<details id="ppLabelPending"><summary><span>Pending label requests</span><span id="ppLabelPendingCount" class="pp-label-count">—</span><span class="pp-label-chevron"></span></summary><div id="ppLabelPendingList"></div></details>
+<button type="button" class="action primary" id="ppAddLabel">+ ADD A LABEL</button>
+<div class="pp-label-db-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input type="search" id="ppLabelAdminSearch" placeholder="SEARCH LABELS" aria-label="Search labels to manage" autocomplete="off"></div>
+<div id="ppLabelAdminList"></div><p id="ppLabelAdminMessage" class="hint" role="status" aria-live="polite"></p>
+</section>
 <section id="ppDatabaseManagement" aria-label="Manage product database" hidden>
 <button class="action" id="ppRefreshProductManagement" type="button">Refresh database</button>
 <details hidden id="productRequestAdmin" class="pp-pending-product-requests">
@@ -6766,6 +6782,10 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 </div>
 </section>
 </main>
+<dialog id="ppLabelEditorDialog" aria-labelledby="ppLabelEditorTitle">
+<div class="pp-request-modal-inner"><div class="pp-request-modal-heading"><h3 id="ppLabelEditorTitle" tabindex="-1" autofocus>Request a label</h3><button type="button" class="action" id="ppLabelEditorClose" aria-label="Close label editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<form id="ppLabelEditorForm"><label for="ppLabelEditorText">LABEL TEXT</label><textarea id="ppLabelEditorText" maxlength="250" required rows="3" placeholder="ENTER LABEL TEXT"></textarea><button type="submit" class="action primary" id="ppLabelEditorSave">SUBMIT FOR APPROVAL</button><p class="hint" id="ppLabelEditorMessage" role="status" aria-live="polite"></p></form></div>
+</dialog>
 <script>
 let type = 'single';
 const ppRecentLabelsKey = 'pp-recent-labels-v1';
@@ -7586,8 +7606,9 @@ const LabelLayout=(()=>{
     if(n>1){
       index=Array.from({length:n},(_,i)=>i+1).find(i=>{const k=suffix(i);return !byId('otherSign'+k).value&&!byId('includeLabelLocation'+k).checked;});
       if(!index){alert('This sheet is full. Add it to the basket or clear a label first.');return false;}
-    }else if(byId('otherSign').value==='custom'&&byId('customSignText').value.trim()&&!confirm('Replace the current custom label?'))return false;
-    const k=suffix(index);byId('otherSign'+k).value='custom';byId('customSignText'+k).value=item.text;
+    }else if(item.fromPreset&&byId('otherSign').value&&!confirm('Replace the current label?'))return false;
+    else if(!item.fromPreset&&byId('otherSign').value==='custom'&&byId('customSignText').value.trim()&&!confirm('Replace the current custom label?'))return false;
+    const k=suffix(index);const savedSign=presets.has(item.sign)&&presets.get(item.sign)===item.text?item.sign:'custom';byId('otherSign'+k).value=savedSign;byId('customSignText'+k).value=savedSign==='custom'?item.text:'';
     byId('includeLabelLocation'+k).checked=false;byId('labelLocationInput'+k).value='';
     updateOtherPreview();return true;
   }
@@ -11844,6 +11865,110 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
 #resetNavigationTabs{margin-top:14px!important;min-height:44px!important;font-size:13px!important;letter-spacing:.02em}
 
 </style>
+<script id="pp-navigation-handover-reorder">
+(function(){
+ // Adapted from Handover's hcBegin/hcMove/hcEnd: real touch events,
+ // a 500ms hold, scroll locking, lifted copy, wiggle and landing.
+ let drag=null,suppressUntil=0,suppressEditor=null,clearLanding=null;
+ const selector='.navigation-tab-editor-row';
+ const rows=editor=>Array.from(editor.children).filter(r=>r.matches(selector));
+ const visible=editor=>rows(editor).filter(r=>!r.hidden);
+ const reduced=()=>!!(window.ppReducedMotion?.matches||document.documentElement.hasAttribute('data-pp-reduced-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const rowFor=(editor,target)=>{const row=target?.closest?.(selector);return row?.parentElement===editor?row:null;};
+ function lockScroll(){
+  const nodes=[...new Set([document.documentElement,document.body,document.scrollingElement].filter(Boolean))],props=['overflow-y','overscroll-behavior-y'];
+  const saved=nodes.map(node=>[node,props.map(p=>[p,node.style.getPropertyValue(p),node.style.getPropertyPriority(p)])]);
+  for(const node of nodes){node.style.setProperty('overflow-y','hidden','important');node.style.setProperty('overscroll-behavior-y','none','important');}
+  return ()=>{for(const [node,entries] of saved)for(const [p,value,priority] of entries){const locked=p==='overflow-y'?'hidden':'none';if(node.style.getPropertyValue(p)!==locked||node.style.getPropertyPriority(p)!=='important')continue;if(value)node.style.setProperty(p,value,priority);else node.style.removeProperty(p);}};
+ }
+ function follow(d,y){
+  const top=Math.max(0,Math.min(Math.max(0,window.innerHeight-d.origin.height),d.origin.top+y-d.y));
+  d.float.style.transform='translate3d('+d.origin.left+'px,'+top+'px,0)';
+ }
+ function startLift(d){
+  const box=d.row.getBoundingClientRect(),float=document.createElement('div'),copy=d.row.cloneNode(true);
+  copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  copy.querySelectorAll('.pp-ios-haptic-hit').forEach(el=>el.remove());
+  copy.removeAttribute('tabindex');copy.removeAttribute('aria-keyshortcuts');
+  float.className='pp-nav-floating';float.setAttribute('aria-hidden','true');float.setAttribute('inert','');
+  float.style.width=box.width+'px';float.style.height=box.height+'px';float.append(copy);document.body.append(float);
+  d.float=float;d.origin=box;follow(d,d.y);void float.offsetWidth;float.classList.add('pp-nav-held');
+ }
+ function end(commit){
+  const d=drag;if(!d)return;drag=null;clearTimeout(d.timer);
+  if(!d.active)return;
+  d.unlock?.();suppressEditor=d.editor;suppressUntil=Date.now()+500;
+  d.editor.classList.remove('pp-nav-reordering');d.row.classList.remove('pp-nav-lift');
+  // On cancellation keep the original order; never write a partial drag.
+  const current=rows(d.editor),same=current.length===d.original.length&&d.original.every(row=>row.parentElement===d.editor);
+  if(!same){d.float?.remove();return;}
+  if(!commit){for(const row of d.original)d.editor.append(row);}
+  else if(current.some((row,i)=>row!==d.original[i]))d.commit(visible(d.editor),d.row);
+  if(!commit||reduced()||!d.row.isConnected||!d.row.getClientRects().length){d.float?.remove();return;}
+  const box=d.row.getBoundingClientRect(),float=d.float;
+  float.classList.add('pp-nav-landing');float.classList.remove('pp-nav-held');
+  float.style.transform='translate3d('+box.left+'px,'+box.top+'px,0)';
+  d.row.classList.add('pp-nav-landing-target');
+  let timer;
+  const clear=()=>{clearTimeout(timer);float.remove();d.row.classList.remove('pp-nav-landing-target');if(clearLanding===clear)clearLanding=null;};
+  clearLanding=clear;timer=setTimeout(clear,170);
+ }
+ function begin(editor,row,id,x,y,source,commit){
+  if(!row||row.hidden||drag||visible(editor).length<2)return;
+  clearLanding?.();suppressEditor=null;suppressUntil=0;
+  const d=drag={editor,row,id,x,y,source,active:false,commit,original:rows(editor)};
+  d.timer=setTimeout(()=>{
+   if(drag!==d)return;
+   if(!row.isConnected||!row.getClientRects().length){end(false);return;}
+   d.active=true;try{window.getSelection()?.removeAllRanges();}catch{}
+   startLift(d);editor.classList.add('pp-nav-reordering');row.classList.add('pp-nav-lift');
+   if(source==='touch')d.unlock=lockScroll();
+   try{if(document.getElementById('ppHaptics')?.checked)navigator.vibrate?.(15);}catch{}
+  },500);
+ }
+ function move(x,y,event){
+  const d=drag;if(!d)return;
+  if(!d.row.isConnected||!d.editor.getClientRects().length){end(false);return;}
+  if(!d.active){if(Math.abs(x-d.x)>7||Math.abs(y-d.y)>7)end(false);return;}
+  if(event.cancelable!==false)event.preventDefault();
+  follow(d,y);
+  const other=visible(d.editor).filter(r=>r!==d.row);
+  const center=d.origin.top+d.origin.height/2+y-d.y;
+  const next=other.find(r=>center<r.getBoundingClientRect().top+r.offsetHeight/2);
+  const order=visible(d.editor),at=order.indexOf(d.row);
+  if(next){if(order[at+1]!==next)d.editor.insertBefore(d.row,next);}
+  else if(at!==order.length-1)d.editor.append(d.row);
+ }
+ function touch(touches){return drag?.source==='touch'?Array.from(touches).find(t=>t.identifier===drag.id):null;}
+ window.addEventListener('pointermove',e=>{if(drag?.source==='pointer'&&drag.id===e.pointerId)move(e.clientX,e.clientY,e);},{passive:false});
+ for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{if(drag?.source==='pointer'&&drag.id===e.pointerId)end(event==='pointerup');});
+ for(const event of ['pagehide','blur'])window.addEventListener(event,()=>{end(false);clearLanding?.();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){end(false);clearLanding?.();}});
+ window.addEventListener('scroll',()=>{if(drag&&!drag.active)end(false);},{passive:true});
+ window.ppInstallNavigationReorder=(editor,commit)=>{
+  if(!editor)return;
+  editor.classList.add('pp-nav-reorder-list');
+  editor.setAttribute('role','list');
+  const prepare=()=>{for(const row of rows(editor)){row.tabIndex=0;row.setAttribute('role','listitem');row.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown');}};
+  prepare();
+  new MutationObserver(()=>{if(drag?.editor===editor&&!drag.row.isConnected)end(false);prepare();}).observe(editor,{childList:true});
+  for(const event of ['contextmenu','selectstart','dragstart'])editor.addEventListener(event,e=>{if(rowFor(editor,e.target))e.preventDefault();},true);
+  editor.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||e.isPrimary===false)return;begin(editor,rowFor(editor,e.target),e.pointerId,e.clientX,e.clientY,'pointer',commit);});
+  editor.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(drag?.editor===editor)end(false);return;}const t=e.changedTouches[0];if(t)begin(editor,rowFor(editor,e.target),t.identifier,t.clientX,t.clientY,'touch',commit);},{passive:true});
+  editor.addEventListener('touchmove',e=>{if(drag?.editor!==editor)return;const t=touch(e.touches);if(!t)return;if(e.touches.length!==1){end(false);return;}move(t.clientX,t.clientY,e);},{passive:false});
+  for(const event of ['touchend','touchcancel'])editor.addEventListener(event,e=>{if(drag?.editor!==editor||!touch(e.changedTouches))return;if(drag.active&&e.cancelable!==false)e.preventDefault();end(event==='touchend');},{passive:false});
+  editor.addEventListener('click',e=>{if(suppressEditor===editor&&Date.now()<suppressUntil&&rowFor(editor,e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
+  editor.addEventListener('keydown',e=>{
+   const row=rowFor(editor,e.target);
+   if(!row||e.target!==row||drag||!['ArrowUp','ArrowDown'].includes(e.key))return;
+   e.preventDefault();clearLanding?.();const order=visible(editor),i=order.indexOf(row),target=order[i+(e.key==='ArrowUp'?-1:1)];
+   if(!target)return;editor.insertBefore(row,e.key==='ArrowUp'?target:target.nextSibling);commit(visible(editor),row);row.focus({preventScroll:true});
+  });
+  editor.closest('details')?.addEventListener('toggle',e=>{if(!e.currentTarget.open&&drag?.editor===editor)end(false);});
+ };
+})();
+
+</script>
 <script id="navigation-customisation-script">
 (function(){
  const ids=['singleTab','mixedTab','locationTab','otherTab','valsparTab','soldTab','pendingTab'];
@@ -11889,7 +12014,7 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
  function render(){
   editor.replaceChildren();
   config.forEach((item,i)=>{
-   const row=document.createElement('div');row.className='navigation-tab-editor-row';
+   const row=document.createElement('div');row.className='navigation-tab-editor-row';row.dataset.navId=item.id;
    const label=document.createElement('label');
    const check=document.createElement('input');check.type='checkbox';check.checked=item.visible;
    check.setAttribute('aria-label','Show '+labels[item.id]);
@@ -11899,45 +12024,12 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
    });
    const name=document.createElement('span');name.className='nav-tab-name';name.textContent=labels[item.id];
    label.append(check,name);
-   const handle=document.createElement('button');handle.type='button';handle.className='nav-drag-handle';
-   handle.textContent='≡';handle.setAttribute('aria-label','Drag to reorder '+labels[item.id]);
-   handle.title='Hold and drag to reorder';
-   // Pointer events support dragging with a finger on iPhone/Android and a mouse on PC.
-   handle.addEventListener('pointerdown',event=>{
-    if(event.button!==0)return;
-    event.preventDefault();
-    const pointerId=event.pointerId;
-    handle.setPointerCapture(pointerId);
-    row.classList.add('is-dragging');
-    const move=e=>{
-     if(e.pointerId!==pointerId)return;
-     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.navigation-tab-editor-row');
-     if(!target||target===row||target.parentElement!==editor)return;
-     const targetIndex=Array.from(editor.children).indexOf(target);
-     const oldIndex=config.findIndex(x=>x.id===item.id);
-     if(targetIndex<0||oldIndex===targetIndex)return;
-     config.splice(oldIndex,1);
-     config.splice(targetIndex,0,item);
-     if(targetIndex<oldIndex)editor.insertBefore(row,target);
-     else editor.insertBefore(row,target.nextSibling);
-    };
-    const finish=e=>{
-     if(e.pointerId!==pointerId)return;
-     handle.removeEventListener('pointermove',move);
-     handle.removeEventListener('pointerup',finish);
-     handle.removeEventListener('pointercancel',finish);
-     row.classList.remove('is-dragging');
-     save();apply();render();
-    };
-    handle.addEventListener('pointermove',move);
-    handle.addEventListener('pointerup',finish);
-    handle.addEventListener('pointercancel',finish);
-   });
-   row.append(label,handle);editor.appendChild(row);
+   row.append(label);editor.appendChild(row);
   });
  }
  reset.addEventListener('click',()=>{config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'&&id!=='valsparTab'}));save();apply();render();});
  apply();render();
+ window.ppInstallNavigationReorder(editor,orderedRows=>{const ordered=orderedRows.map(r=>config.find(x=>x.id===r.dataset.navId));if(ordered.length!==config.length||ordered.some(x=>!x)||new Set(ordered).size!==config.length){render();return;}config=ordered;save();apply();});
 })();
 </script>
 <style id="pp-consolidated-css-14">
@@ -13395,7 +13487,7 @@ body.stock-count-page #singleDatabaseInline,body.settings-page #singleDatabaseIn
    const show=onDocket&&onPage;
    wrapper.style.display=show?'':'none';outer.hidden=!show;
    if(show){panel.hidden=false;document.getElementById('productDatabaseBody').hidden=false;window.ppSyncDatabaseQuickActions?.();}
-   else for(const sheet of [...dialog.querySelectorAll('dialog[open]'),...panel.querySelectorAll('dialog[open]'),dialog])if(sheet.open)sheet.close();
+   else if(!(onPage&&document.getElementById('otherTab')?.classList.contains('active')&&dialog.dataset.context==='labels'))for(const sheet of [...dialog.querySelectorAll('dialog[open]'),...panel.querySelectorAll('dialog[open]'),dialog])if(sheet.open)sheet.close();
  }
  [single,...otherTabs].forEach(el=>el?.addEventListener('click',()=>requestAnimationFrame(sync)));
  const tabs=document.querySelector('main > .tabs');
@@ -13676,20 +13768,16 @@ body.stock-count-page #stockCountPage{display:block!important;visibility:visible
   }catch(e){}
  }
  function render(){editor.replaceChildren();config.forEach(item=>{
-  const row=document.createElement('div');row.className='navigation-tab-editor-row';
+  const row=document.createElement('div');row.className='navigation-tab-editor-row';row.dataset.navId=item.id;
   const label=document.createElement('label');const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=item.visible;checkbox.setAttribute('aria-label','Show '+labels[item.id]);
   checkbox.addEventListener('change',()=>{if(!checkbox.checked&&config.filter(x=>x.visible).length===1){checkbox.checked=true;return}item.visible=checkbox.checked;save();apply();render()});
   const name=document.createElement('span');name.className='nav-tab-name';name.textContent=labels[item.id];label.append(checkbox,name);
-  const handle=document.createElement('button');handle.type='button';handle.className='nav-drag-handle';handle.textContent='≡';handle.title='Hold and drag to reorder';handle.setAttribute('aria-label','Drag to reorder '+labels[item.id]);
-  handle.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();const pointerId=event.pointerId;handle.setPointerCapture(pointerId);row.classList.add('is-dragging');
-   const move=e=>{if(e.pointerId!==pointerId)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.navigation-tab-editor-row');if(!target||target===row||target.parentElement!==editor)return;const targetIndex=Array.from(editor.children).indexOf(target);const oldIndex=config.indexOf(item);if(targetIndex<0||oldIndex===targetIndex)return;config.splice(oldIndex,1);config.splice(targetIndex,0,item);if(targetIndex<oldIndex)editor.insertBefore(row,target);else editor.insertBefore(row,target.nextSibling)};
-   const finish=e=>{if(e.pointerId!==pointerId)return;handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',finish);handle.removeEventListener('pointercancel',finish);row.classList.remove('is-dragging');save();apply();render()};
-   handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);
-  });row.append(label,handle);editor.appendChild(row)
+  row.append(label);editor.appendChild(row)
  })}
  reset.addEventListener('click',()=>{config=defaults.map(x=>({...x}));save();apply();render()});
  frame.addEventListener('load',apply);
  apply();render();
+ window.ppInstallNavigationReorder(editor,orderedRows=>{const ordered=orderedRows.map(r=>config.find(x=>x.id===r.dataset.navId));if(ordered.length!==config.length||ordered.some(x=>!x)||new Set(ordered).size!==config.length){render();return;}config=ordered;save();apply();});
 })();
 </script>
 <style id="pp-consolidated-css-20">
@@ -15631,7 +15719,7 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
   });
   bottomNav.querySelectorAll('button[data-page]').forEach(btn=>btn.setAttribute('aria-current',Number(btn.dataset.page)===idx?'page':'false'));
  }
- const pagePreferences=[['ppPalletEnabled','png-pallet-enabled-v1',true],['ppEquipmentEnabled','png-equipment-enabled-v1',false],['ppHandoverEnabled','png-handover-enabled-v1',true],['ppLocationEnabled','png-location-enabled-v1',false],null];
+ const pagePreferences=[['ppPalletEnabled','png-pallet-enabled-v1',true],['ppEquipmentEnabled','png-equipment-enabled-v1',false],['ppHandoverEnabled','png-handover-enabled-v1',true],['ppLocationEnabled','png-location-enabled-v1',true],null];
  const enabledPages=pagePreferences.map(p=>{if(!p)return true;try{const value=localStorage.getItem(p[1]);return value===null?p[2]:value==='on';}catch(_){return p[2];}});
  const pageOrderKey='png-main-page-order-v1',defaultPageOrder=[0,1,2,3,4];
  const orderEditor=document.getElementById('ppPageOrderEditor'),orderStatus=document.getElementById('ppPageOrderStatus');
@@ -15641,23 +15729,17 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
  function applyPageOrder(){for(const nav of [menu,bottomNav])for(const id of pageOrder){const b=nav.querySelector(`button[data-page="${id}"]`);if(b){b.style.setProperty('order','0','important');nav.appendChild(b);}}sync();}
  function savePageOrder(){try{localStorage.setItem(pageOrderKey,JSON.stringify(pageOrder));}catch(_){}applyPageOrder();}
  function editablePageOrder(){return pageOrder.filter(id=>!orderEditor?.querySelector(`[data-page="${id}"]`)?.hidden);}
- function movePageOrder(id,targetIndex){const visible=editablePageOrder(),from=visible.indexOf(id);if(from<0||targetIndex<0||targetIndex>=visible.length||from===targetIndex)return false;visible.splice(from,1);visible.splice(targetIndex,0,id);let i=0;const set=new Set(visible);pageOrder=pageOrder.map(x=>set.has(x)?visible[i++]:x);return true;}
- function renderPageOrder(focusId=null){
+ function renderPageOrder(){
   if(!orderEditor)return;
   for(const id of pageOrder){const row=orderEditor.querySelector(`[data-page="${id}"]`);if(row)orderEditor.appendChild(row);}
-  if(focusId!==null)orderEditor.querySelector(`[data-page="${focusId}"] .nav-drag-handle`)?.focus({preventScroll:true});
  }
  function announcePageOrder(id){if(orderStatus)orderStatus.textContent=shortLabels[id]+' moved to position '+(editablePageOrder().indexOf(id)+1);}
- if(orderEditor)for(const row of orderEditor.querySelectorAll('.navigation-tab-editor-row')){
-  const id=Number(row.dataset.page),handle=row.querySelector('.nav-drag-handle');
-  handle.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();if(movePageOrder(id,editablePageOrder().indexOf(id)+(e.key==='ArrowUp'?-1:1))){savePageOrder();renderPageOrder(id);announcePageOrder(id);}}});
-  handle.addEventListener('pointerdown',e=>{
-   if(e.button!==0||!e.isPrimary)return;e.preventDefault();const pid=e.pointerId;row.classList.add('is-dragging');
-   const move=ev=>{if(ev.pointerId!==pid)return;const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.navigation-tab-editor-row');if(!target||target===row||target.hidden||target.parentElement!==orderEditor)return;const at=editablePageOrder().indexOf(Number(target.dataset.page)),from=editablePageOrder().indexOf(id);if(movePageOrder(id,at)){if(at<from)orderEditor.insertBefore(row,target);else orderEditor.insertBefore(row,target.nextSibling);}};
-   const finish=ev=>{if(ev.pointerId!==pid)return;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',finish);row.classList.remove('is-dragging');savePageOrder();renderPageOrder(id);announcePageOrder(id);};
-   window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
-  });
- }
+ if(orderEditor)window.ppInstallNavigationReorder(orderEditor,(orderedRows,movedRow)=>{
+  const ordered=orderedRows.map(row=>Number(row.dataset.page)),visible=editablePageOrder(),set=new Set(visible);
+  if(ordered.length!==visible.length||new Set(ordered).size!==visible.length||ordered.some(id=>!set.has(id))){renderPageOrder();return;}
+  let i=0;pageOrder=pageOrder.map(id=>set.has(id)?ordered[i++]:id);
+  savePageOrder();renderPageOrder();announcePageOrder(Number(movedRow.dataset.page));
+ });
  document.getElementById('ppResetPageOrder')?.addEventListener('click',()=>{pageOrder=[...defaultPageOrder];savePageOrder();renderPageOrder();if(orderStatus)orderStatus.textContent='Default page order restored';});
  window.addEventListener('storage',e=>{if(e.key===pageOrderKey||e.key===null){pageOrder=readPageOrder();applyPageOrder();renderPageOrder();}});
  function applyPageSettings(){
@@ -16773,7 +16855,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.53';
+ const version='4.24.59';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -17852,7 +17934,7 @@ html[data-pp-reduced-motion] #ppDatabaseOptionsSheet,html[data-pp-reduced-motion
 <script id="pp-sheet-scroll-lock-script-v511">
 (function(){
  'use strict';
- const ids=['ppDatabaseOptionsSheet','ppProductRequestDialog','ppProductEditorDialog'];
+ const ids=['ppDatabaseOptionsSheet','ppProductRequestDialog','ppProductEditorDialog','ppLabelEditorDialog'];
  const sheets=ids.map(id=>document.getElementById(id)).filter(Boolean);
  const root=document.documentElement, body=document.body;
  let locked=null, printing=false;
@@ -18761,7 +18843,8 @@ html body.v3-app #ppDatabaseOptionsSheet #productDbLogin label#productRememberLa
   color:var(--pp-basket-error-ink)!important;-webkit-text-fill-color:var(--pp-basket-error-ink)!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important;overflow-wrap:anywhere;
  }
  #basketPanel .pp-basket-removing .pp-basket-icon-action{pointer-events:none}
- @media(min-width:850px){html body.v3-app.pp-basket-view main > #basketPanel{max-width:850px!important;margin-inline:auto!important;width:100%!important}}
+ /* Desktop basket shares the heading/main gutters instead of a separate fixed-width column. */
+ @media(min-width:850px){html body.v3-app.pp-basket-view main > #basketPanel{box-sizing:border-box!important;max-width:none!important;width:100%!important;min-width:0!important;margin-inline:0!important}}
  @media(max-width:360px){#basketPanel .basket-entry-title{font-size:12px!important}html body.v3-app #basketPanel .basket-entry-buttons>.action.pp-basket-icon-action{width:40px!important;min-width:40px!important;flex-basis:40px!important}}
 }
 @media print{#ppBasketPageButton,#basketPanel,#ppBasketResumeForm{display:none!important}}
@@ -19283,6 +19366,223 @@ html body.v3-app #ppDatabaseManagement #ppProductEditorForm label.expiry-toggle{
 html body.v3-app #ppDatabaseManagement #ppProductEditorForm :is(.request-barcode-row,.request-description-row,.product-manager-fields){padding:0!important;background:transparent!important;border:0!important;}
 html body.v3-app #ppDatabaseManagement #ppProductEditorForm :is(input:not([type=checkbox]),select){min-height:46px!important;width:100%!important;box-sizing:border-box!important;font-size:16px!important;}
 }
+</style>
+<style id="pp-label-database-v455">
+@media screen{
+html body.v3-app #ppLabelDbWrap{display:grid;gap:12px;min-width:0;width:100%;margin:0 0 20px!important;}
+html body.v3-app #ppLabelDbWrap[hidden],html body.v3-app #ppLabelDbWrap [hidden],html body.v3-app #ppLabelDbManagement[hidden],html body.v3-app #ppLabelDbManagement [hidden]{display:none!important;}
+html body.v3-app #ppLabelDbWrap .pp-label-db-heading-row{display:grid;grid-template-columns:minmax(0,1fr) var(--pp-nav-height,50px);gap:8px;}
+html body.v3-app #ppLabelDbWrap :is(#ppLabelDbHeading,#ppLabelDbMore){box-sizing:border-box!important;width:100%!important;height:var(--pp-nav-height,50px)!important;min-height:var(--pp-nav-height,50px)!important;min-width:0!important;margin:0!important;background:var(--v3-surface2)!important;border:var(--pp-nav-border,1px) solid var(--v3-line)!important;border-radius:var(--pp-nav-radius,16px)!important;color:var(--v3-text)!important;box-shadow:none!important;padding:var(--pp-nav-padding,4px)!important;display:grid!important;place-items:center;}
+html body.v3-app .pp-label-db-heading-fill{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:100%;padding:4px 5px;background:var(--pp-accent-fill,var(--v3-accent));color:var(--v3-accent-text,#fff);border-radius:var(--pp-nav-inner-radius,12px);font:800 clamp(10px,3vw,17px)/1.2 var(--v3-font);text-align:center;}
+.pp-label-db-heading-fill svg,#ppLabelDbMore svg{width:22px;height:22px;flex:none;}
+.pp-label-db-heading-fill i,.pp-label-chevron{display:block;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none;}
+#ppLabelDbHeading[aria-expanded=true] i,#ppLabelPending[open] .pp-label-chevron{transform:rotate(225deg);}
+html body.v3-app :is(#ppLabelDbBody,#ppLabelDbManagement){display:grid;gap:12px;min-width:0;}
+html body.v3-app #ppLabelDbBody{background:var(--v3-surface);border:1px solid var(--v3-line);border-radius:var(--v3-radius,16px);padding:12px;}
+html body.v3-app #ppLabelDbManagement{border-top:1px solid var(--v3-line);padding-top:14px;margin-top:12px;}
+html body.v3-app #ppDatabaseOptionsSheet[data-context=labels] #ppDatabaseManagement{display:none!important;}
+html body.v3-app :is(#ppLabelDbBody,#ppLabelDbManagement,#ppLabelEditorDialog) .action{min-height:44px!important;border-radius:12px!important;margin:0!important;width:100%;box-sizing:border-box;}
+html body.v3-app :is(#ppLabelDbBody,#ppLabelDbManagement,#ppLabelEditorDialog) .action.primary{background:var(--pp-accent-fill,var(--v3-accent))!important;color:var(--v3-accent-text,#fff)!important;border-color:transparent!important;}
+html body.v3-app .pp-label-db-search{display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--v3-line);background:var(--v3-field);border-radius:13px;min-width:0;}
+.pp-label-db-search svg{width:19px;height:19px;flex:none;color:var(--v3-muted);}
+html body.v3-app .pp-label-db-search input{border:0!important;background:transparent!important;box-shadow:none!important;flex:1;width:0!important;min-width:0!important;margin:0!important;padding:10px 0!important;min-height:44px!important;font-size:16px!important;}
+html body.v3-app :is(#ppLabelDbList,#ppLabelAdminList,#ppLabelPendingList){display:grid;gap:8px;min-width:0;}
+html body.v3-app .pp-label-db-item{display:grid;gap:8px;background:var(--v3-surface2);border:1px solid var(--v3-line);border-radius:13px;padding:12px;min-width:0;}
+html body.v3-app .pp-label-db-item strong{font-size:14px;white-space:pre-line;overflow-wrap:anywhere;color:var(--v3-text);}
+html body.v3-app .pp-label-db-public-row{grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+html body.v3-app .pp-label-db-public-row .action{width:auto!important;min-width:72px;}
+.pp-label-db-item-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+html body.v3-app .pp-label-danger{color:#d95d66!important;}
+html body.v3-app #ppLabelPending{border:1px solid var(--v3-line)!important;border-radius:13px;background:var(--v3-surface2)!important;margin:0!important;padding:0!important;}
+html body.v3-app #ppLabelPending summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 12px;color:var(--v3-text);font-weight:700;cursor:pointer;list-style:none;}
+#ppLabelPending summary::-webkit-details-marker{display:none;}
+#ppLabelPending summary::after{content:none!important;}
+.pp-label-count{margin-left:auto;border-radius:999px;background:var(--v3-field);color:var(--v3-muted);padding:3px 9px;font-size:12px;}
+#ppLabelPendingList{padding:0 10px 10px;}
+:is(#ppLabelDbStatus,#ppLabelAdminMessage,#ppLabelEditorMessage):empty{display:none!important;}
+:is(#ppLabelDbStatus,#ppLabelAdminMessage,#ppLabelEditorMessage){margin:0;overflow-wrap:anywhere;color:var(--v3-muted);}
+html body.v3-app #ppLabelEditorDialog{box-sizing:border-box;position:fixed!important;inset:auto 0 0!important;width:min(100%,560px)!important;max-width:none!important;max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;margin:0 auto!important;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--v3-surface);color:var(--v3-text);}
+#ppLabelEditorDialog::backdrop{background:rgba(0,0,0,.48);}
+#ppLabelEditorDialog[open]{animation:ppRequestSheetIn var(--pp-motion-sheet,.25s) var(--pp-motion-ease,ease) both;}
+#ppLabelEditorDialog:not([open]){display:none!important;}
+#ppLabelEditorDialog .pp-request-modal-inner{padding:14px 16px calc(16px + env(safe-area-inset-bottom));}
+#ppLabelEditorDialog .pp-request-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:12px;}
+html body.v3-app #ppLabelEditorTitle{color:var(--v3-text);font-size:18px!important;text-transform:none!important;margin:0!important;border:0!important;padding:0!important;outline:none!important;}
+html body.v3-app #ppLabelEditorClose{width:44px!important;min-width:44px!important;height:44px!important;display:grid;place-items:center;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--v3-text)!important;padding:0!important;}
+#ppLabelEditorClose svg{width:22px;height:22px;}
+#ppLabelEditorForm{display:grid;gap:10px;}
+html body.v3-app #ppLabelEditorText{width:100%;resize:vertical;min-height:90px;font-size:16px!important;background:var(--v3-field);color:var(--v3-text);border:1px solid var(--v3-line);border-radius:13px;padding:12px;}
+}
+@media(prefers-reduced-motion:reduce){#ppLabelEditorDialog[open]{animation:none!important;}}
+html[data-pp-reduced-motion] #ppLabelEditorDialog[open]{animation:none!important;}
+@media print{#ppLabelDbWrap,#ppLabelDbManagement,#ppLabelEditorDialog{display:none!important;}}
+
+</style>
+<script id="pp-label-database-v455-script">
+(()=>{
+ 'use strict';
+ const by=id=>document.getElementById(id),wrap=by('ppLabelDbWrap'),body=by('ppLabelDbBody'),heading=by('ppLabelDbHeading'),more=by('ppLabelDbMore'),options=by('ppDatabaseOptionsSheet'),manager=by('ppLabelDbManagement'),editor=by('ppLabelEditorDialog'),form=by('ppLabelEditorForm'),input=by('ppLabelEditorText'),save=by('ppLabelEditorSave');
+ const builtins=new Map([['black-friday','BLACK FRIDAY'],['special-buy','SPECIAL BUY'],['do-not-count','DO NOT COUNT']]);
+ const originalOptionsParent=options.parentNode;
+ const cacheKey='pp-label-presets-v1';
+ const apiUrl=PALLET_SUPABASE_URL+'/functions/v1/label-database';
+ const normalize=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
+ const builtinFor=text=>[...builtins].find(([,v])=>v===text)?.[0]||'custom';
+ let labels=[...builtins].map(([id,label_text])=>({id:'legacy:'+id,label_text})),loaded=false,loading=null,lastLoaded=0,retryAt=0,requests=[],credential='',adminGeneration=0,context=null,busy=false,adminBusy=false;
+ const safeRows=rows=>Array.isArray(rows)?rows.filter(r=>r&&typeof r.id==='string'&&typeof r.label_text==='string'&&r.label_text.trim()&&r.label_text.length<=250):[];
+ try{const cache=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cache&&Array.isArray(cache.rows)){labels=safeRows(cache.rows);loaded=true;}}catch{}
+ const visible=()=>type==='other'&&!by('otherForm').hidden&&!document.body.matches('.pp-basket-view,.stock-count-page,.settings-page,.handover-page,.tasks-page,.bay-labels-page');
+ const status=t=>by('ppLabelDbStatus').textContent=t;
+ const adminMsg=t=>by('ppLabelAdminMessage').textContent=t;
+ const action=(text,fn,cls='')=>{const btn=document.createElement('button');btn.type='button';btn.className='action '+cls;btn.textContent=text;btn.onclick=fn;return btn;};
+ const optionsForSlots=()=>{
+  for(let i=1;i<=20;i++){
+   const suffix=i===1?'':String(i),select=by('otherSign'+suffix);if(!select)continue;
+   const current=select.value;
+   select.querySelectorAll('option[data-label-preset]').forEach(o=>o.remove());
+   const custom=Array.from(select.options).find(o=>o.value==='custom');
+   for(const opt of select.options){if(builtins.has(opt.value)){opt.hidden=loaded&&!labels.some(p=>p.label_text===builtins.get(opt.value));opt.disabled=opt.hidden;}}
+   for(const item of labels){
+    if(builtinFor(item.label_text)!=='custom')continue;
+    const opt=new Option(item.label_text.replace(/\s+/g,' '),'preset:'+item.id);opt.dataset.labelPreset=item.id;select.insertBefore(opt,custom);
+   }
+   if(Array.from(select.options).some(o=>o.value===current))select.value=current;
+  }
+ };
+ function renderPublic(){
+  const list=by('ppLabelDbList'),q=normalize(by('ppLabelDbSearch').value);list.replaceChildren();
+  const matching=labels.filter(p=>normalize(p.label_text).includes(q));
+  if(!matching.length){const p=document.createElement('p');p.className='hint';p.textContent=q?'No matching labels.':'No approved labels.';list.append(p);return;}
+  for(const item of matching){
+   const row=document.createElement('div');row.className='pp-label-db-item pp-label-db-public-row';const title=document.createElement('strong');title.textContent=item.label_text;
+   const use=action('Use',()=>{if(LabelLayout.loadRecentLabel({text:item.label_text,sign:builtinFor(item.label_text),fromPreset:true})){window.ppNotify?.('Label loaded',{section:'Labels'});}},'primary');row.append(title,use);list.append(row);
+  }
+ }
+ function renderAdmin(){
+  if(!credential||options.dataset.context!=='labels'){by('ppLabelPendingList').replaceChildren();by('ppLabelAdminList').replaceChildren();return;}
+  const pending=by('ppLabelPendingList'),list=by('ppLabelAdminList');pending.replaceChildren();list.replaceChildren();by('ppLabelPendingCount').textContent=String(requests.length);
+  if(!requests.length){const p=document.createElement('p');p.className='hint';p.textContent='No pending requests.';pending.append(p);}
+  for(const item of requests){const row=document.createElement('div');row.className='pp-label-db-item';const title=document.createElement('strong');title.textContent=item.label_text;const controls=document.createElement('div');controls.className='pp-label-db-item-actions';controls.append(action('Review',()=>openEditor('approve',item),'primary'),action('Decline',()=>remove('decline',item),'pp-label-danger'));row.append(title,controls);pending.append(row);}
+  const q=normalize(by('ppLabelAdminSearch').value);
+  for(const item of labels.filter(r=>!r.id.startsWith('legacy:')&&normalize(r.label_text).includes(q))){const row=document.createElement('div');row.className='pp-label-db-item';const title=document.createElement('strong');title.textContent=item.label_text;const controls=document.createElement('div');controls.className='pp-label-db-item-actions';controls.append(action('Edit',()=>openEditor('edit',item)),action('Delete',()=>remove('delete',item),'pp-label-danger'));row.append(title,controls);list.append(row);}
+  if(!list.children.length){const p=document.createElement('p');p.className='hint';p.textContent=q?'No matching labels.':loaded?'No approved labels.':'Refresh to manage labels.';list.append(p);}
+ }
+ async function refreshLabels(force=false){
+  if(loading)return loading;if(!force&&(Date.now()<retryAt||Date.now()-lastLoaded<60000))return;
+  if(navigator.onLine===false){status('Offline · showing last available labels.');return;}
+  loading=(async()=>{
+   try{const rows=[];for(let offset=0;;offset+=200){const query=new URLSearchParams({select:'id,label_text',status:'eq.approved',order:'label_text.asc,id.asc',limit:'200',offset:String(offset)});const page=await ppLabelFetch(query,{},'label_presets');if(!Array.isArray(page))throw Error('Invalid response');rows.push(...page);if(page.length<200)break;}
+    labels=safeRows(rows);loaded=true;lastLoaded=Date.now();retryAt=0;try{localStorage.setItem(cacheKey,JSON.stringify({rows:labels}));}catch{}
+    status('');optionsForSlots();renderPublic();renderAdmin();
+   }catch{retryAt=Date.now()+30000;status('Could not refresh labels. Showing last available labels.');}
+   finally{loading=null;}
+  })();return loading;
+ }
+ async function call(action,item={},admin=false){
+  const token=credential;if(admin&&!token)throw Error('Enable admin mode first.');
+  const headers={apikey:PALLET_SUPABASE_KEY,'Content-Type':'application/json',...(admin?{'x-admin-password':token}:{})};
+  const r=await fetch(apiUrl,{method:action==='pending'?'GET':'POST',headers,cache:'no-store',signal:window.ppRequestSignal(),...(action==='pending'?{}:{body:JSON.stringify({action,...item})})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Label database unavailable.');return data;
+ }
+ async function refreshManager(){
+  if(!credential||options.dataset.context!=='labels'||!options.open)return;
+  const generation=adminGeneration;by('ppLabelDbRefresh').disabled=true;adminMsg('Refreshing…');
+  try{await refreshLabels(true);const res=await call('pending',{},true);if(generation!==adminGeneration||!credential||options.dataset.context!=='labels')return;requests=safeRows(res.requests);renderAdmin();adminMsg('');}
+  catch(e){if(generation===adminGeneration&&options.dataset.context==='labels')adminMsg(e.message);}
+  finally{by('ppLabelDbRefresh').disabled=false;}
+ }
+ function openEditor(mode,item=null){
+  if(mode!=='submit-request'&&(!credential||!options.open||options.dataset.context!=='labels'))return;
+  if(editor.open||busy||adminBusy)return;
+  context={mode,item,generation:adminGeneration};by('ppLabelEditorTitle').textContent=({ 'submit-request':'Request a label',add:'Add a label',edit:'Edit label',approve:'Review label request'})[mode];save.textContent=({'submit-request':'SUBMIT FOR APPROVAL',add:'SAVE LABEL',edit:'SAVE CHANGES',approve:'APPROVE LABEL'})[mode];input.value=item?.label_text||'';by('ppLabelEditorMessage').textContent='';editor.showModal();
+ }
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!context||busy)return;const current=context,mode=current.mode,admin=mode!=='submit-request',label_text=input.value.trim();
+  if(admin&&(!credential||current.generation!==adminGeneration))return;
+  if(!label_text||label_text.length>250){by('ppLabelEditorMessage').textContent='Enter label text (1–250 characters).';return;}
+  busy=true;save.disabled=true;by('ppLabelEditorMessage').textContent='';
+  try{await call(mode,{label_text,...(current.item?{id:current.item.id}:{})},admin);if(editor.open)editor.close();
+   if(!admin){status('Label requested for administrator approval.');window.ppNotify?.('Label requested',{section:'Labels'});}
+   else {await refreshManager();if(credential&&options.dataset.context==='labels')adminMsg(mode==='approve'?'Label approved.':'Label saved.');window.ppNotify?.(mode==='approve'?'Label approved':'Label saved',{section:'Labels'});}
+  }catch(e){if(editor.open&&context===current)by('ppLabelEditorMessage').textContent=e.message;}
+  finally{busy=false;save.disabled=false;}
+ });
+ async function remove(mode,item){
+  if(!credential||adminBusy||busy||!confirm((mode==='decline'?'Decline this label request?':'Remove this permanent label? Existing dockets and history will be kept.')))return;
+  const gen=adminGeneration;adminBusy=true;adminMsg('');try{await call(mode,{id:item.id},true);if(gen===adminGeneration)await refreshManager();}
+  catch(e){if(gen===adminGeneration)adminMsg(e.message);}finally{adminBusy=false;}
+ }
+ by('ppLabelEditorClose').onclick=()=>{if(!busy)editor.close();};
+ editor.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+ editor.addEventListener('click',e=>{if(e.target===editor&&!busy)editor.close();});
+ editor.addEventListener('close',()=>{context=null;input.value='';});
+ heading.onclick=()=>{const open=body.hidden;body.hidden=!open;heading.setAttribute('aria-expanded',String(open));if(open){renderPublic();void refreshLabels(false);}};
+ more.onclick=()=>{
+  if(options.open||!visible())return;
+  options.dataset.context='labels';by('ppDatabaseOptionsTitle').textContent='Label database';document.body.append(options);by('ppDatabaseAdminSection').open=!by('settingsAdminLogout').hidden;manager.hidden=!credential;
+  options.showModal();more.setAttribute('aria-expanded','true');if(credential){renderAdmin();void refreshManager();}
+ };
+ options.addEventListener('close',()=>{
+  if(options.dataset.context!=='labels')return;
+  ++adminGeneration;requests=[];manager.hidden=true;renderAdmin();by('ppLabelPending').open=false;by('ppLabelAdminSearch').value='';adminMsg('');more.setAttribute('aria-expanded','false');delete options.dataset.context;by('ppDatabaseOptionsTitle').textContent='Database options';originalOptionsParent.append(options);
+ });
+ by('ppRequestLabel').onclick=()=>{openEditor('submit-request');if(editor.open&&by('otherSign').value==='custom')input.value=by('customSignText').value.trim();};
+ by('ppAddLabel').onclick=()=>openEditor('add');
+ by('ppLabelDbRefresh').onclick=()=>void refreshManager();
+ by('ppLabelDbSearch').oninput=renderPublic;by('ppLabelAdminSearch').oninput=renderAdmin;
+ window.ppSubscribeProductAdminMode(value=>{
+  credential=value||'';++adminGeneration;
+  if(!credential){requests=[];manager.hidden=true;renderAdmin();if(editor.open&&context?.mode!=='submit-request')editor.close();}
+  else if(options.open&&options.dataset.context==='labels'){manager.hidden=false;renderAdmin();void refreshManager();}
+ });
+ // Convert permanent preset selections to immutable text (or an original builtin)
+ // before the existing preview/sheet/history change handlers run.
+ for(let i=1;i<=20;i++){const suffix=i===1?'':String(i),select=by('otherSign'+suffix);select?.addEventListener('change',()=>{const id=select.value.startsWith('preset:')?select.value.slice(7):null;if(!id)return;const preset=labels.find(x=>x.id===id);if(!preset){select.value='';return;}select.value='custom';by('customSignText'+suffix).value=preset.label_text;},true);}
+ function syncPage(){const show=visible();wrap.hidden=!show;if(show){void refreshLabels(false);}else{if(editor.open)editor.close();if(options.open&&options.dataset.context==='labels')options.close();}}
+ new MutationObserver(syncPage).observe(by('otherForm'),{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(syncPage).observe(document.body,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('online',()=>{if(visible())void refreshLabels(true);});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&visible())void refreshLabels(false);});
+ optionsForSlots();renderPublic();syncPage();
+})();
+
+</script>
+<style id="pp-navigation-handover-reorder-styles">
+@media screen{
+html body.v3-app #settingsPage #settingsNavigationCard .settings-navigation-customisation,
+html body.v3-app #settingsPage #settingsNavigationCard .pp-settings-disclosure-body{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;min-height:58px!important;border:1px solid var(--v3-line)!important;border-radius:12px!important;background:var(--v3-surface)!important;touch-action:pan-y;cursor:grab;position:relative;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row[hidden]{display:none!important;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row>label{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:56px!important;padding:8px 14px!important;margin:0!important;gap:13px!important;flex:1 1 0%!important;cursor:inherit!important;touch-action:pan-y;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list .nav-tab-name{min-width:0!important;flex:1 1 0%;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25!important;text-align:left!important;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row:focus-visible{outline:2px solid var(--v3-accent)!important;outline-offset:-2px!important;}
+.pp-nav-reorder-list .navigation-tab-editor-row,.pp-nav-reorder-list .navigation-tab-editor-row *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;}
+@keyframes ppNavReorderWiggle{0%,100%{rotate:-.65deg}50%{rotate:.65deg}}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list.pp-nav-reordering>.navigation-tab-editor-row{animation:ppNavReorderWiggle .24s ease-in-out infinite;cursor:grabbing;touch-action:none;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row.pp-nav-lift{animation:none!important;border-radius:12px!important;background:var(--v3-surface2)!important;outline:1px dashed var(--v3-muted)!important;outline-offset:-2px;opacity:.48;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row.pp-nav-lift>label{visibility:hidden;}
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row.pp-nav-landing-target{visibility:hidden;}
+html body.v3-app .pp-nav-floating{position:fixed!important;inset:0 auto auto 0!important;z-index:100000!important;pointer-events:none!important;box-sizing:border-box;will-change:transform;margin:0!important;}
+.pp-nav-floating *{pointer-events:none!important;}
+html body.v3-app .pp-nav-floating>.navigation-tab-editor-row{box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;padding:0!important;border:1px solid var(--v3-accent)!important;border-radius:12px!important;background:var(--v3-surface)!important;box-shadow:0 14px 32px #0005,0 3px 8px #0003!important;transform-origin:center;transition:transform .16s ease-out;overflow:hidden!important;}
+/* Keep the moved clone identical to its source even outside Settings. */
+html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list>.navigation-tab-editor-row>label,
+html body.v3-app .pp-nav-floating>.navigation-tab-editor-row>label{box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;flex:1 1 0%!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:56px!important;padding:8px 14px!important;margin:0!important;gap:13px!important;font:700 14px/1.3 var(--v3-font)!important;text-align:left!important;text-transform:uppercase!important;color:var(--v3-muted)!important;}
+html body.v3-app .pp-nav-floating>.navigation-tab-editor-row>label{height:100%!important;min-height:0!important;}
+html body.v3-app .pp-nav-floating .nav-tab-name{min-width:0!important;flex:1 1 0%;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25!important;text-align:left!important;text-transform:uppercase!important;}
+html body.v3-app .pp-nav-floating input[type=checkbox]{flex:0 0 24px!important;margin:0!important;}
+html body.v3-app .pp-nav-floating input[type=checkbox]:disabled{opacity:.55!important;}
+html body.v3-app .pp-nav-floating.pp-nav-held>.navigation-tab-editor-row{transform:scale(1.028);}
+html body.v3-app .pp-nav-floating.pp-nav-landing{transition:transform .16s ease-out;}
+@media(prefers-reduced-motion:reduce){
+ html body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list.pp-nav-reordering>.navigation-tab-editor-row{animation:none!important;}
+ html body.v3-app .pp-nav-floating>.navigation-tab-editor-row{transform:none!important;transition:none!important;}
+}
+html[data-pp-reduced-motion] body.v3-app #settingsPage #settingsNavigationCard .pp-nav-reorder-list.pp-nav-reordering>.navigation-tab-editor-row{animation:none!important;}
+html[data-pp-reduced-motion] body.v3-app .pp-nav-floating>.navigation-tab-editor-row{transform:none!important;transition:none!important;}
+}
+@media print{.pp-nav-floating{display:none!important;}}
+
 </style>
 </body>
 </html>
