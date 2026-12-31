@@ -17061,7 +17061,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.93';
+ const version='4.24.94';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -18267,8 +18267,9 @@ html body .pp-sml-sign .pp-label-location-number{font-size:3.5mm!important;line-
 }
 </style>
 <style id="pp-notification-style">
-#ppToastLayer{position:fixed!important;inset:calc(env(safe-area-inset-top,0px) + 12px) 12px auto!important;margin:0 auto!important;width:min(460px,calc(100% - 24px))!important;max-width:none!important;height:auto!important;max-height:none!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;z-index:2147483000!important;pointer-events:none!important;color:var(--v3-text,#f5f5f7)!important;box-sizing:border-box!important;}
-#ppToastLayer[hidden]{display:none!important;}#ppToastLayer::backdrop{background:transparent!important;pointer-events:none!important;}
+#ppToastLayer{position:fixed!important;inset:auto 12px calc(max(env(safe-area-inset-bottom,0px),var(--pp-toast-bottom,0px)) + 10px)!important;margin:0 auto!important;width:min(460px,calc(100% - 24px))!important;max-width:none!important;height:auto!important;max-height:none!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;z-index:2147483000!important;pointer-events:none!important;color:var(--v3-text,#f5f5f7)!important;box-sizing:border-box!important;}
+#ppToastLayer[hidden]{display:none!important;}
+#ppToastClearance{display:block!important;flex:0 0 auto!important;height:var(--pp-toast-clearance,0px)!important;min-height:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;pointer-events:none!important;overflow-anchor:none!important;}#ppToastClearance[hidden]{display:none!important;}html.pp-toast-visible{scroll-padding-bottom:var(--pp-toast-occlusion,0px);} @media print{#ppToastClearance{display:none!important;}}#ppToastLayer::backdrop{background:transparent!important;pointer-events:none!important;}
 #ppToastLayer .pp-toast-card{--toast-color:var(--v3-accent,var(--user-accent,#6264e9));pointer-events:auto;position:relative;overflow:hidden;background:var(--pp-glass-dark,rgba(40,40,45,.70));border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:13px 13px 11px;box-shadow:0 8px 24px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%);animation:ppToastEnter var(--pp-motion-toast-in) var(--pp-motion-ease) both;touch-action:none;text-align:left;font-family:inherit;}
 #ppToastLayer .pp-toast-card[data-kind=success]{--toast-color:#2baf7b}#ppToastLayer .pp-toast-card[data-kind=warning]{--toast-color:#d99728}#ppToastLayer .pp-toast-card[data-kind=error]{--toast-color:#e46060}#ppToastLayer .pp-toast-row{display:flex;align-items:center;gap:11px;min-width:0;}
 #ppToastLayer .pp-toast-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;color:var(--toast-color);background:color-mix(in srgb,var(--toast-color) 16%,var(--v3-surface,#242428));}#ppToastLayer svg{width:22px;height:22px;display:block;}
@@ -18279,7 +18280,7 @@ html body .pp-sml-sign .pp-label-location-number{font-size:3.5mm!important;line-
 #ppToastLayer button.pp-toast-action:focus-visible{outline:2px solid var(--toast-color)!important;outline-offset:2px;}
 #ppToastLayer button.pp-toast-close svg{width:16px;height:16px;}#ppToastLayer button.pp-toast-close:focus-visible{outline:2px solid var(--toast-color)!important;outline-offset:1px;}
 #ppToastLayer .pp-toast-progress{height:3px;border-radius:99px;overflow:hidden;background:var(--v3-line,#424246);margin-top:11px;}#ppToastLayer .pp-toast-progress>i{display:block;width:100%;height:100%;background:var(--toast-color);transform-origin:left;border-radius:99px;transition:none!important;animation:none!important;}
-#ppToastLayer .pp-toast-card.pp-toast-exit{animation:ppToastExit var(--pp-motion-toast-out) var(--pp-motion-exit-ease) both;pointer-events:none;}@keyframes ppToastEnter{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}@keyframes ppToastExit{from{opacity:var(--pp-toast-from-opacity,1);transform:var(--pp-toast-from,none)}to{opacity:0;transform:var(--pp-toast-to,translateY(-12px))}}@media(prefers-reduced-motion:reduce){#ppToastLayer .pp-toast-card,#ppToastLayer .pp-toast-card.pp-toast-exit{animation:none!important;}}@media print{#ppToastLayer{display:none!important;}}
+#ppToastLayer .pp-toast-card.pp-toast-exit{animation:ppToastExit var(--pp-motion-toast-out) var(--pp-motion-exit-ease) both;pointer-events:none;}@keyframes ppToastEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes ppToastExit{from{opacity:var(--pp-toast-from-opacity,1);transform:var(--pp-toast-from,none)}to{opacity:0;transform:var(--pp-toast-to,translateY(12px))}}@media(prefers-reduced-motion:reduce){#ppToastLayer .pp-toast-card,#ppToastLayer .pp-toast-card.pp-toast-exit{animation:none!important;}}@media print{#ppToastLayer{display:none!important;}}
 /* Match the floating navigation dock's glass treatment in both themes. */
 body.theme-light #ppToastLayer .pp-toast-card{background:var(--pp-glass-light,rgba(248,248,251,.71));border-color:rgba(40,40,50,.12);box-shadow:0 8px 24px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.65);}
 #ppToastLayer .pp-toast-icon{background:color-mix(in srgb,var(--toast-color) 16%,rgba(255,255,255,.105));}
@@ -18299,6 +18300,60 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
  'use strict';
  const queue=[],recent=new Map();let current=null,seq=0,hostWarning='',timer=0,progressTimer=0,exitTimer=0,start=0,remaining=0,swipe=null;
  const mount=document.createElement('div');mount.id='ppToastLayer';mount.setAttribute('popover','manual');mount.hidden=true;document.body.append(mount);
+ // Measure the actual visible dock, rather than assuming its size or the route.
+ const clearance=document.createElement('div');clearance.id='ppToastClearance';clearance.hidden=true;clearance.setAttribute('aria-hidden','true');document.body.append(clearance);
+ const root=document.documentElement, vv=window.visualViewport;
+ let scrollTarget=null,previousScrollPadding='';
+ let positionFrame=0,observedDock=null;
+ const layoutObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>schedulePosition()):null;
+ if(layoutObserver)layoutObserver.observe(mount);
+ function schedulePosition(){if(!positionFrame&&!mount.hidden)positionFrame=requestAnimationFrame(positionToast);}
+ function setScrollTarget(target){if(scrollTarget===target)return;if(scrollTarget)scrollTarget.style.scrollPaddingBottom=previousScrollPadding;scrollTarget=target;if(target){previousScrollPadding=target.style.scrollPaddingBottom;target.style.scrollPaddingBottom='var(--pp-toast-occlusion,0px)';} (target||document.body).append(clearance);}
+ function clearPosition(){setScrollTarget(null);if(positionFrame)cancelAnimationFrame(positionFrame);positionFrame=0;clearance.hidden=true;root.classList.remove('pp-toast-visible');root.style.removeProperty('--pp-toast-clearance');root.style.removeProperty('--pp-toast-occlusion');mount.style.removeProperty('--pp-toast-bottom');}
+ function visibleRect(el){if(!el||!el.getClientRects().length)return null;const css=getComputedStyle(el),box=el.getBoundingClientRect();return css.visibility==='hidden'||css.display==='none'||!box.width||!box.height?null:box;}
+ function focusedField(){let el=document.activeElement;while(el?.shadowRoot?.activeElement)el=el.shadowRoot.activeElement;return el?.matches('input:not([type=button]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true],select')?el:null;}
+ function positionToast(){
+  positionFrame=0;if(mount.hidden){clearPosition();return;}
+  const dock=document.getElementById('ppBottomNav');
+  if(layoutObserver&&dock!==observedDock){if(observedDock)layoutObserver.unobserve(observedDock);if(dock)layoutObserver.observe(dock);observedDock=dock;}
+  const top=vv?.offsetTop||0,bottom=top+(vv?.height||innerHeight),dockRect=visibleRect(dock),card=mount.firstElementChild;
+  let inset=Math.max(0,innerHeight-bottom);
+  if(dockRect&&dockRect.top>=top&&dockRect.bottom<=bottom+2)inset=Math.max(inset,innerHeight-dockRect.top);
+  const height=card?.offsetHeight||0, dialog=[...document.querySelectorAll('dialog[open]')].pop(),dialogRect=visibleRect(dialog);
+  let modalScroller=null;
+  if(dialogRect){
+   // Keep the notification outside the dialog whenever there is room.
+   if(dialogRect.top-top>=height+24)inset=Math.max(0,innerHeight-dialogRect.top+2);
+   else if(bottom-dialogRect.bottom>=height+20)inset=Math.max(0,innerHeight-bottom);
+   else{
+    // On tall sheets, allow the obstructed bottom content to scroll clear.
+    const scrollables=[dialog,...dialog.querySelectorAll('*')].filter(el=>{const box=visibleRect(el);return box&&box.height>=80&&box.width>=dialogRect.width*.65&&/(auto|scroll)/.test(getComputedStyle(el).overflowY);});
+    modalScroller=scrollables.find(el=>el.scrollHeight>el.clientHeight+2)||scrollables[0]||null;
+    inset=Math.max(0,innerHeight-bottom);
+   }
+  } else {
+   const drawer=document.querySelector('#ppNavigationDrawer[data-open] .pp-drawer-panel');
+   if(visibleRect(drawer))modalScroller=drawer;
+  }
+  // With the keyboard open, leave the focused control fully visible if room permits.
+  const field=focusedField(),fieldRect=visibleRect(field),keyboard=innerHeight-bottom>80||document.body.classList.contains('pp-bottom-nav-keyboard');
+  if(keyboard&&fieldRect&&fieldRect.top<innerHeight-inset-10&&fieldRect.bottom>innerHeight-inset-height-10){
+   const above=innerHeight-fieldRect.top;
+   if(fieldRect.top-height-10>top+20)inset=Math.max(inset,above+4);
+  }
+  mount.style.setProperty('--pp-toast-bottom',Math.ceil(inset)+'px');
+  root.style.setProperty('--pp-toast-occlusion',Math.ceil(inset+height+20)+'px');
+  // Body scrolling is shared across the app routes. A short-lived end spacer
+  // provides clearance without replacing each page's existing dock padding.
+  root.style.setProperty('--pp-toast-clearance',Math.ceil(height+20)+'px');
+  setScrollTarget(modalScroller);
+  clearance.hidden=!!dialog&&!modalScroller;
+  root.classList.toggle('pp-toast-visible',!clearance.hidden&&!modalScroller);
+ }
+ window.addEventListener('resize',schedulePosition,{passive:true});
+ vv?.addEventListener('resize',schedulePosition,{passive:true});vv?.addEventListener('scroll',schedulePosition,{passive:true});
+ document.addEventListener('focusin',schedulePosition);document.addEventListener('focusout',schedulePosition);
+ new MutationObserver(schedulePosition).observe(document.body,{attributes:true,attributeFilter:['class']});
  const icons={undo:'<path d="M8 5 3 10l5 5M3 10h12a5 5 0 0 1 0 10h-3"/>',success:'<path d="m5 12 4 4L19 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',warning:'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3h.01"/>',error:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01"/>',skip:'<path d="m5 5 11 7-11 7V5Zm14 0v14"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.1 8.8-8.1a5.5 5.5 0 0 0 0-7.8Z"/>',wifi:'<path d="m3 3 18 18M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 3-2m5-2a15 15 0 0 1 12 4M5 12a10 10 0 0 1 3-2m5-1a10 10 0 0 1 6 3M12 20h.01"/>'};
  const svg=(name)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[name]||icons.info)+'</svg>';
  function classify(raw,error=false,section=''){
@@ -18314,8 +18369,8 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
   else if(!error){type='info';icon='info';title=section||'Night FM';}
   return {title,body,type,icon};
  }
- function front(){if(mount.hidden)return;const d=[...document.querySelectorAll('dialog[open]')].pop();const parent=d||document.body;try{if(typeof mount.showPopover==='function'&&mount.matches(':popover-open'))mount.hidePopover();}catch(_){}if(mount.parentNode!==parent)parent.append(mount);try{if(typeof mount.showPopover==='function')mount.showPopover();}catch(_){mount.removeAttribute('popover');}}
- function hideLayer(){try{if(mount.matches(':popover-open'))mount.hidePopover();}catch(_){}mount.hidden=true;mount.replaceChildren();if(mount.parentNode!==document.body)document.body.append(mount);}
+ function front(){if(mount.hidden)return;const d=[...document.querySelectorAll('dialog[open]')].pop();const parent=d||document.body;try{if(typeof mount.showPopover==='function'&&mount.matches(':popover-open'))mount.hidePopover();}catch(_){}if(mount.parentNode!==parent)parent.append(mount);try{if(typeof mount.showPopover==='function')mount.showPopover();}catch(_){mount.removeAttribute('popover');}if(positionFrame)cancelAnimationFrame(positionFrame);positionToast();}
+ function hideLayer(){try{if(mount.matches(':popover-open'))mount.hidePopover();}catch(_){}mount.hidden=true;mount.replaceChildren();clearPosition();if(mount.parentNode!==document.body)document.body.append(mount);}
  function stopClock(){clearTimeout(timer);clearInterval(progressTimer);timer=0;progressTimer=0;}
  function dismiss(immediate=false,direction=null,invokeDismiss=true){
   if(!current)return;
@@ -18328,7 +18383,7 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
   card.style.setProperty('--pp-toast-from',style.transform==='none'?'translate(0px,0px)':style.transform);
   card.style.setProperty('--pp-toast-from-opacity',style.opacity);
   const endX=direction?.x?Math.sign(direction.x)*(Math.max(innerWidth,card.offsetWidth)+24):position.x;
-  const endY=direction?.y?-card.offsetHeight-36:Math.min(-12,position.y-12);
+  const endY=direction?.y?Math.sign(direction.y)*(card.offsetHeight+36):direction?.x?position.y:Math.max(12,position.y+12);
   card.style.setProperty('--pp-toast-to',`translate(${endX}px,${endY}px)`);
   card.classList.remove('pp-toast-dragging','pp-toast-settle');
   card.style.removeProperty('transform');card.style.removeProperty('opacity');
@@ -18373,15 +18428,15 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
   });
   card.addEventListener('pointermove',e=>{
    if(!swipe||swipe.id!==e.pointerId||swipe.reduced)return;
-   const dx=e.clientX-swipe.x+swipe.base.x,dy=Math.min(0,e.clientY-swipe.y+swipe.base.y);
+   const dx=e.clientX-swipe.x+swipe.base.x,dy=e.clientY-swipe.y+swipe.base.y;
    card.style.transform=`translate(${dx}px,${dy}px)`;
-   card.style.opacity=String(Math.max(.25,1-Math.max(Math.abs(dx),-dy)/240));
+   card.style.opacity=String(Math.max(.25,1-Math.max(Math.abs(dx),Math.abs(dy))/240));
   });
   function endSwipe(e,cancel=false){
    if(!swipe||swipe.id!==e.pointerId)return;
    const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,reduced=swipe.reduced;
    swipe=null;
-   if(!cancel&&(Math.abs(dx)>75||dy< -48)){dismiss(false,Math.abs(dx)>Math.abs(dy)?{x:dx}:{y:dy});return;}
+   if(!cancel&&(Math.abs(dx)>75||Math.abs(dy)>48)){dismiss(false,Math.abs(dx)>Math.abs(dy)?{x:dx}:{y:dy});return;}
    if(!reduced){
     void getComputedStyle(card).transform;
     card.classList.add('pp-toast-settle');card.classList.remove('pp-toast-dragging');
