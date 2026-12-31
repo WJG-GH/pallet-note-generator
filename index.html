@@ -168,7 +168,7 @@
 <meta content="#000000" id="siteThemeColor" name="theme-color"/>
 <script id="pp-transparency-preference">
 (function(){
- const key='png-glass-transparency-v1',root=document.documentElement,defaultValue=30,max=50;
+ const key='png-glass-transparency-v1',root=document.documentElement,defaultValue=30,max=70;
  const css=root.style;
  function read(){
   try{const saved=localStorage.getItem(key);if(saved!==null&&saved.trim()!==''&&Number.isFinite(Number(saved)))return Math.max(0,Math.min(max,Math.round(Number(saved))));}catch(_){}
@@ -181,13 +181,17 @@
   const dark=Math.max(0,40-extra*2), blue=Math.max(0,45-extra*2), light=Math.min(255,248+extra), lightBlue=Math.min(255,251+extra);
   const rgba=(r,g,b,a)=>'rgba('+[r,g,b,a.toFixed(4)].join(',')+')';
   css.setProperty('--pp-glass-dark',rgba(dark,dark,blue,1-v/100));
-  css.setProperty('--pp-glass-light',rgba(light,light,lightBlue,v<=defaultValue?1-v/100*(29/30):.71-(v-defaultValue)*.21/(max-defaultValue)));
+  css.setProperty('--pp-glass-light',rgba(light,light,lightBlue,v<=defaultValue?1-v/100*(29/30):v<=50?.71-(v-defaultValue)*.21/20:1-v/100));
   css.setProperty('--pp-glass-badge-dark',rgba(dark,dark,blue,1-v/100*(22/30)));
   css.setProperty('--pp-glass-badge-light',rgba(light,light,lightBlue,1-v/100*(20/30)));
   // Correct contrast at the glass layer instead of drawing dark halos around glyphs.
   css.setProperty('--pp-glass-backdrop-brightness',(1-extra*.011).toFixed(3));
-  css.setProperty('--pp-glass-dark-capsule-alpha',(.105-extra*.003).toFixed(3));
-  css.setProperty('--pp-glass-light-capsule-alpha',(.075-extra*.00275).toFixed(4));
+  // At the upper end of the range, gently lift dark content behind light glass.
+  // White remains white; the layer still uses its genuine, user-selected alpha.
+  const lightContrast=1-Math.max(0,v-50)*.03;
+  css.setProperty('--pp-glass-light-contrast',lightContrast.toFixed(3));
+  css.setProperty('--pp-glass-light-brightness',(2/(1+lightContrast)).toFixed(3));
+  root.toggleAttribute('data-pp-glass-clear',v>50);
   root.toggleAttribute('data-pp-glass-high',v>defaultValue);
   root.toggleAttribute('data-pp-glass-ultra',v>40);
   return v;
@@ -6199,7 +6203,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
   <div class="pp-elastic-range">
     <svg class="pp-range-end" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4" width="15" height="13" rx="3" opacity=".85"/><rect x="8" y="10" width="14" height="11" rx="3.5" stroke="var(--pp-slider-surface)" stroke-width="1.5"/></svg>
     <div class="pp-range-field"><div class="pp-range-rail" aria-hidden="true"><span class="pp-range-fill"></span><span class="pp-range-thumb"></span></div>
-      <input id="ppGlassTransparency" type="range" min="0" max="50" step="1" value="30" aria-valuetext="30 percent, default">
+      <input id="ppGlassTransparency" type="range" min="0" max="70" step="1" value="30" aria-valuetext="30 percent, default">
     </div>
     <svg class="pp-range-end" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4.5" width="14.5" height="12" rx="3"/><rect x="8" y="10" width="14" height="11" rx="3.5" fill="var(--pp-slider-surface)"/></svg>
   </div>
@@ -17061,7 +17065,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.95';
+ const version='4.24.96';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -20348,8 +20352,8 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  }
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppBottomNav{--pp-dock-ink:#fff}
  html[data-pp-glass-high] body.v3-app.theme-light #ppBottomNav{--pp-dock-ink:#34363e}
- html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:color-mix(in srgb,var(--v3-accent) 35%,white)!important}
- html[data-pp-glass-high] body.v3-app.theme-light #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:color-mix(in srgb,var(--v3-accent) 45%,#111)!important}
+ html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:var(--pp-dock-selection-ink)!important}
+ html[data-pp-glass-high] body.v3-app.theme-light #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:var(--pp-dock-selection-ink)!important}
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppBottomNav>button[data-basket-action="empty"]{color:#ffd1d3!important}
  html[data-pp-glass-high] body.v3-app.theme-light #ppBottomNav>button[data-basket-action="empty"]{color:#78212a!important}
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppToastLayer .pp-toast-words span{color:#f5f5f7}
@@ -20380,7 +20384,7 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
 @media screen{
  html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range{
   --pp-slider-surface:#29292e;--pp-slider-track:#45454b;--pp-slider-thumb:#fff;
-  --pp-glass-progress:60%;
+  --pp-glass-progress:42.857143%;
   display:flex;align-items:center;gap:10px;height:50px;padding:0 13px;box-sizing:border-box;
   margin:7px 0 5px;border-radius:999px;background:var(--pp-slider-surface);min-width:0;
  }
@@ -20433,11 +20437,33 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
   -webkit-backdrop-filter:blur(24px) saturate(135%) brightness(var(--pp-glass-backdrop-brightness,1))!important;
   backdrop-filter:blur(24px) saturate(135%) brightness(var(--pp-glass-backdrop-brightness,1))!important;
  }
- html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppBottomNav{
-  --pp-dock-capsule:rgba(255,255,255,var(--pp-glass-dark-capsule-alpha,.105));
+ /* The selected pill is an independent material, not another adjustable
+    glass layer: preserve its silhouette and accent even at 70%. */
+ html body.v3-app #ppBottomNav{
+  --pp-dock-ink:#f5f5f7;
+  --pp-dock-capsule:#34343b;
+  --pp-dock-capsule:color-mix(in srgb,var(--v3-accent) 13%,#303038);
+  --pp-dock-selection-border:color-mix(in srgb,var(--v3-accent) 50%,#929298);
+  --pp-dock-selection-ink:color-mix(in srgb,var(--v3-accent) 38%,#fff);
  }
- html[data-pp-glass-high] body.v3-app.theme-light #ppBottomNav{
-  --pp-dock-capsule:rgba(25,25,35,var(--pp-glass-light-capsule-alpha,.075));
+ html body.v3-app.theme-light #ppBottomNav{
+  --pp-dock-capsule:#e3e5e9;
+  --pp-dock-capsule:color-mix(in srgb,var(--v3-accent) 12%,#e7e7eb);
+  --pp-dock-selection-border:color-mix(in srgb,var(--v3-accent) 45%,#888891);
+  --pp-dock-selection-ink:color-mix(in srgb,var(--v3-accent) 36%,#111);
+ }
+ html body.v3-app #ppBottomNav[data-selection]::before{
+  box-shadow:inset 0 0 0 1px var(--pp-dock-selection-border);
+ }
+ html body.v3-app.pp-basket-view #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]){
+  box-shadow:inset 0 0 0 1px var(--pp-dock-selection-border)!important;
+ }
+ html[data-pp-glass-clear] body.v3-app.theme-light #ppBottomNav,
+ html[data-pp-glass-clear] body.v3-app.theme-light #ppToastLayer .pp-toast-card,
+ html[data-pp-glass-clear] body.v3-app.theme-light :is(#ppBasketBadge,.pp-basket-flight-count),
+ html[data-pp-glass-clear] body.v3-app.theme-light #basketPanel .basket-thumbnail>:is(.pp-basket-preview-actions,.pp-basket-copy-badge){
+  -webkit-backdrop-filter:blur(24px) saturate(135%) contrast(var(--pp-glass-light-contrast,1)) brightness(var(--pp-glass-light-brightness,1))!important;
+  backdrop-filter:blur(24px) saturate(135%) contrast(var(--pp-glass-light-contrast,1)) brightness(var(--pp-glass-light-brightness,1))!important;
  }
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppToastLayer .pp-toast-words :is(span,strong){color:#fff}
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppToastLayer button.pp-toast-close{color:#fff!important}
@@ -20460,11 +20486,15 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .pp-basket-copy-badge>input,
  html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action:not(.pp-basket-delete){color:#111!important;-webkit-text-fill-color:#111!important}
 
- html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:color-mix(in srgb,var(--v3-accent) 8%,white)!important}
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:var(--pp-dock-selection-ink)!important}
  html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav{--pp-dock-ink:#111}
- html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:color-mix(in srgb,var(--v3-accent) 6%,#000)!important}
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:var(--pp-dock-selection-ink)!important}
  html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button[data-basket-action="empty"]{color:#56000b!important}
  html[data-pp-glass-ultra] body.v3-app.theme-light #ppToastLayer .pp-toast-words :is(span,strong){color:#111}
+ html body.v3-app #ppBottomNav>button[aria-current="page"],
+ html body.v3-app.theme-light #ppBottomNav>button[aria-current="page"],
+ html body.v3-app.pp-basket-view #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]),
+ html body.v3-app.theme-light.pp-basket-view #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]){color:var(--pp-dock-selection-ink)!important}
  html[data-pp-reduced-motion] body.v3-app #settingsPage #ppGlassSetting .pp-range-thumb{transition:none!important}
  html[data-pp-reduced-motion] body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range.is-dragging .pp-range-thumb{width:32px;height:21px}
 }
@@ -20473,6 +20503,10 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range.is-dragging .pp-range-thumb{width:32px;height:21px}
 }
 @media screen and (prefers-reduced-transparency:reduce),screen and (forced-colors:active){
+ html[data-pp-glass-clear] body.v3-app.theme-light #ppBottomNav,
+ html[data-pp-glass-clear] body.v3-app.theme-light #ppToastLayer .pp-toast-card,
+ html[data-pp-glass-clear] body.v3-app.theme-light :is(#ppBasketBadge,.pp-basket-flight-count),
+ html[data-pp-glass-clear] body.v3-app.theme-light #basketPanel .basket-thumbnail>:is(.pp-basket-preview-actions,.pp-basket-copy-badge),
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppBottomNav,
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppToastLayer .pp-toast-card,
  html[data-pp-glass-high] body.v3-app:not(.theme-light) :is(#ppBasketBadge,.pp-basket-flight-count),
@@ -20483,6 +20517,14 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range,html body.v3-app.theme-light #settingsPage #ppGlassSetting .pp-elastic-range{forced-color-adjust:none;--pp-slider-surface:Canvas;--pp-slider-track:GrayText;--pp-slider-thumb:Highlight;border:1px solid CanvasText}
  html body.v3-app #settingsPage #ppGlassSetting .pp-range-fill{background:Highlight}
  html body.v3-app #settingsPage #ppGlassSetting .pp-range-end{color:CanvasText}
+ html body.v3-app #ppBottomNav>button[aria-current="page"],
+ html body.v3-app.theme-light #ppBottomNav>button[aria-current="page"]{
+  background:Highlight!important;color:HighlightText!important;-webkit-text-fill-color:HighlightText!important;
+ }
+ html body.v3-app.pp-basket-view #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]),
+ html body.v3-app.theme-light.pp-basket-view #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]){
+  background:Highlight!important;color:HighlightText!important;-webkit-text-fill-color:HighlightText!important;box-shadow:none!important;
+ }
  html[data-pp-glass-ultra] body.v3-app #basketPanel .pp-basket-copy-badge>input{background:transparent!important}
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppToastLayer .pp-toast-words :is(span,strong),
  html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppToastLayer button.pp-toast-close,
@@ -20496,9 +20538,7 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete,
  html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete,
  html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button[data-basket-action="empty"],
- html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button[data-basket-action="empty"],
- html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]),
- html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]){color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button[data-basket-action="empty"]{color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
  html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button[aria-current="page"],
  html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button[aria-current="page"]{color:HighlightText!important}
  html[data-pp-glass-ultra] body.v3-app.theme-light #ppToastLayer .pp-toast-words :is(span,strong){color:CanvasText!important}
