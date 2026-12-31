@@ -16915,7 +16915,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  const nativeSwitch=ios;
  const support=by('ppHapticSupport');support.hidden=supported||nativeSwitch;
  function pulse(){if(enabled&&supported&&!nativeSwitch){try{navigator.vibrate(12)}catch{}}}
- const navSelector='#ppBottomNav>button[data-page],#v3Menu>button[data-page],#v3MenuButton,.pp-drawer-close,main>.tabs>button';
+ const navSelector='#ppBottomNav>button[data-page],#ppBottomNav>button[data-basket-action],#ppBasketPrintChooser button,#v3Menu>button[data-page],#v3MenuButton,.pp-drawer-close,main>.tabs>button';
  const switchSelector='.pp-haptic-switch>input[type="checkbox"]';
  const selectionSelector='main input[type="checkbox"],main input[type="radio"],#settingsPage input[type="checkbox"],#settingsPage input[type="radio"]';
  const circleOnlySelector='#singleForm #includeExpiry,#singleForm #includeSingleLocation,#otherForm input[id^="includeLabelLocation"][type="checkbox"]';
@@ -16986,7 +16986,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.88';
+ const version='4.24.89';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -19918,5 +19918,103 @@ html body.v3-app #ppLabelEditorDialog.pp-handle-settling{translate:0 var(--pp-ha
  html body.v3-app.pp-basket-view > main > .tabs:has(> #singleTab){display:none!important}
 }
 </style>
+
+<style id="pp-context-basket-dock">
+@media screen {
+ html body.v3-app #ppBottomNav>button[data-basket-action][hidden]{display:none!important}
+ html body.v3-app.pp-basket-view #ppBottomNav>button[data-page]{display:none!important}
+ html body.v3-app.pp-basket-resume #ppBottomNav{display:none!important}
+ html body.v3-app.pp-basket-view #ppBottomNav::before{display:none!important}
+ html body.v3-app.pp-basket-view #ppBottomNav[data-basket-mode="full"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body.v3-app.pp-basket-view #ppBottomNav[data-basket-mode="empty"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.v3-app.pp-basket-view #ppBottomNav[data-basket-mode]{width:min(calc(100% - 28px),362px)!important}
+ html body.v3-app.pp-basket-view #ppBottomNav>button[data-basket-action]{min-width:0!important}
+ html body.v3-app.pp-basket-view #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]){background:var(--pp-dock-capsule)!important;color:color-mix(in srgb,var(--v3-accent) 78%,white)!important}
+ html body.v3-app.theme-light.pp-basket-view #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]){color:color-mix(in srgb,var(--v3-accent) 78%,#111)!important}
+ html body.v3-app.pp-basket-view #ppBottomNav>button[data-basket-action="empty"]{color:#ff9a9a!important}
+ html body.v3-app.theme-light.pp-basket-view #ppBottomNav>button[data-basket-action="empty"]{color:#b63238!important}
+ html body.v3-app #ppBottomNav>button[data-basket-action]:disabled{opacity:.45!important;cursor:default!important}
+ html body.v3-app #ppBottomNav>button[data-basket-action]:not(:disabled):active{background:var(--pp-dock-capsule)!important}
+ html body.v3-app.pp-basket-view.pp-bottom-nav-enabled:not(.pp-bottom-nav-keyboard,.pp-basket-resume):has(>#ppBottomNav[data-basket-mode]:not([hidden])) #basketPanel .basket-top-actions{display:none!important}
+ html body.v3-app.pp-bottom-nav-enabled.pp-basket-resume > main{padding-bottom:24px!important}
+ #ppBasketPrintChooser{box-sizing:border-box;max-height:min(80vh,calc(100dvh - 24px - env(safe-area-inset-top,0px)));position:fixed;inset:auto 0 calc(10px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 28px),420px);max-width:none;margin:0 auto;padding:0;border:1px solid var(--v3-line);border-radius:24px;background:var(--v3-surface);color:var(--v3-text);box-shadow:0 12px 38px #0005;overflow:auto}
+ #ppBasketPrintChooser::backdrop{background:#0007}
+ #ppBasketPrintChooser .pp-print-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;padding:14px 16px 8px;background:var(--v3-surface);z-index:1;border:0;color:var(--v3-text);margin:0;min-height:0}
+ #ppBasketPrintChooser .pp-print-heading h2{font:700 16px/1.3 var(--v3-font,system-ui)!important;color:var(--v3-text)!important;margin:0!important;text-transform:none!important}
+ #ppBasketPrintChooser .pp-print-heading button{display:grid;place-items:center;min-height:44px;min-width:44px;border:0;border-radius:999px;background:var(--v3-surface2);color:var(--v3-text);font-size:24px;padding:0;margin:0}
+ #ppBasketPrintChooser .pp-print-choices{display:grid;gap:8px;padding:0 16px 16px}
+ #ppBasketPrintChooser .pp-print-choices p{margin:0 0 4px;color:var(--v3-muted);font-size:13px}
+ #ppBasketPrintChooser .pp-print-choices button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;width:100%;border:1px solid var(--v3-line);border-radius:14px;background:var(--v3-surface2);color:var(--v3-text);font:650 14px/1.25 var(--v3-font,system-ui);padding:10px 14px;margin:0;text-align:left;text-transform:none}
+ #ppBasketPrintChooser .pp-print-choices button:disabled{opacity:.45}
+ #ppBasketPrintChooser button:focus-visible{outline:2px solid var(--v3-accent);outline-offset:-2px}
+ @media (forced-colors:active){html body.v3-app.pp-basket-view #ppBottomNav>button[data-basket-action]{color:CanvasText!important}#ppBasketPrintChooser{background:Canvas;border-color:CanvasText;color:CanvasText}}
+}
+@media print {#ppBasketPrintChooser,#ppBottomNav{display:none!important}}
+</style>
+<script id="pp-context-basket-dock-controller">
+(function(){
+ 'use strict';
+ const by=id=>document.getElementById(id),body=document.body,nav=by('ppBottomNav'),panel=by('basketPanel'),source=by('ppBasketPrintBatches');
+ if(!nav||!panel||!source)return;
+ const specs=[
+  ['print','Print','printBasketButton'],['save','Save','saveCloudBasketButton'],['empty','Empty','clearBasketButton'],
+  ['resume','Resume','resumeCloudBasketButton'],['add','Add','ppBasketAddDocket']
+ ];
+ const buttons={};
+ for(const [key,label,originalId] of specs){
+  const original=by(originalId),b=document.createElement('button');b.type='button';b.dataset.basketAction=key;b.hidden=true;
+  const icon=original.querySelector('svg').cloneNode(true),caption=document.createElement('span');caption.textContent=label;b.append(icon,caption);
+  b.setAttribute('aria-label',original.querySelector('span').textContent);nav.append(b);buttons[key]=b;
+  if(key!=='print')b.addEventListener('click',()=>{if(!original.disabled&&!original.hidden)original.click()});
+ }
+ const dialog=document.createElement('dialog');dialog.id='ppBasketPrintChooser';dialog.setAttribute('aria-labelledby','ppBasketPrintTitle');
+ dialog.innerHTML='<div class="pp-print-heading"><h2 id="ppBasketPrintTitle">Choose paper type</h2><button type="button" aria-label="Close print options">×</button></div><div class="pp-print-choices"><p>Print each batch separately.</p><div id="ppBasketPrintChoices"></div></div>';
+ body.append(dialog);
+ const closeButton=dialog.querySelector('.pp-print-heading button'),choices=by('ppBasketPrintChoices');
+ choices.style.display='grid';choices.style.gap='8px';let chooserBatchKey='';
+ function closeChooser(){if(dialog.open)dialog.close()}
+ closeButton.addEventListener('click',closeChooser);
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeChooser()}});
+ dialog.addEventListener('close',()=>{buttons.print.setAttribute('aria-expanded','false');if(!buttons.print.hidden&&!buttons.print.disabled)buttons.print.focus({preventScroll:true})});
+ function batchButtons(){return Array.from(source.querySelectorAll('button'))}
+ buttons.print.addEventListener('click',()=>{
+  const original=by('printBasketButton');
+  if(!original.hidden&&!original.disabled){original.click();return}
+  const formats=batchButtons();if(source.hidden||!formats.length||formats.every(b=>b.disabled))return;
+  chooserBatchKey=source.dataset.batchKey;choices.replaceChildren();
+  for(const original of formats){
+   const b=document.createElement('button');b.type='button';b.textContent=original.textContent;b.disabled=original.disabled;
+   b.addEventListener('click',()=>{if(original.disabled||!original.isConnected||source.hidden)return;closeChooser();original.click()});choices.append(b);
+  }
+  buttons.print.setAttribute('aria-expanded','true');
+  dialog.showModal();closeButton.focus({preventScroll:true});
+ });
+ function sync(){
+  const active=body.classList.contains('pp-basket-view')&&!body.classList.contains('pp-basket-resume')&&!nav.hidden,empty=panel.classList.contains('pp-basket-empty');
+  if(!active){if(dialog.open)closeChooser();nav.removeAttribute('data-basket-mode');nav.removeAttribute('role');if(nav.getAttribute('aria-label')!=='Main navigation')nav.setAttribute('aria-label','Main navigation')}
+  else{nav.dataset.basketMode=empty?'empty':'full';nav.setAttribute('role','group');nav.setAttribute('aria-label','Basket actions')}
+  for(const [key,label,originalId] of specs){
+   const b=buttons[key],original=by(originalId);const visible=active&&(empty?(key==='resume'||key==='add'):(key==='print'||key==='save'||key==='empty'));
+   b.hidden=!visible;
+   const mixed=key==='print'&&!source.hidden;
+   b.disabled=key==='print'&&mixed?batchButtons().every(x=>x.disabled):original.disabled;
+   const aria=key==='print'&&mixed?'Print basket: choose paper type':original.querySelector('span').textContent;
+   b.setAttribute('aria-label',aria);
+   if(key==='print'){
+    if(mixed){b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',dialog.id);b.setAttribute('aria-expanded',String(dialog.open))}
+    else for(const attr of ['aria-haspopup','aria-controls','aria-expanded'])b.removeAttribute(attr);
+   }
+  }
+  if(dialog.open&&(!active||empty||source.hidden||buttons.print.disabled||chooserBatchKey!==source.dataset.batchKey))closeChooser();
+ }
+ // The original controls remain the single source of truth for busy/printing,
+ // and remain visible when the user chooses hamburger navigation.
+ const observer=new MutationObserver(sync);
+ observer.observe(body,{attributes:true,attributeFilter:['class']});
+ observer.observe(nav,{attributes:true,attributeFilter:['hidden']});
+ observer.observe(panel,{subtree:true,attributes:true,childList:true,attributeFilter:['class','disabled','hidden']});
+ sync();
+})();
+</script>
 </body>
 </html>
