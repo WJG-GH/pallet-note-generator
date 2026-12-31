@@ -12026,6 +12026,7 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
   config.forEach(item=>{const b=document.getElementById(item.id);if(b){tabs.appendChild(b);b.hidden=!item.visible;b.style.setProperty('display',item.visible?'':'none',item.visible?'':'important');}});
   const count=config.filter(x=>x.visible).length;
   tabs.style.setProperty('--visible-navigation-tabs',String(count));
+  tabs.toggleAttribute('data-pp-tab-scroll',count>4);
   // If a hidden tab was selected, switch to the first visible one.
   const active=config.find(x=>x.visible&&document.getElementById(x.id)?.classList.contains('active'));
   if(!active){const first=config.find(x=>x.visible);document.getElementById(first.id)?.click();}
@@ -16892,7 +16893,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.78';
+ const version='4.24.79';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -18571,7 +18572,30 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
    tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
    panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
  }
- function visibleTabs(){return tabs.filter(tab=>!tab.hidden&&!tab.disabled&&getComputedStyle(tab).display!=='none');}
+ function visibleTabs(){return [...tablist.children].filter(tab=>tabs.includes(tab)&&!tab.hidden&&!tab.disabled&&getComputedStyle(tab).display!=='none');}
+ const mobile=matchMedia('(max-width:767px)');let scrollFrame=0,lastScrollState='',forceReveal=false;
+ function edges(){
+  const overflow=mobile.matches&&tablist.hasAttribute('data-pp-tab-scroll')&&tablist.scrollWidth>tablist.clientWidth+1;
+  tablist.toggleAttribute('data-pp-tab-more-left',overflow&&tablist.scrollLeft>1);
+  tablist.toggleAttribute('data-pp-tab-more-right',overflow&&tablist.scrollLeft<tablist.scrollWidth-tablist.clientWidth-1);
+ }
+ function reveal(force=false){
+  forceReveal=forceReveal||force;if(scrollFrame)return;
+  scrollFrame=requestAnimationFrame(()=>{
+   scrollFrame=0;const force=forceReveal;forceReveal=false;
+   if(!tablist.clientWidth){lastScrollState='';edges();return;}
+   const visible=visibleTabs(),selected=visible.find(t=>t.classList.contains('active'));
+   const key=[selected?.id,visible.map(t=>t.id).join(','),tablist.clientWidth,mobile.matches].join('|');
+   if(key===lastScrollState&&!force){edges();return;}
+   lastScrollState=key;
+   if(mobile.matches&&tablist.hasAttribute('data-pp-tab-scroll')&&selected){
+    const pad=parseFloat(getComputedStyle(tablist).paddingLeft)||0,start=tablist.scrollLeft+pad,end=tablist.scrollLeft+tablist.clientWidth-pad,left=selected.offsetLeft,right=left+selected.offsetWidth;
+    const dest=left<start?left-pad:right>end?right-tablist.clientWidth+pad:tablist.scrollLeft;
+    if(Math.abs(dest-tablist.scrollLeft)>1)tablist.scrollTo({left:dest,behavior:window.ppReducedMotion?.matches||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+   }else if(tablist.scrollLeft)tablist.scrollLeft=0;
+   edges();
+  });
+ }
  function sync(){
    const visible=visibleTabs(),selected=tabs.find(tab=>tab.classList.contains('active'));
    const focusable=visible.includes(selected)?selected:visible[0];
@@ -18579,6 +18603,7 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
      tab.setAttribute('aria-selected',String(tab===selected));
      tab.tabIndex=tab===focusable?0:-1;
    }
+   reveal();
  }
  const observer=new MutationObserver(sync);
  for(const tab of tabs)observer.observe(tab,{attributes:true,attributeFilter:['class','hidden','disabled','style']});
@@ -18596,6 +18621,16 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
    }
    event.preventDefault();target.click();target.focus({preventScroll:true});
  });
+ tablist.addEventListener('scroll',edges,{passive:true});
+ tablist.addEventListener('click',e=>{if(e.target.closest('button[role=tab]'))reveal(true)});
+ tablist.addEventListener('focusin',e=>{if(e.target.matches('button[role=tab]'))reveal(true)});
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>reveal()).observe(tablist);
+ mobile.addEventListener?.('change',()=>reveal());
+ window.addEventListener('pp:main-navigation',()=>reveal());
+ window.addEventListener('resize',()=>reveal(),{passive:true});
+ window.addEventListener('load',()=>reveal(true),{once:true});
+ document.addEventListener('DOMContentLoaded',()=>reveal(true),{once:true});
+ new MutationObserver(()=>reveal()).observe(tablist,{childList:true,attributes:true,attributeFilter:['data-pp-tab-scroll']});
  sync();
 })();
 </script>
@@ -19684,6 +19719,15 @@ html body.v3-app :is(#v3Topbar #ppBasketPageButton,#v3Topbar #ppShiftMore,#v3Top
  :root{--pp-basket-flight-safe-top:env(safe-area-inset-top,0px)}
  html body.v3-app .pp-basket-flight-destination{isolation:isolate;width:var(--pp-nav-height,50px)!important;height:var(--pp-nav-height,50px)!important;border:var(--pp-nav-border,1px) solid var(--v3-line)!important;border-radius:var(--pp-nav-radius,16px)!important;color:var(--v3-accent-text,#fff)!important;overflow:visible!important}
  html body.v3-app .pp-basket-flight-destination::before{content:'';position:absolute;inset:var(--pp-nav-padding,4px);border-radius:var(--pp-nav-inner-radius,12px);background:var(--pp-accent-fill,var(--v3-accent)) border-box no-repeat!important;z-index:-1;pointer-events:none}
+}
+</style>
+<style id="pp-pallet-mode-overflow">
+@media screen and (max-width:767px){
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll]{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scroll-padding-inline:var(--pp-nav-padding,3px);-webkit-overflow-scrolling:touch}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll]>button:not([hidden]){flex:0 0 calc((100% - 3 * var(--pp-nav-padding,3px))/4)!important;width:calc((100% - 3 * var(--pp-nav-padding,3px))/4)!important;min-width:0!important;max-width:none!important}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-right]{mask-image:linear-gradient(to right,#000 calc(100% - 6px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 6px),transparent)}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-left]{mask-image:linear-gradient(to right,transparent,#000 6px);-webkit-mask-image:linear-gradient(to right,transparent,#000 6px)}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-left][data-pp-tab-more-right]{mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
 }
 </style>
 </body>
