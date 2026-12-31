@@ -168,7 +168,7 @@
 <meta content="#000000" id="siteThemeColor" name="theme-color"/>
 <script id="pp-transparency-preference">
 (function(){
- const key='png-glass-transparency-v1',root=document.documentElement,defaultValue=30,max=35;
+ const key='png-glass-transparency-v1',root=document.documentElement,defaultValue=30,max=50;
  const css=root.style;
  function read(){
   try{const saved=localStorage.getItem(key);if(saved!==null&&saved.trim()!==''&&Number.isFinite(Number(saved)))return Math.max(0,Math.min(max,Math.round(Number(saved))));}catch(_){}
@@ -178,24 +178,37 @@
   const v=Math.max(0,Math.min(max,Math.round(Number(value)||0)));
   const extra=Math.max(0,v-defaultValue);
   // At the most transparent end, gently increase tint contrast while preserving actual alpha.
-  const dark=40-extra*2, blue=45-extra*2, light=248+extra, lightBlue=Math.min(255,251+extra);
+  const dark=Math.max(0,40-extra*2), blue=Math.max(0,45-extra*2), light=Math.min(255,248+extra), lightBlue=Math.min(255,251+extra);
   const rgba=(r,g,b,a)=>'rgba('+[r,g,b,a.toFixed(4)].join(',')+')';
   css.setProperty('--pp-glass-dark',rgba(dark,dark,blue,1-v/100));
-  css.setProperty('--pp-glass-light',rgba(light,light,lightBlue,1-v/100*(29/30)));
+  css.setProperty('--pp-glass-light',rgba(light,light,lightBlue,v<=defaultValue?1-v/100*(29/30):.71-(v-defaultValue)*.21/(max-defaultValue)));
   css.setProperty('--pp-glass-badge-dark',rgba(dark,dark,blue,1-v/100*(22/30)));
   css.setProperty('--pp-glass-badge-light',rgba(light,light,lightBlue,1-v/100*(20/30)));
   root.toggleAttribute('data-pp-glass-high',v>defaultValue);
+  root.toggleAttribute('data-pp-glass-ultra',v>40);
   return v;
  }
  let value=apply(read());
  function init(){
   const input=document.getElementById('ppGlassTransparency'),output=document.getElementById('ppGlassValue'),reset=document.getElementById('ppGlassReset'),note=document.getElementById('ppGlassSystemStatus');
   if(!input||!output||!reset||!note)return;
+  const track=input.closest('.pp-elastic-range');
+  let pointer=null;
+  function release(){pointer=null;track.classList.remove('is-dragging');}
+  input.addEventListener('pointerdown',e=>{if(!input.disabled&&e.isPrimary&&e.button===0){pointer=e.pointerId;track.classList.add('is-dragging');}});
+  window.addEventListener('pointerup',e=>{if(e.pointerId===pointer)release();},true);
+  window.addEventListener('pointercancel',e=>{if(e.pointerId===pointer)release();},true);
+  input.addEventListener('lostpointercapture',release);
+  input.addEventListener('blur',release);
+  window.addEventListener('blur',release);
   const reduce=matchMedia('(prefers-reduced-transparency: reduce)'),forced=matchMedia('(forced-colors: active)');
   const supported=CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)');
   function sync(){
    const disabled=reduce.matches||forced.matches||!supported;
    input.value=String(value);output.value=disabled?'System':value+'%';
+   track.style.setProperty('--pp-glass-progress',value/max*100+'%');
+   track.classList.toggle('is-disabled',disabled);
+   if(disabled)release();
    input.setAttribute('aria-valuetext',value+' percent'+(value===defaultValue?', default':''));
    input.disabled=disabled;reset.disabled=disabled||value===defaultValue;
    note.hidden=!disabled;
@@ -6179,7 +6192,13 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <div class="pp-theme-picker"><select aria-label="Colour theme" id="settingsTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
 <div class="pp-glass-setting" id="ppGlassSetting">
   <div class="pp-glass-setting-heading"><label class="settings-field-label" for="ppGlassTransparency">Transparency</label><div><button type="button" id="ppGlassReset" aria-label="Restore default transparency" disabled>Reset</button><output id="ppGlassValue" for="ppGlassTransparency">30%</output></div></div>
-  <input id="ppGlassTransparency" type="range" min="0" max="35" step="1" value="30" aria-valuetext="30 percent, default">
+  <div class="pp-elastic-range">
+    <svg class="pp-range-end" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4" width="15" height="13" rx="3" opacity=".85"/><rect x="8" y="10" width="14" height="11" rx="3.5" stroke="var(--pp-slider-surface)" stroke-width="1.5"/></svg>
+    <div class="pp-range-field"><div class="pp-range-rail" aria-hidden="true"><span class="pp-range-fill"></span><span class="pp-range-thumb"></span></div>
+      <input id="ppGlassTransparency" type="range" min="0" max="50" step="1" value="30" aria-valuetext="30 percent, default">
+    </div>
+    <svg class="pp-range-end" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4.5" width="14.5" height="12" rx="3"/><rect x="8" y="10" width="14" height="11" rx="3.5" fill="var(--pp-slider-surface)"/></svg>
+  </div>
   <div class="pp-glass-setting-endpoints" aria-hidden="true"><span>Solid</span><span>More transparent</span></div>
   <small id="ppGlassSystemStatus" hidden role="status"></small>
 </div>
@@ -17038,7 +17057,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.91';
+ const version='4.24.92';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -20297,6 +20316,108 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  html[data-pp-glass-high] body.v3-app #ppToastLayer .pp-toast-words span{color:CanvasText!important}
 }
 @media print{#ppGlassSetting{display:none!important}}
+</style>
+<style id="pp-elastic-slider-style">
+@media screen{
+ html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range{
+  --pp-slider-surface:#29292e;--pp-slider-track:#45454b;--pp-slider-thumb:#fff;
+  --pp-glass-progress:60%;
+  display:flex;align-items:center;gap:10px;height:50px;padding:0 13px;box-sizing:border-box;
+  margin:7px 0 5px;border-radius:999px;background:var(--pp-slider-surface);min-width:0;
+ }
+ html body.v3-app.theme-light #settingsPage #ppGlassSetting .pp-elastic-range{
+  --pp-slider-surface:#e7e7eb;--pp-slider-track:#c6c6ce;--pp-slider-thumb:#fff;
+ }
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-end{flex:none;width:20px;height:20px;color:var(--v3-muted);pointer-events:none}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-field{position:relative;flex:1;min-width:0;height:100%;touch-action:pan-y}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-rail{
+  position:absolute;left:16px;right:16px;top:50%;height:5px;border-radius:999px;
+  background:var(--pp-slider-track);transform:translateY(-50%);pointer-events:none;
+ }
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-field::before{content:'';position:absolute;left:0;right:0;top:calc(50% - 2.5px);height:5px;border-radius:999px;background:var(--pp-slider-track);pointer-events:none}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-fill{
+  display:block;position:absolute;inset:0 auto 0 -16px;border-radius:999px;
+  width:calc(var(--pp-glass-progress) + 16px);background:var(--v3-accent);
+ }
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-thumb{
+  position:absolute;z-index:1;top:50%;left:var(--pp-glass-progress);width:32px;height:21px;border-radius:999px;
+  box-sizing:border-box;transform:translate(-50%,-50%);
+  background:var(--pp-slider-thumb);border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 1px 5px rgba(0,0,0,.22);
+  transition:width .32s cubic-bezier(.18,1.56,.36,1),height .32s cubic-bezier(.18,1.56,.36,1),background-color .18s,border-color .18s,box-shadow .18s;
+ }
+ html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range.is-dragging .pp-range-thumb{
+  width:50px;height:31px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.24);
+  box-shadow:0 3px 9px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(1.5px) saturate(140%);backdrop-filter:blur(1.5px) saturate(140%);
+ }
+ html body.v3-app.theme-light #settingsPage #ppGlassSetting .pp-elastic-range.is-dragging .pp-range-thumb{
+  background:rgba(255,255,255,.42);border-color:rgba(255,255,255,.75);
+ }
+ html body.v3-app #settingsPage #ppGlassSetting #ppGlassTransparency{
+  -webkit-appearance:none!important;appearance:none!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;min-height:0!important;z-index:2;opacity:0!important;
+  padding:0!important;margin:0!important;touch-action:pan-y;
+ }
+ html body.v3-app #settingsPage #ppGlassSetting #ppGlassTransparency::-webkit-slider-runnable-track{height:5px;background:transparent}
+ html body.v3-app #settingsPage #ppGlassSetting #ppGlassTransparency::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:32px;height:22px;background:transparent;border:0;margin-top:-8.5px}
+ html body.v3-app #settingsPage #ppGlassSetting #ppGlassTransparency::-moz-range-track{height:5px;background:transparent}
+ html body.v3-app #settingsPage #ppGlassSetting #ppGlassTransparency::-moz-range-thumb{width:32px;height:22px;background:transparent;border:0}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range:has(#ppGlassTransparency:focus-visible){outline:2px solid var(--v3-accent);outline-offset:2px}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range.is-disabled{opacity:.56}
+ /* Strong local glyph contrast at the most translucent end, while keeping the glass itself at 50%. */
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #basketPanel .pp-basket-copy-badge>input{
+  background:rgba(0,0,0,.16)!important;border-radius:7px;text-shadow:0 0 2px #000;
+ }
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete{
+  color:#ffe3e7!important;-webkit-text-fill-color:#ffe3e7!important;
+ }
+ html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete{
+  color:#56000b!important;-webkit-text-fill-color:#56000b!important;
+ }
+ html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .pp-basket-copy-badge>input,
+ html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action:not(.pp-basket-delete){color:#111!important;-webkit-text-fill-color:#111!important}
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav button,
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppToastLayer .pp-toast-words{
+  text-shadow:0 1px 1px #000,0 0 2px #000,0 0 3px #000;
+ }
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav button svg,
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #basketPanel .pp-basket-preview-actions button svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.75))}
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:color-mix(in srgb,var(--v3-accent) 12%,white)!important}
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav{--pp-dock-ink:#111}
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button:is([aria-current="page"],[data-basket-action="print"],[data-basket-action="resume"]){color:color-mix(in srgb,var(--v3-accent) 15%,#000)!important}
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button[data-basket-action="empty"]{color:#56000b!important}
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppToastLayer .pp-toast-words :is(span,strong){color:#111}
+ html[data-pp-reduced-motion] body.v3-app #settingsPage #ppGlassSetting .pp-range-thumb{transition:none!important}
+ html[data-pp-reduced-motion] body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range.is-dragging .pp-range-thumb{width:32px;height:21px}
+}
+@media screen and (prefers-reduced-motion:reduce){
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-thumb{transition:none!important}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range.is-dragging .pp-range-thumb{width:32px;height:21px}
+}
+@media screen and (prefers-reduced-transparency:reduce){
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-thumb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html[data-pp-glass-ultra] body.v3-app #basketPanel .pp-basket-copy-badge>input{background:transparent!important}
+}
+@media screen and (forced-colors:active){
+ html body.v3-app #settingsPage #ppGlassSetting .pp-elastic-range,html body.v3-app.theme-light #settingsPage #ppGlassSetting .pp-elastic-range{forced-color-adjust:none;--pp-slider-surface:Canvas;--pp-slider-track:GrayText;--pp-slider-thumb:Highlight;border:1px solid CanvasText}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-fill{background:Highlight}
+ html body.v3-app #settingsPage #ppGlassSetting .pp-range-end{color:CanvasText}
+ html[data-pp-glass-ultra] body.v3-app #basketPanel .pp-basket-copy-badge>input{background:transparent!important;text-shadow:none!important}
+ html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .pp-basket-copy-badge>input,
+ html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action:not(.pp-basket-delete){color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
+ html[data-pp-glass-ultra] body.v3-app #basketPanel .pp-basket-preview-actions button svg,html[data-pp-glass-ultra] body.v3-app #ppBottomNav button svg{filter:none!important}
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete,
+ html[data-pp-glass-ultra] body.v3-app.theme-light #basketPanel .basket-thumbnail>.pp-basket-preview-actions>.action.pp-basket-icon-action.pp-basket-delete,
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button[data-basket-action="empty"],
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button[data-basket-action="empty"],
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]),
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button:is([data-basket-action="print"],[data-basket-action="resume"]){color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
+ html[data-pp-glass-ultra] body.v3-app:not(.theme-light) #ppBottomNav>button[aria-current="page"],
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppBottomNav>button[aria-current="page"]{color:HighlightText!important}
+ html[data-pp-glass-ultra] body.v3-app #ppBottomNav button,html[data-pp-glass-ultra] body.v3-app #ppToastLayer .pp-toast-words{text-shadow:none!important}
+ html[data-pp-glass-ultra] body.v3-app.theme-light #ppToastLayer .pp-toast-words :is(span,strong){color:CanvasText!important}
+}
 </style>
 </body>
 </html>
