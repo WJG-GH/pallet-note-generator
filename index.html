@@ -16863,7 +16863,13 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
   for(const el of document.querySelectorAll(switchSelector)){
    if(!nativeInputs.has(el)){nativeInputs.add(el);el.setAttribute('switch','');el.classList.add('pp-ios-haptic-native');}
   }
-  for(const el of document.querySelectorAll(navSelector))updateOverlay(el,el);
+  for(const el of document.querySelectorAll(navSelector)){
+   if(matchMedia('(max-width:767px)').matches&&el.closest('main>.tabs[data-pp-tab-scroll]')){
+    const entry=overlays.get(el);if(entry){entry.input.remove();resize?.unobserve(entry.face);overlays.delete(el);}
+    continue;
+   }
+   updateOverlay(el,el);
+  }
   for(const el of document.querySelectorAll(selectionSelector)){
    if(el.matches(switchSelector)||el.classList.contains('pp-ios-haptic-hit'))continue;
    // Only overlay simple, dedicated selection labels; never cover text fields or links.
@@ -16878,7 +16884,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
   if(!nativeSwitch)return;
   if(enabled){
    refreshHapticTargets();
-   if(!observer){observer=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'?!r.target.classList?.contains('pp-ios-haptic-hit'):[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&!n.classList?.contains('pp-ios-haptic-hit'))))schedule();});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','disabled','inert','aria-disabled','aria-current']});}
+   if(!observer){observer=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'?!r.target.classList?.contains('pp-ios-haptic-hit'):[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&!n.classList?.contains('pp-ios-haptic-hit'))))schedule();});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','disabled','inert','aria-disabled','aria-current','data-pp-tab-scroll']});}
   }else{
    observer?.disconnect();observer=null;resize?.disconnect();if(frame)cancelAnimationFrame(frame);frame=0;
    for(const {input} of overlays.values())input.remove();overlays.clear();
@@ -16893,7 +16899,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.79';
+ const version='4.24.80';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -18621,6 +18627,36 @@ body.theme-light #ppToastLayer .pp-toast-progress{background:rgba(25,25,35,.075)
    }
    event.preventDefault();target.click();target.focus({preventScroll:true});
  });
+ // iOS native switch overlays and WebKit's horizontal hit-testing may consume a swipe.
+ // Use a scoped horizontal touch track on iOS; vertical page scrolling and ordinary taps remain native.
+ const iosTabs=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1);
+ if(iosTabs){
+  document.documentElement.setAttribute('data-pp-ios-tab-drag','');
+  let drag=null,blockClickUntil=0;
+  const eligibleDrag=()=>mobile.matches&&tablist.hasAttribute('data-pp-tab-scroll')&&tablist.scrollWidth>tablist.clientWidth+1;
+  tablist.addEventListener('touchstart',e=>{
+   drag=null;blockClickUntil=0;if(!eligibleDrag()||e.touches.length!==1)return;
+   const t=e.touches[0];drag={id:t.identifier,x:t.clientX,y:t.clientY,scroll:tablist.scrollLeft,axis:null};
+  },{passive:true});
+  tablist.addEventListener('touchmove',e=>{
+   if(!drag||!eligibleDrag()||e.touches.length!==1){drag=null;return;}
+   const t=[...e.touches].find(t=>t.identifier===drag.id);if(!t)return;
+   const dx=t.clientX-drag.x,dy=t.clientY-drag.y;
+   if(!drag.axis){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+    if(Math.abs(dx)<=Math.abs(dy)*1.15){drag=null;return;}
+    drag.axis='x';
+   }
+   if(e.cancelable)e.preventDefault();
+   tablist.scrollLeft=drag.scroll-dx;edges();
+  },{passive:false});
+  const finishDrag=()=>{if(drag?.axis==='x')blockClickUntil=performance.now()+350;drag=null;};
+  tablist.addEventListener('touchend',finishDrag,{passive:true});
+  tablist.addEventListener('touchcancel',finishDrag,{passive:true});
+  tablist.addEventListener('click',e=>{
+   if(e.isTrusted&&e.detail!==0&&performance.now()<blockClickUntil){e.preventDefault();e.stopImmediatePropagation();blockClickUntil=0;}
+  },true);
+ }
  tablist.addEventListener('scroll',edges,{passive:true});
  tablist.addEventListener('click',e=>{if(e.target.closest('button[role=tab]'))reveal(true)});
  tablist.addEventListener('focusin',e=>{if(e.target.matches('button[role=tab]'))reveal(true)});
@@ -19723,11 +19759,13 @@ html body.v3-app :is(#v3Topbar #ppBasketPageButton,#v3Topbar #ppShiftMore,#v3Top
 </style>
 <style id="pp-pallet-mode-overflow">
 @media screen and (max-width:767px){
- html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll]{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scroll-padding-inline:var(--pp-nav-padding,3px);-webkit-overflow-scrolling:touch}
- html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll]>button:not([hidden]){flex:0 0 calc((100% - 3 * var(--pp-nav-padding,3px))/4)!important;width:calc((100% - 3 * var(--pp-nav-padding,3px))/4)!important;min-width:0!important;max-width:none!important}
- html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-right]{mask-image:linear-gradient(to right,#000 calc(100% - 6px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 6px),transparent)}
- html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-left]{mask-image:linear-gradient(to right,transparent,#000 6px);-webkit-mask-image:linear-gradient(to right,transparent,#000 6px)}
- html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-left][data-pp-tab-more-right]{mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 6px),transparent)}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll]{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scroll-padding-inline:var(--pp-nav-padding,3px);-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y!important}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll]>button:not([hidden]){flex:0 0 calc((100% - 3 * var(--pp-nav-padding,3px))/4)!important;width:calc((100% - 3 * var(--pp-nav-padding,3px))/4)!important;min-width:0!important;max-width:none!important;touch-action:pan-x pan-y!important}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-right]{box-shadow:inset -5px 0 6px -6px var(--v3-muted)!important}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-left]{box-shadow:inset 5px 0 6px -6px var(--v3-muted)!important}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll][data-pp-tab-more-left][data-pp-tab-more-right]{box-shadow:inset 5px 0 6px -6px var(--v3-muted),inset -5px 0 6px -6px var(--v3-muted)!important}
+ html body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll] > input.pp-ios-haptic-hit{display:none!important;pointer-events:none!important}
+ html[data-pp-ios-tab-drag] body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll],html[data-pp-ios-tab-drag] body.v3-app > main > .tabs:has(> #singleTab)[data-pp-tab-scroll]>button:not([hidden]){touch-action:pan-y!important}
 }
 </style>
 </body>
