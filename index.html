@@ -17070,7 +17070,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.97';
+ const version='4.24.98';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -19097,8 +19097,8 @@ html body.v3-app #ppDatabaseOptionsSheet #productDbLogin label#productRememberLa
 /* Basket lives on its own pallet subroute; original print selectors remain untouched. */
 @media screen {
  html body.v3-app #v3Topbar #ppBasketPageButton{display:none!important}
- html body.v3-app:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar,html body.v3-app.bay-labels-page:has(#ppBasketPageButton:not([hidden])) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height) var(--pp-nav-height)!important}
- html body.v3-app.pp-bottom-nav-enabled:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar,html body.v3-app.pp-bottom-nav-enabled.bay-labels-page:has(#ppBasketPageButton:not([hidden])) #v3Topbar{grid-template-columns:minmax(0,1fr) var(--pp-nav-height)!important}
+ html body.v3-app:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar,html body.v3-app.bay-labels-page #v3Topbar:has(>#ppBasketPageButton:not([hidden])){grid-template-columns:minmax(0,1fr) var(--pp-nav-height) var(--pp-nav-height)!important}
+ html body.v3-app.pp-bottom-nav-enabled:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar,html body.v3-app.pp-bottom-nav-enabled.bay-labels-page #v3Topbar:has(>#ppBasketPageButton:not([hidden])){grid-template-columns:minmax(0,1fr) var(--pp-nav-height)!important}
  html body.v3-app:not(.stock-count-page,.handover-page,.settings-page) #v3Topbar #ppBasketPageButton:not([hidden]){
  display:grid!important;place-items:center!important;position:relative!important;width:var(--pp-nav-height)!important;height:var(--pp-nav-height)!important;min-width:0!important;min-height:var(--pp-nav-height)!important;margin:0!important;padding:0!important;
  background:var(--v3-surface2)!important;border:var(--pp-nav-border) solid var(--v3-line)!important;border-radius:var(--pp-nav-radius)!important;box-shadow:none!important;color:var(--v3-text)!important;cursor:pointer;
@@ -20539,5 +20539,146 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  html[data-pp-glass-ultra] body.v3-app.theme-light #ppToastLayer .pp-toast-words :is(span,strong){color:CanvasText!important}
 }
 </style>
+
+<style id="pp-context-split-dock">
+@media screen and (max-width:767px){
+ html body.v3-app.pp-context-split{
+  --pp-context-size:64px;
+  --pp-context-gap:8px;
+  --pp-context-edge:max(14px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --pp-context-group:min(calc(100% - 2 * var(--pp-context-edge)),calc(var(--pp-context-count,4) * 88px + 10px + var(--pp-context-size) + var(--pp-context-gap)));
+ }
+ @media (max-width:350px){
+  html body.v3-app.pp-context-split:has(>#ppBottomNav[data-compact]){
+   --pp-context-edge:max(9px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  }
+ }
+ html body.v3-app.pp-context-split.pp-bottom-nav-enabled:not(.pp-bottom-nav-keyboard) #v3Topbar{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body.v3-app.pp-context-split #v3Topbar #v3PagePill{
+  grid-column:1!important;grid-row:1!important;
+ }
+ html body.v3-app.pp-context-split #ppBottomNav,
+ html body.v3-app.pp-context-split.pp-basket-view #ppBottomNav[data-basket-mode]{
+  left:calc(50% - (var(--pp-context-size) + var(--pp-context-gap))/2)!important;
+  width:calc(var(--pp-context-group) - var(--pp-context-size) - var(--pp-context-gap))!important;
+  height:var(--pp-context-size)!important;
+ }
+ html body.v3-app.pp-context-split #ppBottomNav>button{
+  min-width:0!important;min-height:44px!important;
+ }
+ html body.v3-app.pp-context-split #ppBottomNav>button>span{
+  min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+ }
+ html body.v3-app.pp-context-split #ppBottomNav[data-compact]>button[data-page]>span{
+  font-size:clamp(9px,2.5vw,11px)!important;
+ }
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+  appearance:none!important;-webkit-appearance:none!important;
+  position:fixed!important;z-index:850!important;isolation:isolate;
+  left:calc(50% + var(--pp-context-group)/2 - var(--pp-context-size))!important;
+  right:auto!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  width:var(--pp-context-size)!important;height:var(--pp-context-size)!important;
+  min-width:44px!important;min-height:44px!important;max-width:none!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  padding:0!important;margin:0!important;border-radius:50%!important;overflow:visible!important;
+  border:1px solid rgba(255,255,255,.15)!important;
+  background:var(--pp-glass-dark,rgba(40,40,45,.70))!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  -webkit-backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%)!important;
+  backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%)!important;
+  color:#f5f5f7!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+  cursor:pointer;touch-action:manipulation;
+ }
+ html body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+  background:var(--pp-glass-light,rgba(248,248,251,.71))!important;
+  border-color:rgba(40,40,50,.12)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.65)!important;
+  color:#41434a!important;
+ }
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]::before{content:none!important;display:none!important}
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action] svg{
+  width:27px!important;height:27px!important;display:block!important;
+  color:inherit!important;filter:none!important;pointer-events:none;
+ }
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action] #ppBasketBadge{right:0;top:-4px;}
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]:focus-visible{outline:2px solid var(--v3-accent)!important;outline-offset:-3px!important}
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]:active{scale:.96}
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action][hidden],
+ html body.v3-app.pp-context-split.pp-bottom-nav-keyboard > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{display:none!important}
+ html[data-pp-glass-high] body.v3-app:not(.theme-light).pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+  color:#fff!important;
+  -webkit-backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%) brightness(var(--pp-glass-backdrop-brightness,1))!important;
+  backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%) brightness(var(--pp-glass-backdrop-brightness,1))!important;
+ }
+ html[data-pp-glass-high] body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{color:#34363e!important}
+ html[data-pp-glass-ultra] body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{color:#111!important}
+ html[data-pp-glass-clear] body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+  -webkit-backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%) contrast(var(--pp-glass-light-contrast,1)) brightness(var(--pp-glass-light-brightness,1))!important;
+  backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%) contrast(var(--pp-glass-light-contrast,1)) brightness(var(--pp-glass-light-brightness,1))!important;
+ }
+ @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{background:#29292e!important}
+  html body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{background:#f5f5f7!important}
+ }
+ @media (prefers-reduced-transparency:reduce){
+  html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action],
+  html[data-pp-glass-high] body.v3-app:not(.theme-light).pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{background:#29292e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action],
+  html[data-pp-glass-clear] body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{background:#f5f5f7!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ }
+ @media (forced-colors:active){
+  html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action],
+  html body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action],
+  html[data-pp-glass-high] body.v3-app:not(.theme-light).pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action],
+  html[data-pp-glass-high] body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action],
+  html[data-pp-glass-clear] body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action],
+  html[data-pp-glass-ultra] body.v3-app.theme-light.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+    forced-color-adjust:auto;background:Canvas!important;border:1px solid CanvasText!important;color:CanvasText!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+ }
+}
+@media print{button[data-pp-context-action]{display:none!important}}
+</style>
+<script id="pp-context-split-controller">
+(()=>{
+ 'use strict';
+ const body=document.body,nav=document.getElementById('ppBottomNav'),top=document.getElementById('v3Topbar');
+ const basket=document.getElementById('ppBasketPageButton'),live=document.getElementById('ppShiftMore'),menu=document.getElementById('v3MenuWrap');
+ if(!nav||!top||!basket||!live||!menu)return;
+ const mobile=matchMedia('(max-width:767px)');
+ let moved=null;
+ function sync(){
+  const available=mobile.matches&&!nav.hidden&&body.classList.contains('pp-bottom-nav-enabled')&&!body.classList.contains('pp-bottom-nav-keyboard')&&!body.classList.contains('pp-basket-resume');
+  const handover=body.classList.contains('handover-page');
+  // Location sheets already use the unified basket. Retain that real action;
+  // a decorative ellipsis without actual extra actions would be misleading.
+  const target=available?(handover?live:!basket.hidden?basket:null):null;
+  if(target!==moved){
+   if(moved){
+    moved.removeAttribute('data-pp-context-action');
+    top.insertBefore(moved,moved===basket&&live.parentNode===top?live:menu);
+   }
+   moved=target;
+   if(target){target.setAttribute('data-pp-context-action','');nav.after(target)}
+   body.classList.toggle('pp-context-split',!!target);
+  }
+  if(target){
+   const n=nav.style.getPropertyValue('--pp-visible-pages')||'4';
+   if(body.style.getPropertyValue('--pp-context-count')!==n)body.style.setProperty('--pp-context-count',n);
+  }
+ }
+ const changed=new MutationObserver(sync);
+ changed.observe(body,{attributes:true,attributeFilter:['class']});
+ changed.observe(nav,{attributes:true,attributeFilter:['hidden','style','data-basket-mode']});
+ changed.observe(basket,{attributes:true,attributeFilter:['hidden']});
+ mobile.addEventListener?.('change',sync);
+ window.addEventListener('resize',sync,{passive:true});
+ window.addEventListener('pageshow',sync);
+ sync();
+})();
+</script>
 </body>
 </html>
