@@ -16891,7 +16891,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.76';
+ const version='4.24.77';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -18803,7 +18803,11 @@ html body.v3-app #ppDatabaseOptionsSheet #productDbLogin label#productRememberLa
  }
  #ppBasketPageButton .pp-basket-button-icon{display:grid;place-items:center}
  #ppBasketPageButton svg{width:26px;height:26px;display:block}
- #ppBasketBadge{position:absolute;right:3px;top:3px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box;border:1.5px solid var(--v3-surface2);border-radius:999px;background:var(--pp-accent-fill,var(--v3-accent));color:var(--v3-accent-text,#fff);font-size:11px!important;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
+ #ppBasketBadge{position:absolute;right:-6px;top:-7px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 4px;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:#29292e;background:rgba(40,40,45,.78);color:#f5f5f7!important;-webkit-text-fill-color:currentColor!important;font-size:11px!important;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 5px #0005,inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(24px) saturate(135%);backdrop-filter:blur(24px) saturate(135%);pointer-events:none}
+ html body.v3-app.theme-light #ppBasketBadge{background:#f5f5f7;background:rgba(248,248,251,.80);color:#41434a!important;border-color:rgba(40,40,50,.18);box-shadow:0 2px 5px #0002,inset 0 1px 0 rgba(255,255,255,.65)}
+ @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#ppBasketBadge{background:#29292e}html body.v3-app.theme-light #ppBasketBadge{background:#f5f5f7}}
+ @media (forced-colors:active){html body.v3-app #ppBasketBadge{background:Canvas!important;border:1px solid CanvasText!important;color:CanvasText!important;box-shadow:none!important;backdrop-filter:none!important}}
+ html body.v3-app #v3Topbar #ppBasketPageButton{overflow:visible!important}
  #ppBasketBadge[hidden],body.pp-basket-view #ppBasketBadge{display:none!important}
  html body.v3-app.pp-basket-view:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:var(--pp-nav-height) minmax(0,1fr) var(--pp-nav-height)!important}
  html body.v3-app.pp-basket-view.pp-bottom-nav-enabled:not(.stock-count-page,.handover-page,.bay-labels-page,.settings-page) #v3Topbar{grid-template-columns:var(--pp-nav-height) minmax(0,1fr)!important}
