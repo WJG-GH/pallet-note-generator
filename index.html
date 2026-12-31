@@ -11997,27 +11997,24 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
  const reset=document.getElementById('resetNavigationTabs');
  const tabs=document.getElementById('singleTab')?.parentElement || document.querySelector('main > .tabs, .mobile-top-nav-row > .tabs');
  if(!editor||!reset||!tabs)return;
- let config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'&&id!=='valsparTab'}));
+ let config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'}));
  try{
   const stored=JSON.parse(localStorage.getItem(key));
   if(Array.isArray(stored)){
    const valid=stored.filter(x=>x&&ids.includes(x.id));
    const seen=new Set();
    const restored=valid.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true}).map(x=>({id:x.id,visible:x.visible!==false}));
-   config=[...restored,...ids.filter(id=>!seen.has(id)).map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'&&id!=='valsparTab'}))];
+   config=[...restored,...ids.filter(id=>!seen.has(id)).map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'}))];
    if(!config.some(x=>x.visible))config[0].visible=true;
   }
  }catch(e){}
- // One-time migration for the Valspar testing release. Preserve all other preferences.
+ // Valspar has graduated from testing. Upgrade the previous default layout,
+ // preserving customised layouts and future opt-outs.
  try{
-  const migrationKey=key+'-valspar-testing-v1';
+  const migrationKey=key+'-valspar-default-v1';
   if(localStorage.getItem(migrationKey)!=='1'){
-   const index=config.findIndex(x=>x.id==='valsparTab');
-   const [valspar]=config.splice(index,1);
-   valspar.visible=false;
-   config.splice(config.findIndex(x=>x.id==='soldTab'),0,valspar);
-   if(!config.some(x=>x.visible))config.find(x=>x.id==='singleTab').visible=true;
-   save();
+   const legacyDefault=config.length===ids.length&&config.every((x,i)=>x.id===ids[i]&&x.visible===(i<4));
+   if(legacyDefault){config.find(x=>x.id==='valsparTab').visible=true;save();}
    localStorage.setItem(migrationKey,'1');
   }
  }catch(e){}
@@ -12047,7 +12044,7 @@ main > .tabs, .mobile-top-nav-row > .tabs{grid-template-columns:repeat(var(--vis
    row.append(label);editor.appendChild(row);
   });
  }
- reset.addEventListener('click',()=>{config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'&&id!=='valsparTab'}));save();apply();render();});
+ reset.addEventListener('click',()=>{config=ids.map(id=>({id,visible:id!=='soldTab'&&id!=='pendingTab'}));save();apply();render();});
  apply();render();
  window.ppInstallNavigationReorder(editor,orderedRows=>{const ordered=orderedRows.map(r=>config.find(x=>x.id===r.dataset.navId));if(ordered.length!==config.length||ordered.some(x=>!x)||new Set(ordered).size!==config.length){render();return;}config=ordered;save();apply();});
 })();
@@ -16899,7 +16896,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.80';
+ const version='4.24.81';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
