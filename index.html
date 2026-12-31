@@ -17070,7 +17070,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.24.98';
+ const version='4.24.99';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -20642,6 +20642,63 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
 }
 @media print{button[data-pp-context-action]{display:none!important}}
 </style>
+<style id="pp-dock-liquid-spring">
+/* The glass surfaces retain their established materials. Only motion changes. */
+@media screen{
+ html body.v3-app #ppBottomNav[data-pp-dock-pop="a"]::before{
+  animation:ppDockCapsuleA 340ms cubic-bezier(.22,.75,.25,1) both;
+ }
+ html body.v3-app #ppBottomNav[data-pp-dock-pop="b"]::before{
+  animation:ppDockCapsuleB 340ms cubic-bezier(.22,.75,.25,1) both;
+ }
+ html body.v3-app #ppBottomNav>button>svg{
+  transition:scale 170ms cubic-bezier(.18,.85,.24,1.18);
+ }
+ html body.v3-app #ppBottomNav>button:not(:disabled):active>svg{scale:.88}
+ @keyframes ppDockCapsuleA{0%{scale:1 1}38%{scale:1.095 .94}72%{scale:.985 1.025}100%{scale:1 1}}
+ @keyframes ppDockCapsuleB{0%{scale:1 1}38%{scale:1.095 .94}72%{scale:.985 1.025}100%{scale:1 1}}
+}
+@media screen and (max-width:767px){
+ html body.v3-app.pp-dock-spring-ready:not(.pp-bottom-nav-keyboard) #ppBottomNav:not([hidden]){
+  /* Resize the real layout, so each button remains usable throughout the merge. */
+  transition:left 370ms cubic-bezier(.22,.72,.25,1),width 370ms cubic-bezier(.22,.72,.25,1),height 300ms cubic-bezier(.22,.72,.25,1)!important;
+ }
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+  transition:scale 180ms cubic-bezier(.19,.88,.25,1.25)!important;
+ }
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]:active{
+  scale:.91;
+ }
+ /* This visual-only snapshot lets a disappearing side bubble finish its exit
+    after the real action has already returned to its normal hidden header. */
+ .pp-dock-exit-bubble{
+  position:fixed;z-index:850;display:grid;place-items:center;
+  pointer-events:none!important;isolation:isolate;box-sizing:border-box;
+  border-radius:50%;overflow:visible;transform-origin:center;
+ }
+ .pp-dock-exit-bubble>svg{width:27px;height:27px;display:block;pointer-events:none}
+ .pp-dock-exit-bubble>.pp-dock-exit-count{position:absolute;right:0;top:-4px;display:grid;place-items:center}
+}
+@media screen and (prefers-reduced-motion:reduce),screen and (forced-colors:active){
+ html body.v3-app.pp-dock-spring-ready #ppBottomNav,
+ html body.v3-app.pp-dock-spring-ready:not(.pp-bottom-nav-keyboard) #ppBottomNav:not([hidden]),
+ html body.v3-app #ppBottomNav>button>svg,
+ html body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+  transition:none!important;scale:none!important;
+ }
+ html body.v3-app #ppBottomNav[data-pp-dock-pop]::before{animation:none!important}
+ .pp-dock-exit-bubble{display:none!important}
+}
+html[data-pp-reduced-motion] body.v3-app.pp-dock-spring-ready #ppBottomNav,
+html[data-pp-reduced-motion] body.v3-app.pp-dock-spring-ready:not(.pp-bottom-nav-keyboard) #ppBottomNav:not([hidden]),
+html[data-pp-reduced-motion] body.v3-app #ppBottomNav>button>svg,
+html[data-pp-reduced-motion] body.v3-app.pp-context-split > :is(#ppBasketPageButton,#ppShiftMore)[data-pp-context-action]{
+ transition:none!important;scale:none!important;
+}
+html[data-pp-reduced-motion] body.v3-app #ppBottomNav[data-pp-dock-pop]::before{animation:none!important}
+html[data-pp-reduced-motion] .pp-dock-exit-bubble{display:none!important}
+@media print{.pp-dock-exit-bubble{display:none!important}}
+</style>
 <script id="pp-context-split-controller">
 (()=>{
  'use strict';
@@ -20649,13 +20706,89 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
  const basket=document.getElementById('ppBasketPageButton'),live=document.getElementById('ppShiftMore'),menu=document.getElementById('v3MenuWrap');
  if(!nav||!top||!basket||!live||!menu)return;
  const mobile=matchMedia('(max-width:767px)');
- let moved=null;
+ let moved=null,previousAvailable=false,initialized=false,lastKey='',lastSelection='',pop=false;
+ let snapshot=null,ghost=null,ghostAnimation=null,bubbleAnimation=null,bubbleTarget=null,ghostTimer=0,readyFrame=0;
+ const systemMotion=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)');
+ const reduced=()=>!!(window.ppMotion?.reduced()||systemMotion.matches||forced.matches||document.documentElement.hasAttribute('data-pp-reduced-motion'));
+ const canAnimate=()=>!reduced()&&typeof Element.prototype.animate==='function'&&!document.hidden;
+ function removeGhost(){
+  clearTimeout(ghostTimer);ghostTimer=0;
+  if(ghostAnimation){ghostAnimation.cancel();ghostAnimation=null}
+  if(ghost){ghost.remove();ghost=null}
+ }
+ function cancelBubble(){
+  if(bubbleAnimation){bubbleAnimation.cancel();bubbleAnimation=null}bubbleTarget=null;
+ }
+ function stopMotion(){
+  removeGhost();cancelBubble();nav.removeAttribute('data-pp-dock-pop');
+  if(body.classList.contains('pp-dock-spring-ready'))body.classList.remove('pp-dock-spring-ready');
+  cancelAnimationFrame(readyFrame);readyFrame=0;
+ }
+ function armLayout(){
+  if(!canAnimate()||!mobile.matches||body.classList.contains('pp-dock-spring-ready')||readyFrame)return;
+  // Avoid animating the initial layout or viewport/keyboard changes.
+  readyFrame=requestAnimationFrame(()=>{readyFrame=requestAnimationFrame(()=>{readyFrame=0;if(canAnimate()&&mobile.matches&&previousAvailable)body.classList.add('pp-dock-spring-ready')})});
+ }
+ function copyPaint(from,to,props){const st=getComputedStyle(from);for(const prop of props){const v=st.getPropertyValue(prop);if(v)to.style.setProperty(prop,v)}}
+ function capture(action){
+  if(!action?.getClientRects().length)return null;
+  const w=action.offsetWidth,h=action.offsetHeight,rect=action.getBoundingClientRect();if(!w||!h)return null;
+  const visual=document.createElement('div');visual.className='pp-dock-exit-bubble';visual.setAttribute('aria-hidden','true');visual.inert=true;
+  // Use the original unscaled bounds; its center does not move during a pop.
+  Object.assign(visual.style,{left:(rect.x+rect.width/2-w/2)+'px',top:(rect.y+rect.height/2-h/2)+'px',width:w+'px',height:h+'px'});
+  copyPaint(action,visual,['background-color','border','box-shadow','backdrop-filter','-webkit-backdrop-filter','color','-webkit-text-fill-color']);
+  const icon=action.querySelector('svg');
+  if(icon){const clone=icon.cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));visual.append(clone)}
+  const count=action.querySelector('#ppBasketBadge');if(count&&!count.hidden&&count.getClientRects().length){
+   const badge=document.createElement('span');badge.className='pp-dock-exit-count';badge.textContent=count.textContent;
+   copyPaint(count,badge,['background-color','border','border-radius','color','box-shadow','min-width','height','padding','font-size','font-weight','line-height','box-sizing','backdrop-filter','-webkit-backdrop-filter','font-variant-numeric','-webkit-text-fill-color']);
+   visual.append(badge);
+  }
+  return visual;
+ }
+ function exitBubble(visual){
+  removeGhost();if(!visual)return;
+  ghost=visual;body.append(visual);
+  // Dissolve towards the expanding dock, with a tiny initial elastic recoil.
+  const anim=visual.animate([
+   {transform:'translateX(0) scale(1)',opacity:1},
+   {transform:'translateX(-3px) scale(1.035,.96)',opacity:1,offset:.18},
+   {transform:'translateX(-12px) scale(.38,.48)',opacity:.48,offset:.68},
+   {transform:'translateX(-20px) scale(.12)',opacity:0}
+  ],{duration:330,easing:'cubic-bezier(.25,.65,.24,1)',fill:'forwards'});
+  ghostAnimation=anim;anim.onfinish=()=>{if(ghostAnimation===anim)removeGhost()};
+  ghostTimer=setTimeout(()=>{if(ghostAnimation===anim)removeGhost()},400);
+ }
+ function enterBubble(action,appearance){
+  let carry=null;
+  if(ghost){const old=ghost.getBoundingClientRect();const base=ghost.offsetWidth;if(base)carry={scale:Math.max(.17,Math.min(1,old.width/base)),opacity:Number(getComputedStyle(ghost).opacity)}}
+  removeGhost();cancelBubble();
+  const frames=appearance?[
+   {transform:'scale('+(carry?.scale??.38)+')',opacity:carry?.opacity??.16},
+   {transform:'scale(1.075,.98)',opacity:1,offset:.69},
+   {transform:'scale(.99,1.015)',opacity:1,offset:.88},
+   {transform:'scale(1)',opacity:1}
+  ]:[
+   {transform:'scale(.89,.95)'},{transform:'scale(1.065,.98)',offset:.48},
+   {transform:'scale(.99,1.01)',offset:.8},{transform:'scale(1)'}
+  ];
+  // Use transform, not the individual scale used by the basket-flight arrival.
+  const anim=action.animate(frames,{duration:appearance?380:280,easing:'cubic-bezier(.2,.72,.22,1)'});
+  bubbleAnimation=anim;bubbleTarget=action;
+  anim.onfinish=()=>{if(bubbleAnimation===anim){bubbleAnimation=null;bubbleTarget=null;snapshot=capture(action)}};
+ }
  function sync(){
   const available=mobile.matches&&!nav.hidden&&body.classList.contains('pp-bottom-nav-enabled')&&!body.classList.contains('pp-bottom-nav-keyboard')&&!body.classList.contains('pp-basket-resume');
   const handover=body.classList.contains('handover-page');
   // Location sheets already use the unified basket. Retain that real action;
   // a decorative ellipsis without actual extra actions would be misleading.
   const target=available?(handover?live:!basket.hidden?basket:null):null;
+  const key=target===live?'live':target===basket?(body.classList.contains('pp-basket-view')?'back':'basket'):'';
+  const selection=nav.querySelector('button[data-page][aria-current="page"]')?.dataset.page??'';
+  const oldTarget=moved,oldSnapshot=snapshot;
+  const animateChange=initialized&&previousAvailable&&available&&canAnimate();
+  if(!canAnimate()||nav.hidden||body.classList.contains('pp-bottom-nav-keyboard')||body.classList.contains('pp-basket-resume')){stopMotion()}
+  else if(!mobile.matches){removeGhost();cancelBubble();if(body.classList.contains('pp-dock-spring-ready'))body.classList.remove('pp-dock-spring-ready')}
   if(target!==moved){
    if(moved){
     moved.removeAttribute('data-pp-context-action');
@@ -20669,14 +20802,32 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
    const n=nav.style.getPropertyValue('--pp-visible-pages')||'4';
    if(body.style.getPropertyValue('--pp-context-count')!==n)body.style.setProperty('--pp-context-count',n);
   }
+  if(animateChange&&key!==lastKey){
+   if(oldTarget&&!target){cancelBubble();exitBubble(oldSnapshot)}
+   else if(target)enterBubble(target,!oldTarget);
+  }else if(oldTarget!==target){cancelBubble();removeGhost()}
+  // The same pill translates to the new tab while briefly stretching and settling.
+  // A basket count or other unrelated change must not replay this motion.
+  if(initialized&&canAnimate()&&!nav.hidden&&!body.classList.contains('pp-bottom-nav-keyboard')&&!body.classList.contains('pp-basket-view')&&selection&&selection!==lastSelection){
+   pop=!pop;nav.dataset.ppDockPop=pop?'a':'b';
+  }
+  lastKey=key;lastSelection=selection;previousAvailable=available;initialized=true;
+  if(target)snapshot=capture(target);else snapshot=null;
+  if(available)armLayout();
  }
  const changed=new MutationObserver(sync);
  changed.observe(body,{attributes:true,attributeFilter:['class']});
  changed.observe(nav,{attributes:true,attributeFilter:['hidden','style','data-basket-mode']});
- changed.observe(basket,{attributes:true,attributeFilter:['hidden']});
- mobile.addEventListener?.('change',sync);
- window.addEventListener('resize',sync,{passive:true});
- window.addEventListener('pageshow',sync);
+ changed.observe(basket,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true,characterData:true});
+ const reset=()=>{stopMotion();sync()};
+ mobile.addEventListener?.('change',reset);
+ systemMotion.addEventListener?.('change',reset);forced.addEventListener?.('change',reset);
+ window.ppReducedMotion?.addEventListener('change',reset);
+ window.addEventListener('resize',reset,{passive:true});
+ window.addEventListener('pageshow',reset);
+ window.addEventListener('pagehide',stopMotion);
+ window.addEventListener('beforeprint',stopMotion);window.addEventListener('afterprint',sync);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion();else sync()});
  sync();
 })();
 </script>
