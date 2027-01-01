@@ -6837,6 +6837,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <dialog id="ppDatabaseOptionsSheet" aria-labelledby="ppDatabaseOptionsTitle">
 <div class="pp-db-options-inner">
 <div class="pp-db-options-head"><h2 id="ppDatabaseOptionsTitle" tabindex="-1" autofocus>Database options</h2><button type="button" id="ppDatabaseOptionsClose" aria-label="Close database options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<div class="pp-db-options-scroll">
 <details id="ppDatabaseAdminSection"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7v5c0 5-4 8-9 10-5-2-9-5-9-10V7l9-4Z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span><svg class="pp-db-admin-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div class="pp-db-admin-detail"><form id="productDbLogin" data-pp-credential-form><input placeholder="Admin password" aria-label="Admin password" autocomplete="off" data-pp-password-field data-pp-password-autocomplete="current-password" id="productDbPassword" type="hidden"/><label id="productRememberLabel"><input type="checkbox" id="productRemember"><span>Remember this device for 7 days<br><small>Only on your own device.</small></span></label><button class="action primary" id="productDbLoginButton" type="button">ADMIN LOGIN</button></form>
 <div hidden id="settingsAdminLogout"><div class="pp-admin-mode-row"><label for="ppProductAdminMode">Admin mode</label><label class="pp-haptic-switch"><input id="ppProductAdminMode" type="checkbox" role="switch" aria-label="Admin mode"><span aria-hidden="true"></span></label></div><button class="action" id="productDbLogoutButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Log out</button></div>
@@ -6888,13 +6889,13 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <section aria-label="Manage categories" class="database-subpanel admin-category-panel" id="categoryAdminPanel" hidden="">
 <section class="category-manager" id="categoryManager">
 <h3>MANAGE CATEGORIES</h3>
-<p class="hint">Only management can add, rename or delete categories. Categories are shared across devices.</p>
 <div class="category-add-row"><input aria-label="New category name" id="newCategoryName" maxlength="60" placeholder="NEW CATEGORY NAME"/><button class="action primary" id="addCategoryButton" type="button">Add category</button></div>
 <div id="categoryManagerList"></div><p class="hint" id="categoryManagerStatus" role="status"></p>
 </section>
 </section>
 </section>
 </div></details>
+</div>
 </div></dialog>
 </div>
 </section>
@@ -17081,7 +17082,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.25.2';
+ const version='4.25.3';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21051,6 +21052,59 @@ html[data-pp-reduced-motion] .pp-dock-exit-bubble{display:none!important}
   color:#ffb6be!important;
  }
 }
+}
+</style>
+
+<style id="pp-database-fixed-glass-header">
+@media screen{
+ /* Keep the glass rim, drag handle and heading outside the list's scroll
+    surface. iOS momentum and overscroll cannot carry rows through the title. */
+ html body.v3-app #ppDatabaseOptionsSheet[open]{
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+ }
+ html body.v3-app #ppDatabaseOptionsSheet .pp-db-options-inner{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:0 1 auto!important;
+  min-height:0!important;
+  max-height:inherit!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  overflow:hidden!important;
+ }
+ html body.v3-app #ppDatabaseOptionsSheet .pp-db-options-head{
+  position:relative!important;
+  top:auto!important;
+  flex:0 0 auto!important;
+  margin:0 0 8px!important;
+  width:100%!important;
+  background:transparent!important;
+ }
+ html body.v3-app #ppDatabaseOptionsSheet .pp-db-options-scroll{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  min-height:0!important;
+  flex:0 1 auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:none!important;
+  -webkit-overflow-scrolling:touch;
+  padding:0 16px calc(16px + env(safe-area-inset-bottom));
+ }
+ html[data-pp-sheet-glass] body.v3-app #ppDatabaseOptionsSheet .pp-db-options-head{
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+ html[data-pp-sheet-glass] body.v3-app #ppDatabaseOptionsSheet #categoryManager :is(h3,.category-row>strong){
+  color:var(--v3-text)!important;
+  -webkit-text-fill-color:var(--v3-text)!important;
+ }
 }
 </style>
 </body>
