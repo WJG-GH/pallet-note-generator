@@ -10933,7 +10933,7 @@ document.addEventListener('input', function(event) {
         const detail=document.createElement('div');detail.textContent='Barcode: '+request.barcode+' · Pallet QTY: '+request.quantity+' · Category: '+(request.category||'Other');
         const actions=document.createElement('div');actions.className='actions';
         for(const [action,label] of [['approve','Approve'],['decline','Decline']]){
-          const btn=document.createElement('button');btn.type='button';btn.className='action'+(action==='approve'?' primary':'');btn.textContent=label;
+          const btn=document.createElement('button');btn.type='button';btn.className='action'+(action==='approve'?' primary':' pp-sheet-danger');btn.textContent=label;
           btn.addEventListener('click',async()=>{
             if(!confirm(label+' '+request.description+'?'))return;
             btn.disabled=true;
@@ -11592,7 +11592,7 @@ const PALLET_FIXED_CATEGORY_COLOURS={"aggregates":"#43A1D2","cement":"#2860F4","
        const title=document.createElement('strong');title.textContent=name;
        const buttons=document.createElement('div');buttons.className='category-buttons';
        if(name!=='Other')for(const [action,label] of [['rename','Rename'],['delete','Delete']]){
-         const button=document.createElement('button');button.className='action';button.textContent=label;
+         const button=document.createElement('button');button.className='action'+(action==='delete'?' pp-sheet-danger':'');button.textContent=label;
          button.onclick=async()=>{
            let new_name;
            if(action==='rename'){
@@ -17082,7 +17082,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.25.4';
+ const version='4.25.5';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21128,6 +21128,90 @@ html[data-pp-reduced-motion] .pp-dock-exit-bubble{display:none!important}
  html[data-pp-sheet-glass] body.v3-app #ppDatabaseOptionsSheet #categoryManager :is(h3,.category-row>strong){
   color:var(--v3-text)!important;
   -webkit-text-fill-color:var(--v3-text)!important;
+ }
+}
+</style>
+
+<style id="pp-neutral-sheet-actions">
+@media screen{
+ html body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog){
+  --pp-sheet-focus-ink:#202127;
+  --pp-sheet-action-bg:#eeeeef;
+  --pp-sheet-action-ink:#24252a;
+  --pp-sheet-action-border:#c9cbd0;
+  --pp-sheet-primary-bg:#4b4d54;
+  --pp-sheet-primary-ink:#fff;
+  --pp-sheet-primary-edge:#606269;
+  --pp-sheet-destructive-ink:#a72a3a;
+ }
+ html body.v3-app.theme-dark :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog){
+  --pp-sheet-focus-ink:#fff;
+  --pp-sheet-action-bg:#313137;
+  --pp-sheet-action-ink:#f7f7f9;
+  --pp-sheet-action-border:#55565c;
+  --pp-sheet-primary-bg:#dfe0e4;
+  --pp-sheet-primary-ink:#202127;
+  --pp-sheet-primary-edge:#f0f1f3;
+  --pp-sheet-destructive-ink:#ffc0c7;
+ }
+ html[data-pp-sheet-glass] body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog){
+  --pp-sheet-action-bg:rgba(255,255,255,.085);
+  --pp-sheet-action-ink:#fff;
+  --pp-sheet-action-border:rgba(255,255,255,.38);
+  --pp-sheet-primary-bg:rgba(255,255,255,.70);
+  --pp-sheet-primary-ink:#202126;
+  --pp-sheet-primary-edge:rgba(255,255,255,.48);
+  --pp-sheet-destructive-ink:#ffc0c7;
+ }
+ /* Existing, unembellished icon/heading close and logout controls are exempt.
+    No new blur layer, only material fill and specular edge. */
+ html body.v3-app :is(#ppDatabaseOptionsSheet#ppDatabaseOptionsSheet,#ppProductRequestDialog#ppProductRequestDialog,#ppProductEditorDialog#ppProductEditorDialog,#ppLabelEditorDialog#ppLabelEditorDialog)
+ button.action:not(.primary,#ppProductRequestClose,#ppProductEditorClose,#ppLabelEditorClose,#productDbLogoutButton,#ppDatabaseOptionsClose){
+  background:var(--pp-sheet-action-bg)!important;
+  color:var(--pp-sheet-action-ink)!important;
+  -webkit-text-fill-color:var(--pp-sheet-action-ink)!important;
+  border-color:var(--pp-sheet-action-border)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+ }
+ html body.v3-app :is(#ppDatabaseOptionsSheet#ppDatabaseOptionsSheet,#ppProductRequestDialog#ppProductRequestDialog,#ppProductEditorDialog#ppProductEditorDialog,#ppLabelEditorDialog#ppLabelEditorDialog)
+ button.action.primary,
+ html body.v3-app #ppDatabaseOptionsSheet#ppDatabaseOptionsSheet .pp-admin-database-tabs button[aria-pressed="true"]{
+  background:var(--pp-sheet-primary-bg)!important;
+  color:var(--pp-sheet-primary-ink)!important;
+  -webkit-text-fill-color:var(--pp-sheet-primary-ink)!important;
+  border-color:var(--pp-sheet-primary-edge)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24)!important;
+ }
+ html body.v3-app #ppDatabaseOptionsSheet#ppDatabaseOptionsSheet .pp-admin-database-tabs button[aria-pressed="false"]{
+  color:var(--pp-sheet-action-ink)!important;
+  -webkit-text-fill-color:var(--pp-sheet-action-ink)!important;
+  background:transparent!important;
+  box-shadow:none!important;
+ }
+ html body.v3-app #ppDatabaseOptionsSheet#ppDatabaseOptionsSheet#ppDatabaseOptionsSheet :is(button.pp-sheet-danger,button.pp-admin-product-remove,button.pp-label-danger,#productDbLogoutButton){
+  color:var(--pp-sheet-destructive-ink)!important;
+  -webkit-text-fill-color:var(--pp-sheet-destructive-ink)!important;
+ }
+ html body.v3-app :is(#ppDatabaseOptionsSheet#ppDatabaseOptionsSheet,#ppProductRequestDialog#ppProductRequestDialog,#ppProductEditorDialog#ppProductEditorDialog,#ppLabelEditorDialog#ppLabelEditorDialog)
+ :is(button.action,.pp-admin-database-tabs button):focus-visible{
+  outline:2px solid var(--pp-sheet-focus-ink)!important;
+  outline-offset:2px!important;
+ }
+ html[data-pp-sheet-glass] body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog)
+ :is(button.action,.pp-admin-database-tabs button):focus-visible{outline-color:#fff!important}
+ @media(forced-colors:active){
+  html body.v3-app :is(#ppDatabaseOptionsSheet#ppDatabaseOptionsSheet,#ppProductRequestDialog#ppProductRequestDialog,#ppProductEditorDialog#ppProductEditorDialog,#ppLabelEditorDialog#ppLabelEditorDialog)
+  :is(button.action,.pp-admin-database-tabs button){
+   background:ButtonFace!important;
+   color:ButtonText!important;
+   -webkit-text-fill-color:ButtonText!important;
+   border-color:ButtonText!important;
+   box-shadow:none!important;
+  }
+  html body.v3-app #ppDatabaseOptionsSheet#ppDatabaseOptionsSheet#ppDatabaseOptionsSheet :is(button.pp-sheet-danger,button.pp-admin-product-remove,button.pp-label-danger,#productDbLogoutButton){color:ButtonText!important;-webkit-text-fill-color:ButtonText!important;}
+  html body.v3-app #ppDatabaseOptionsSheet#ppDatabaseOptionsSheet .pp-admin-database-tabs button[aria-pressed="true"]{
+   background:Highlight!important;color:HighlightText!important;-webkit-text-fill-color:HighlightText!important;
+  }
  }
 }
 </style>
