@@ -17082,7 +17082,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.25.3';
+ const version='4.25.4';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -17796,10 +17796,10 @@ html body.v3-app :is(#productDatabasePanel,#ppDatabaseManagement) .product-reque
 html body.v3-app :is(#productDatabasePanel,#ppDatabaseManagement) :is(#toggleProductRequest,#toggleAddProduct){width:100%!important;min-height:48px!important;margin:0!important;box-sizing:border-box!important;background:var(--pp-accent-fill,var(--v3-accent)) border-box no-repeat!important;border-color:var(--pp-gradient-border,var(--v3-accent))!important;color:#fff!important;}
 html body.v3-app :is(#productDatabasePanel,#ppDatabaseManagement) :is(#ppProductRequestDialog,#ppProductEditorDialog){box-sizing:border-box;position:fixed!important;inset:auto 0 var(--pp-request-bottom,0px)!important;margin:0 auto!important;width:min(100%,560px)!important;max-width:none!important;max-height:85vh;max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top) - 12px),var(--pp-request-viewport,100dvh));padding:0!important;border:0!important;border-radius:24px 24px 0 0!important;background:var(--v3-surface,#1c1c1e)!important;color:var(--v3-text,#f5f5f7)!important;box-shadow:none!important;overflow:auto;overscroll-behavior:contain;transform:translateY(var(--pp-request-drag,0px));}
 :is(#ppProductRequestDialog,#ppProductEditorDialog)::backdrop{background:rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-:is(#ppProductRequestDialog,#ppProductEditorDialog)[open]{animation:ppRequestSheetIn var(--pp-motion-sheet) var(--pp-motion-ease) both;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog)[open]{animation:ppAccountSheetIn 340ms linear both;}
 :is(#ppProductRequestDialog,#ppProductEditorDialog)[open].pp-request-dragging{animation:none!important;transition:none!important;}
 :is(#ppProductRequestDialog,#ppProductEditorDialog)[open].pp-request-settle{animation:none!important;transition:transform var(--pp-motion-settle) var(--pp-motion-ease)!important;}
-:is(#ppProductRequestDialog,#ppProductEditorDialog)[open].pp-request-closing{animation:ppRequestSheetOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both!important;transition:none!important;}
+:is(#ppProductRequestDialog,#ppProductEditorDialog)[open].pp-request-closing{animation:ppAccountSheetOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both!important;transition:none!important;}
 :is(#ppProductRequestDialog,#ppProductEditorDialog).pp-request-closing::backdrop{animation:ppAccountBackdropOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both;}
 :is(#ppProductRequestDialog,#ppProductEditorDialog).pp-request-closing .pp-request-modal-inner{pointer-events:none;}
 :is(#ppProductRequestDialog,#ppProductEditorDialog) .pp-request-modal-inner{padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;min-width:0;}
@@ -17810,8 +17810,19 @@ html body.v3-app :is(#productDatabasePanel,#ppDatabaseManagement) :is(#ppProduct
 :is(#ppProductRequestDialog,#ppProductEditorDialog) :is(#productRequestMessage,#ppProductEditorMessage):empty{display:none!important;}
 :is(#ppProductRequestDialog,#ppProductEditorDialog) :is(#productRequestMessage,#ppProductEditorMessage){margin:12px 0 0!important;overflow-wrap:anywhere;}
 #ppProductRequestFeedback{margin:10px 0 0!important;}
-@keyframes ppRequestSheetIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
-@keyframes ppRequestSheetOut{from{transform:var(--pp-sheet-exit-transform,translateY(var(--pp-request-drag,0px)))}to{transform:translateY(100%)}}
+@keyframes ppAccountSheetIn{
+ 0%{transform:translateY(100%) scaleY(.985);animation-timing-function:cubic-bezier(.18,.78,.23,1)}
+ 68%{transform:translateY(0) scaleY(1.012);animation-timing-function:cubic-bezier(.3,0,.4,1)}
+ 86%{transform:translateY(0) scaleY(.997);animation-timing-function:cubic-bezier(.22,.78,.25,1)}
+ 100%{transform:translateY(0) scaleY(1)}
+}
+@keyframes ppAccountSheetOut{
+ from{transform:var(--pp-sheet-exit-transform,translateY(0px))}
+ to{transform:translateY(102%) scaleY(.98)}
+}
+@keyframes ppAccountBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes ppAccountBackdropOut{from{opacity:1}to{opacity:0}}
+
 @media(max-width:360px){:is(#ppProductRequestDialog,#ppProductEditorDialog) .pp-request-modal-inner{padding:14px 14px calc(14px + env(safe-area-inset-bottom));}html body #singleDatabaseInline :is(#ppProductRequestDialog,#ppProductEditorDialog) .request-barcode-row{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:8px!important;}}
 @media(prefers-reduced-motion:reduce){:is(#ppProductRequestDialog,#ppProductEditorDialog),:is(#ppProductRequestDialog,#ppProductEditorDialog)::backdrop{animation:none!important;transition:none!important;}}
 html[data-pp-reduced-motion] :is(#ppProductRequestDialog,#ppProductEditorDialog),html[data-pp-reduced-motion] :is(#ppProductRequestDialog,#ppProductEditorDialog)::backdrop{animation:none!important;transition:none!important;}
@@ -17828,19 +17839,20 @@ html[data-pp-reduced-motion] :is(#ppProductRequestDialog,#ppProductEditorDialog)
  let timer=0,drag=null,backdropDown=false;
  const reduced=()=>window.ppReducedMotion?.matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function size(){if(!dialog.open||!window.visualViewport)return;const v=window.visualViewport;dialog.style.setProperty('--pp-request-viewport',Math.max(100,v.height-12)+'px');dialog.style.setProperty('--pp-request-bottom',Math.max(0,document.documentElement.clientHeight-v.height-v.offsetTop)+'px');}
- function finish(){clearTimeout(timer);if(dialog.open)dialog.close();}
- function dismiss(force=false){if(!dialog.open||dialog.classList.contains('pp-request-closing')||(!force&&submit.disabled))return;if(reduced()){finish();return;}window.ppMotion.exitSheet(dialog,'request');timer=setTimeout(finish,window.ppMotion.timing.sheetOut);}
+ function finish(){clearTimeout(timer);timer=0;if(dialog.open)dialog.close();}
+ dialog.addEventListener('animationend',e=>{if(e.target===dialog&&e.animationName==='ppAccountSheetOut'&&!e.pseudoElement&&dialog.classList.contains('pp-request-closing'))finish();});
+ function dismiss(force=false){if(!dialog.open||dialog.classList.contains('pp-request-closing')||(!force&&submit.disabled))return;if(reduced()){dialog.classList.add('pp-request-closing');finish();return;}window.ppMotion.exitSheet(dialog,'request');dialog.querySelector('.pp-request-modal-inner').inert=true;timer=setTimeout(finish,window.ppMotion.timing.sheetOut+150);watchSheetExit(dialog,finish);}
  dialog.ppRequestDismiss=()=>dismiss(true);
- dialog.ppOpen=(source=trigger)=>{if(dialog.open||trigger.closest('[hidden]')||submit.disabled)return;opener=source;if(feedback)feedback.hidden=true;dialog.showModal();trigger.setAttribute('aria-expanded','true');size();};
+ dialog.ppOpen=(source=trigger)=>{if(dialog.open||dialog.classList.contains('pp-request-closing')||trigger.closest('[hidden]')||submit.disabled)return;opener=source;if(feedback)feedback.hidden=true;dialog.showModal();trigger.setAttribute('aria-expanded','true');size();};
  if(feedbackId)trigger.addEventListener('click',()=>dialog.ppOpen(trigger));
  close.addEventListener('click',()=>dismiss());
  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
  dialog.addEventListener('pointerdown',e=>{backdropDown=e.target===dialog;});
  dialog.addEventListener('click',e=>{if(backdropDown&&e.target===dialog)dismiss();backdropDown=false;});
- dialog.addEventListener('close',()=>{clearTimeout(timer);drag=null;backdropDown=false;dialog.classList.remove('pp-request-closing','pp-request-dragging','pp-request-settle');for(const key of ['--pp-request-viewport','--pp-request-bottom','--pp-request-drag'])dialog.style.removeProperty(key);trigger.setAttribute('aria-expanded','false');if(opener?.isConnected&&!opener.closest('[hidden]'))opener.focus({preventScroll:true});else if(!trigger.closest('[hidden]'))trigger.focus({preventScroll:true});opener=trigger;});
- head.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||e.target.closest('button')||reduced()||submit.disabled||dialog.classList.contains('pp-request-closing'))return;drag={id:e.pointerId,y:e.clientY,t:performance.now(),dy:0};drag.base=window.ppMotion.beginSheetDrag(dialog,'request');head.setPointerCapture(e.pointerId);});
- head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dy=e.clientY-drag.y;if(drag.dy>4||dialog.classList.contains('pp-request-dragging')){dialog.classList.add('pp-request-dragging');dialog.style.setProperty('--pp-request-drag',Math.max(0,(drag.base||0)+drag.dy)+'px');}});
- function end(e,cancel){if(!drag||e.pointerId!==drag.id)return;const dy=drag.dy,elapsed=performance.now()-drag.t;drag=null;if(!cancel&&!submit.disabled&&(dy>90||(dy>35&&dy/Math.max(1,elapsed)>.55)))dismiss();else{window.ppMotion.settleSheet(dialog,'request');}}
+ dialog.addEventListener('close',()=>{clearTimeout(timer);drag=null;backdropDown=false;dialog.classList.remove('pp-request-closing','pp-request-dragging','pp-request-settle');dialog.querySelector('.pp-request-modal-inner').inert=false;for(const key of ['--pp-request-viewport','--pp-request-bottom','--pp-request-drag'])dialog.style.removeProperty(key);trigger.setAttribute('aria-expanded','false');if(opener?.isConnected&&!opener.closest('[hidden]'))opener.focus({preventScroll:true});else if(!trigger.closest('[hidden]'))trigger.focus({preventScroll:true});opener=trigger;});
+ head.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||e.target.closest('button')||submit.disabled||dialog.classList.contains('pp-request-closing'))return;drag={id:e.pointerId,y:e.clientY,t:performance.now(),dy:0};drag.base=reduced()?0:window.ppMotion.beginSheetDrag(dialog,'request');head.setPointerCapture(e.pointerId);});
+ head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dy=e.clientY-drag.y;if(!reduced()&&(drag.dy>4||dialog.classList.contains('pp-request-dragging'))){dialog.classList.add('pp-request-dragging');dialog.style.setProperty('--pp-request-drag',Math.max(0,(drag.base||0)+drag.dy)+'px');}});
+ function end(e,cancel){if(!drag||e.pointerId!==drag.id)return;const dy=drag.dy,elapsed=performance.now()-drag.t;drag=null;if(!cancel&&!submit.disabled&&(dy>90||(dy>35&&dy/Math.max(1,elapsed)>.55)))dismiss();else if(!reduced()){window.ppMotion.settleSheet(dialog,'request');}}
  head.addEventListener('pointerup',e=>end(e,false));head.addEventListener('pointercancel',e=>end(e,true));head.addEventListener('lostpointercapture',e=>end(e,true));
  window.visualViewport?.addEventListener('resize',size);window.visualViewport?.addEventListener('scroll',size);
  new MutationObserver(()=>{if(trigger.closest('[hidden]')&&dialog.open)dialog.close();}).observe(trigger.parentElement,{attributes:true,attributeFilter:['hidden']});
@@ -18097,7 +18109,7 @@ html body.v3-app #ppDatabaseHeadingWrap #productDatabasePanel #productDbMessage:
 html body.v3-app #ppDatabaseOptionsSheet{box-sizing:border-box;position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;width:min(100%,560px)!important;max-width:none!important;max-height:85vh;max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top) - 12px));padding:0!important;border:0!important;border-radius:24px 24px 0 0!important;background:var(--v3-surface)!important;color:var(--v3-text)!important;box-shadow:none!important;overflow:auto;overscroll-behavior:contain;transform:translateY(var(--pp-db-drag,0px));}
 #ppDatabaseOptionsSheet:not([open]),#ppDatabaseOptionsSheet [hidden]{display:none!important;}
 #ppDatabaseOptionsSheet::backdrop{background:rgba(0,0,0,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
-#ppDatabaseOptionsSheet[open]{animation:ppAccountSheetIn var(--pp-motion-sheet) var(--pp-motion-ease) both;}
+#ppDatabaseOptionsSheet[open]{animation:ppAccountSheetIn 340ms linear both;}
 #ppDatabaseOptionsSheet[open].pp-db-dragging{animation:none!important;transition:none!important;}
 #ppDatabaseOptionsSheet[open].pp-db-settle{animation:none!important;transition:transform var(--pp-motion-settle) var(--pp-motion-ease)!important;}
 #ppDatabaseOptionsSheet[open].pp-db-closing{animation:ppAccountSheetOut var(--pp-motion-sheet-out) var(--pp-motion-exit-ease) both!important;transition:none!important;}
@@ -18134,19 +18146,20 @@ html[data-pp-reduced-motion] #ppDatabaseOptionsSheet,html[data-pp-reduced-motion
  const by=id=>document.getElementById(id),d=by('ppDatabaseOptionsSheet'),menu=by('ppDatabaseOptions'),head=d.querySelector('.pp-db-options-head'),admin=by('ppDatabaseAdminSection'),password=by('productDbPassword'),login=by('productDbLoginButton');
  let timer=0,drag=null,backdrop=false;
  const reduced=()=>window.ppReducedMotion?.matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- function close(){clearTimeout(timer);if(d.open)d.close();}
- function dismiss(){if(!d.open||d.classList.contains('pp-db-closing'))return;if(reduced()){close();return;}window.ppMotion.exitSheet(d,'db');timer=setTimeout(close,window.ppMotion.timing.sheetOut);}
- menu.addEventListener('click',()=>{if(d.open)return;admin.open= !by('settingsAdminLogout').hidden;d.showModal();menu.setAttribute('aria-expanded','true');});
+ function close(){clearTimeout(timer);timer=0;if(d.open)d.close();}
+ d.addEventListener('animationend',e=>{if(e.target===d&&e.animationName==='ppAccountSheetOut'&&!e.pseudoElement&&d.classList.contains('pp-db-closing'))close();});
+ function dismiss(){if(!d.open||d.classList.contains('pp-db-closing'))return;if(reduced()){d.classList.add('pp-db-closing');close();return;}window.ppMotion.exitSheet(d,'db');d.querySelector('.pp-db-options-inner').inert=true;timer=setTimeout(close,window.ppMotion.timing.sheetOut+150);watchSheetExit(d,close);}
+ menu.addEventListener('click',()=>{if(d.open||d.classList.contains('pp-db-closing'))return;admin.open= !by('settingsAdminLogout').hidden;d.showModal();menu.setAttribute('aria-expanded','true');});
  by('ppDatabaseOptionsClose').addEventListener('click',dismiss);
  d.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
- d.addEventListener('close',()=>{clearTimeout(timer);drag=null;backdrop=false;d.classList.remove('pp-db-closing','pp-db-dragging','pp-db-settle');d.style.removeProperty('--pp-db-drag');menu.setAttribute('aria-expanded','false');if(!login.disabled)password.value='';});
+ d.addEventListener('close',()=>{clearTimeout(timer);drag=null;backdrop=false;d.classList.remove('pp-db-closing','pp-db-dragging','pp-db-settle');d.querySelector('.pp-db-options-inner').inert=false;d.style.removeProperty('--pp-db-drag');menu.setAttribute('aria-expanded','false');if(!login.disabled)password.value='';});
  d.addEventListener('pointerdown',e=>{backdrop=e.target===d;});d.addEventListener('click',e=>{if(backdrop&&e.target===d)dismiss();backdrop=false;});
- head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||!e.isPrimary||reduced())return;if(d.classList.contains('pp-db-closing'))return;drag={id:e.pointerId,y:e.clientY,t:performance.now(),dy:0};drag.base=window.ppMotion.beginSheetDrag(d,'db');head.setPointerCapture(e.pointerId);});
- head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dy=e.clientY-drag.y;if(drag.dy>4||d.classList.contains('pp-db-dragging')){d.classList.add('pp-db-dragging');d.style.setProperty('--pp-db-drag',Math.max(0,(drag.base||0)+drag.dy)+'px');}});
- function end(e,cancel){if(!drag||e.pointerId!==drag.id)return;const dy=drag.dy,elapsed=performance.now()-drag.t;drag=null;if(!cancel&&(dy>90||(dy>35&&dy/Math.max(1,elapsed)>.55)))dismiss();else{window.ppMotion.settleSheet(d,'db');}}
+ head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||!e.isPrimary)return;if(d.classList.contains('pp-db-closing'))return;drag={id:e.pointerId,y:e.clientY,t:performance.now(),dy:0};drag.base=reduced()?0:window.ppMotion.beginSheetDrag(d,'db');head.setPointerCapture(e.pointerId);});
+ head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.dy=e.clientY-drag.y;if(!reduced()&&(drag.dy>4||d.classList.contains('pp-db-dragging'))){d.classList.add('pp-db-dragging');d.style.setProperty('--pp-db-drag',Math.max(0,(drag.base||0)+drag.dy)+'px');}});
+ function end(e,cancel){if(!drag||e.pointerId!==drag.id)return;const dy=drag.dy,elapsed=performance.now()-drag.t;drag=null;if(!cancel&&(dy>90||(dy>35&&dy/Math.max(1,elapsed)>.55)))dismiss();else if(!reduced()){window.ppMotion.settleSheet(d,'db');}}
  head.addEventListener('pointerup',e=>end(e,false));head.addEventListener('pointercancel',e=>end(e,true));head.addEventListener('lostpointercapture',e=>end(e,true));
  password.addEventListener('keydown',e=>{if(e.key==='Enter'&&!login.disabled){e.preventDefault();login.click();}});
- document.addEventListener('product-db-admin-login',()=>{if(d.open){admin.open=true;d.scrollTop=0;}});
+ document.addEventListener('product-db-admin-login',()=>{if(d.open){admin.open=true;d.querySelector('.pp-db-options-scroll').scrollTop=0;}});
 })();
 </script>
 <style id="pp-sheet-scroll-lock-v511">
@@ -19764,7 +19777,7 @@ html body.v3-app #ppLabelPending summary{display:flex;align-items:center;gap:8px
 :is(#ppLabelDbStatus,#ppLabelAdminMessage,#ppLabelEditorMessage){margin:0;overflow-wrap:anywhere;color:var(--v3-muted);}
 html body.v3-app #ppLabelEditorDialog{box-sizing:border-box;position:fixed!important;inset:auto 0 0!important;width:min(100%,560px)!important;max-width:none!important;max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;margin:0 auto!important;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--v3-surface);color:var(--v3-text);}
 #ppLabelEditorDialog::backdrop{background:rgba(0,0,0,.48);}
-#ppLabelEditorDialog[open]{animation:ppRequestSheetIn var(--pp-motion-sheet,.25s) var(--pp-motion-ease,ease) both;}
+#ppLabelEditorDialog[open]{animation:ppAccountSheetIn 340ms linear both;}
 #ppLabelEditorDialog:not([open]){display:none!important;}
 #ppLabelEditorDialog .pp-request-modal-inner{padding:14px 16px calc(16px + env(safe-area-inset-bottom));}
 #ppLabelEditorDialog .pp-request-modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:12px;}
@@ -19789,7 +19802,7 @@ html[data-pp-reduced-motion] #ppLabelEditorDialog[open]{animation:none!important
  const apiUrl=PALLET_SUPABASE_URL+'/functions/v1/label-database';
  const normalize=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
  const builtinFor=text=>[...builtins].find(([,v])=>v===text)?.[0]||'custom';
- let labels=[...builtins].map(([id,label_text])=>({id:'legacy:'+id,label_text})),loaded=false,loading=null,lastLoaded=0,retryAt=0,requests=[],credential='',adminGeneration=0,context=null,busy=false,adminBusy=false;
+ let labels=[...builtins].map(([id,label_text])=>({id:'legacy:'+id,label_text})),loaded=false,loading=null,lastLoaded=0,retryAt=0,requests=[],credential='',adminGeneration=0,context=null,busy=false,adminBusy=false,labelCloseTimer=0,labelBackdropDown=false;
  const safeRows=rows=>Array.isArray(rows)?rows.filter(r=>r&&typeof r.id==='string'&&typeof r.label_text==='string'&&r.label_text.trim()&&r.label_text.length<=250):[];
  try{const cache=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cache&&Array.isArray(cache.rows)){labels=safeRows(cache.rows);loaded=true;}}catch{}
  const visible=()=>type==='other'&&!by('otherForm').hidden&&!document.body.matches('.pp-basket-view,.stock-count-page,.settings-page,.handover-page,.tasks-page,.bay-labels-page');
@@ -19853,7 +19866,7 @@ html[data-pp-reduced-motion] #ppLabelEditorDialog[open]{animation:none!important
  }
  function openEditor(mode,item=null){
   if(mode!=='submit-request'&&(!credential||!options.open||options.dataset.context!=='labels'))return;
-  if(editor.open||busy||adminBusy)return;
+  if(editor.open||editor.classList.contains('pp-label-closing')||busy||adminBusy)return;
   context={mode,item,generation:adminGeneration};by('ppLabelEditorTitle').textContent=({ 'submit-request':'Request a label',add:'Add a label',edit:'Edit label',approve:'Review label request'})[mode];save.textContent=({'submit-request':'SUBMIT FOR APPROVAL',add:'SAVE LABEL',edit:'SAVE CHANGES',approve:'APPROVE LABEL'})[mode];input.value=item?.label_text||'';by('ppLabelEditorMessage').textContent='';editor.showModal();
  }
  form.addEventListener('submit',async e=>{
@@ -19861,7 +19874,7 @@ html[data-pp-reduced-motion] #ppLabelEditorDialog[open]{animation:none!important
   if(admin&&(!credential||current.generation!==adminGeneration))return;
   if(!label_text||label_text.length>250){by('ppLabelEditorMessage').textContent='Enter label text (1–250 characters).';return;}
   busy=true;save.disabled=true;by('ppLabelEditorMessage').textContent='';
-  try{await call(mode,{label_text,...(current.item?{id:current.item.id}:{})},admin);if(editor.open)editor.close();
+  try{await call(mode,{label_text,...(current.item?{id:current.item.id}:{})},admin);if(editor.open)dismissLabel(true);
    if(!admin){status('Label requested for administrator approval.');window.ppNotify?.('Label requested',{section:'Labels'});}
    else {await refreshManager();if(credential&&options.dataset.context==='labels')adminMsg(mode==='approve'?'Label approved.':'Label saved.');window.ppNotify?.(mode==='approve'?'Label approved':'Label saved',{section:'Labels'});}
   }catch(e){if(editor.open&&context===current)by('ppLabelEditorMessage').textContent=e.message;}
@@ -19872,13 +19885,24 @@ html[data-pp-reduced-motion] #ppLabelEditorDialog[open]{animation:none!important
   const gen=adminGeneration;adminBusy=true;adminMsg('');try{await call(mode,{id:item.id},true);if(gen===adminGeneration)await refreshManager();}
   catch(e){if(gen===adminGeneration)adminMsg(e.message);}finally{adminBusy=false;}
  }
- by('ppLabelEditorClose').onclick=()=>{if(!busy)editor.close();};
- editor.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
- editor.addEventListener('click',e=>{if(e.target===editor&&!busy)editor.close();});
- editor.addEventListener('close',()=>{context=null;input.value='';});
+ function finishLabel(){clearTimeout(labelCloseTimer);labelCloseTimer=0;if(editor.open)editor.close();}
+ function dismissLabel(force=false){
+  if(!editor.open||editor.classList.contains('pp-label-closing')||(!force&&busy))return;
+  if(window.ppMotion.reduced()){editor.classList.add('pp-label-closing');finishLabel();return;}
+  window.ppMotion.exitSheet(editor,'label');
+  editor.classList.remove('pp-handle-dragging','pp-handle-settling');
+  editor.querySelector('.pp-request-modal-inner').inert=true;
+  labelCloseTimer=setTimeout(finishLabel,window.ppMotion.timing.sheetOut+150);watchSheetExit(editor,finishLabel);
+ }
+ by('ppLabelEditorClose').onclick=()=>dismissLabel();
+ editor.addEventListener('cancel',e=>{e.preventDefault();dismissLabel();});
+ editor.addEventListener('pointerdown',e=>{labelBackdropDown=e.target===editor;});
+ editor.addEventListener('click',e=>{if(labelBackdropDown&&e.target===editor)dismissLabel();labelBackdropDown=false;});
+ editor.addEventListener('animationend',e=>{if(e.target===editor&&e.animationName==='ppAccountSheetOut'&&!e.pseudoElement&&editor.classList.contains('pp-label-closing'))finishLabel();});
+ editor.addEventListener('close',()=>{clearTimeout(labelCloseTimer);labelCloseTimer=0;labelBackdropDown=false;editor.classList.remove('pp-label-closing');editor.querySelector('.pp-request-modal-inner').inert=false;context=null;input.value='';});
  heading.onclick=()=>{const open=body.hidden;body.hidden=!open;heading.setAttribute('aria-expanded',String(open));if(open){renderPublic();void refreshLabels(false);}};
  more.onclick=()=>{
-  if(options.open||!visible())return;
+  if(options.open||options.classList.contains('pp-db-closing')||!visible())return;
   options.dataset.context='labels';by('ppDatabaseOptionsTitle').textContent='Label database';document.body.append(options);by('ppDatabaseAdminSection').open=!by('settingsAdminLogout').hidden;manager.hidden=!credential;
   options.showModal();more.setAttribute('aria-expanded','true');if(credential){renderAdmin();void refreshManager();}
  };
@@ -20030,8 +20054,8 @@ html body.v3-app #ppDatabaseOptionsSheet .pp-db-options-head::before{
  width:36px;height:4px;border-radius:8px;background:var(--v3-muted);opacity:.45;pointer-events:none;
 }
 html body.v3-app :is(#ppProductRequestTitle,#ppProductEditorTitle,#ppLabelEditorTitle,#ppDatabaseOptionsTitle):focus{outline:none!important;box-shadow:none!important}
-html body.v3-app #ppLabelEditorDialog.pp-handle-dragging{translate:0 var(--pp-handle-y,0px);transition:none!important}
-html body.v3-app #ppLabelEditorDialog.pp-handle-settling{translate:0 var(--pp-handle-y,0px);transition:translate .22s cubic-bezier(.2,.8,.2,1)!important}
+html body.v3-app #ppLabelEditorDialog.pp-handle-dragging{transform:translateY(var(--pp-handle-y,0px));animation:none!important;transition:none!important}
+html body.v3-app #ppLabelEditorDialog.pp-handle-settling{transform:translateY(var(--pp-handle-y,0px));animation:none!important;transition:transform .22s cubic-bezier(.2,.8,.2,1)!important}
 @media(max-width:360px){
  html body.v3-app :is(#ppProductRequestDialog,#ppProductEditorDialog) .pp-request-modal-heading{margin-inline:-14px!important;padding-inline:14px!important}
 }
@@ -20045,18 +20069,18 @@ html body.v3-app #ppLabelEditorDialog.pp-handle-settling{translate:0 var(--pp-ha
  const reduced=()=>!!(window.ppReducedMotion?.matches||window.parent.matchMedia('(prefers-reduced-motion: reduce)').matches);
  function reset(){clearTimeout(timer);timer=0;drag=null;dialog.classList.remove('pp-handle-dragging','pp-handle-settling');dialog.style.removeProperty('--pp-handle-y');}
  head.addEventListener('pointerdown',e=>{
-  if(!dialog.open||!allowed()||e.button!==0||e.isPrimary===false||e.target.closest('button,input,select,textarea,a,[role="button"]'))return;
-  reset();drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dy:0,active:false};try{head.setPointerCapture(e.pointerId)}catch{reset()}
+  if(!dialog.open||dialog.classList.contains('pp-label-closing')||!allowed()||e.button!==0||e.isPrimary===false||e.target.closest('button,input,select,textarea,a,[role="button"]'))return;
+  clearTimeout(timer);timer=0;drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dy:0,active:false,base:Math.max(0,window.ppMotion.position(getComputedStyle(dialog).transform).y)};try{head.setPointerCapture(e.pointerId)}catch{reset()}
  });
  head.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.active){if(dy>8&&dy>Math.abs(dx)*1.5)drag.active=true;else if(dy< -8||Math.abs(dx)>10&&Math.abs(dx)>=Math.abs(dy)){reset();return}else return}
-  drag.dy=Math.max(0,dy);if(!reduced()){dialog.classList.add('pp-handle-dragging');dialog.style.setProperty('--pp-handle-y',Math.min(dialog.offsetHeight,drag.dy)+'px')}
+  drag.dy=Math.max(0,dy);if(!reduced()){dialog.classList.remove('pp-handle-settling');dialog.classList.add('pp-handle-dragging');dialog.style.setProperty('--pp-handle-y',Math.min(dialog.offsetHeight,drag.base+drag.dy)+'px')}
  });
  function end(e,cancel){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
   if(!cancel&&d.active&&allowed()&&(d.dy>90||(d.dy>35&&d.dy/Math.max(1,performance.now()-d.t)>.55))){close();reset();return}
-  if(d.active&&!reduced()){dialog.classList.remove('pp-handle-dragging');dialog.classList.add('pp-handle-settling');dialog.style.setProperty('--pp-handle-y','0px');timer=setTimeout(reset,240)}else reset();
+  if(d.active&&!reduced()){dialog.classList.remove('pp-handle-dragging');dialog.classList.add('pp-handle-settling');dialog.style.setProperty('--pp-handle-y','0px');timer=setTimeout(()=>{timer=0;dialog.style.setProperty('--pp-handle-y','0px')},240)}else if(d.active)reset();
  }
  head.addEventListener('pointerup',e=>end(e,false));head.addEventListener('pointercancel',e=>end(e,true));head.addEventListener('lostpointercapture',e=>end(e,true));dialog.addEventListener('close',reset);
 }
@@ -21107,5 +21131,38 @@ html[data-pp-reduced-motion] .pp-dock-exit-bubble{display:none!important}
  }
 }
 </style>
+
+<style id="pp-glass-sheet-spring">
+@media screen{
+ html body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog){
+  transform-origin:50% 100%!important;
+ }
+ html body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog)[open]::backdrop{
+  animation:ppAccountBackdropIn 240ms ease-out both;
+ }
+ html body.v3-app :is(#ppDatabaseOptionsSheet.pp-db-closing,#ppProductRequestDialog.pp-request-closing,#ppProductEditorDialog.pp-request-closing,#ppLabelEditorDialog.pp-label-closing)::backdrop{
+  animation:ppAccountBackdropOut var(--pp-motion-sheet-out,230ms) ease-in both!important;
+ }
+ #ppLabelEditorDialog[open].pp-label-closing{
+  animation:ppAccountSheetOut var(--pp-motion-sheet-out,230ms) var(--pp-motion-exit-ease,ease-in) both!important;
+  transition:none!important;
+ }
+ #ppDatabaseOptionsSheet.pp-db-closing .pp-db-options-inner,
+ #ppLabelEditorDialog.pp-label-closing .pp-request-modal-inner{pointer-events:none!important;}
+ @media(prefers-reduced-motion:reduce){
+  html body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog),
+  html body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog)::backdrop{animation:none!important;transition:none!important;}
+ }
+ html[data-pp-reduced-motion] body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog),
+ html[data-pp-reduced-motion] body.v3-app :is(#ppDatabaseOptionsSheet,#ppProductRequestDialog,#ppProductEditorDialog,#ppLabelEditorDialog)::backdrop{animation:none!important;transition:none!important;}
+}
+</style>
+<script id="pp-watch-glass-sheet-exit">
+function watchSheetExit(el,finish){
+ if(typeof el.getAnimations!=='function')return;
+ const motion=el.getAnimations().find(a=>a.animationName==='ppAccountSheetOut');
+ if(motion)motion.finished.then(()=>{if(el.open&&el.classList.contains('pp-db-closing')||el.open&&el.classList.contains('pp-request-closing')||el.open&&el.classList.contains('pp-label-closing'))finish();},()=>{});
+}
+</script>
 </body>
 </html>
