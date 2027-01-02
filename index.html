@@ -17143,7 +17143,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.26.9';
+ const version='4.27.0';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21716,9 +21716,7 @@ function resumeGenerator(){
 }
 const nativePlus=document.createElement('button');nativePlus.id='ppDbNativePlus';nativePlus.className='pp-db-context-plus';nativePlus.setAttribute('data-pp-context-action','');nativePlus.type='button';nativePlus.innerHTML=plusSvg;nativePlus.hidden=true;nativePlus.onclick=addContextItem;body.append(nativePlus);
 const nativeBack=document.createElement('button');nativeBack.id='ppDbNativeBack';nativeBack.type='button';nativeBack.innerHTML=backSvg;nativeBack.hidden=true;nativeBack.setAttribute('aria-label','Return to generator');nativeBack.onclick=()=>finishClose();by('v3Topbar').prepend(nativeBack);
-function syncTopGeometry(){const bar=by('v3Topbar'),r=bar.getBoundingClientRect(),style=getComputedStyle(bar);body.style.setProperty('--pp-db-top-y',Math.round(r.top)+'px');body.style.setProperty('--pp-db-top-right',Math.max(8,Math.round(document.documentElement.clientWidth-r.right+parseFloat(style.paddingLeft||'14')))+'px');}
-function syncShellGeometry(){const top=by('v3Topbar').getBoundingClientRect().bottom;body.style.setProperty('--pp-db-content-top',Math.max(0,Math.round(top))+'px');syncTopGeometry();}
-let topScrollFrame=0;window.addEventListener('scroll',()=>{if(topScrollFrame)return;topScrollFrame=requestAnimationFrame(()=>{topScrollFrame=0;syncTopGeometry()})},{passive:true});
+function syncShellGeometry(){const top=by('v3Topbar').getBoundingClientRect().bottom;body.style.setProperty('--pp-db-content-top',Math.max(0,Math.round(top))+'px');}
 const ADMIN_POPUP_CSS="@media screen{\n.pp-db-admin-popup.pp-db-admin-popup[open]{position:fixed!important;inset:0!important;margin:auto!important;width:min(calc(100vw - 32px),430px)!important;height:max-content!important;min-height:0!important;max-height:calc(100% - 44px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;max-width:none!important;box-sizing:border-box!important;padding:0!important;border:1px solid var(--v3-line,#666)!important;border-radius:22px!important;background:var(--v3-surface,#1c1c1e)!important;color:var(--v3-text,#fff)!important;box-shadow:0 18px 60px #0006!important;overflow:auto!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;animation:none!important}\n.pp-db-admin-popup:not([open]){display:none!important}\n.pp-db-admin-popup::backdrop{background:rgba(0,0,0,.45)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}\n.pp-db-admin-popup .pp-db-admin-popup-inner{padding:18px!important}\n.pp-db-admin-popup header{display:flex!important;position:static!important;justify-content:space-between!important;align-items:center!important;background:transparent!important;padding:0 0 14px!important;margin:0!important;border:0!important;gap:12px!important}\n.pp-db-admin-popup header h3{color:var(--v3-text,#fff)!important;font:700 19px/1.2 \"PalletCalibriBold\",Calibri,sans-serif!important;margin:0!important;text-transform:none!important}\n.pp-db-admin-popup header button{font:400 27px/1 system-ui!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border-radius:50%!important;background:var(--v3-surface2,#333)!important;border:1px solid var(--v3-line,#666)!important;color:var(--v3-text,#fff)!important}\n.pp-db-admin-popup .pp-db-admin-popup-body{display:grid!important;gap:10px!important}\n.pp-db-admin-popup .pp-db-admin-popup-body :is(#ppDatabaseAdminSection,#ppHdbAccount){border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;background:transparent!important}\n.pp-db-admin-popup .pp-db-admin-popup-body :is(#ppDatabaseAdminSection,#ppHdbAccount)>summary{display:none!important}\n.pp-db-admin-popup .pp-db-admin-popup-body :is(#ppDatabaseAdminSection,#ppHdbAccount)>div{padding:0!important;margin:0!important}\n.pp-db-admin-popup .pp-db-admin-refresh>button{width:100%!important;min-height:46px!important;margin:0!important;padding:10px!important;box-sizing:border-box!important}\n.pp-db-admin-popup .pp-db-admin-refresh[hidden],.pp-db-admin-popup [hidden]{display:none!important}\n.pp-db-admin-popup button,.pp-db-admin-popup input,.pp-db-admin-popup label{visibility:visible!important}\n}\n";
 let adminModal=null;
 function installAdminOptions(d,k){
@@ -21732,7 +21730,7 @@ function installAdminOptions(d,k){
  }
  adminModal=modal;const account=get(shadow?'ppHdbAccount':'ppDatabaseAdminSection');if(account)account.open=true;
  for(const slot of modal.querySelectorAll('[data-refresh-context]'))slot.hidden=slot.dataset.refreshContext!==k||(shadow&&!contextRole());
- if(shadow&&!root.getElementById('pp-db-admin-popup-style')){const st=document.createElement('style');st.id='pp-db-admin-popup-style';st.textContent=ADMIN_POPUP_CSS;root.append(st);}
+ if(shadow&&!root.getElementById('pp-db-admin-popup-style')){const st=document.createElement('style');st.id='pp-db-admin-popup-style';st.textContent=ADMIN_POPUP_CSS+"";root.append(st);}
 }
 function openAdminOptions(){const d=openDialog();if(!d||modalBusy()||!adminModal)return;const account=adminModal.querySelector('details');if(account)account.open=true;for(const slot of adminModal.querySelectorAll('[data-refresh-context]'))slot.hidden=slot.dataset.refreshContext!==context||(context==='handover'&&!contextRole());adminModal.showModal();ellipsis.setAttribute('aria-expanded','true');}
 ellipsis.onclick=openAdminOptions;
@@ -21753,7 +21751,7 @@ function restoreShell(){
  nativeNav.querySelectorAll('[data-db-tab]').forEach(b=>b.remove());nativePlus.hidden=true;nativeBack.hidden=true;
  if(originalTitle!==null){pageLabel.textContent=originalTitle;pageIcon.innerHTML=originalIcon;originalTitle=null;originalIcon=null;}
 }
-window.addEventListener('resize',()=>{if(context)syncShellGeometry();else syncTopGeometry()},{passive:true});
+window.addEventListener('resize',()=>{if(context)syncShellGeometry()},{passive:true});
 window.ppSubscribeProductAdminMode?.(()=>queueMicrotask(refreshDock));
 by('ppProductAdminMode').addEventListener('change',()=>queueMicrotask(refreshDock));
 
@@ -21764,7 +21762,6 @@ function sync(){
  desktop.title=desktop.getAttribute('aria-label');
  if(heading)heading.removeAttribute('aria-description');
  by('ppBottomNav')?.removeAttribute('aria-description');
- syncTopGeometry();
  if(openDialog()&&context&&k!==context&&!closing){finishClose(false);}
 }
 function clearScene(){
@@ -22109,13 +22106,12 @@ html body.v3-app.pp-db-generator-suspended > :is(#basketPrint,#bayPrintSheet,#st
 html body.v3-app.pp-db-generator-suspended :is(#previewWrap,#pendingSecondPreview,#docketPreviewTitle,#valsparPreviewNav){display:none!important;visibility:hidden!important}
 }</style>
 <style id="pp-db-top-control-v4269">@media screen{
-html body.v3-app{--pp-db-top-size:50px;--pp-db-top-expand:104px;--pp-db-top-gap:8px;--pp-db-top-gutter:14px}
-@media(min-width:768px){html body.v3-app{--pp-db-top-size:56px;--pp-db-top-expand:116px;--pp-db-top-gutter:20px}}
-html body.v3-app.pp-db-context-available #v3Topbar#v3Topbar#v3Topbar{padding-right:calc(var(--pp-db-top-gutter) + var(--pp-db-top-size) + var(--pp-db-top-gap))!important}
-html body.v3-app.pp-db-native-shell #v3Topbar#v3Topbar#v3Topbar{padding-right:calc(var(--pp-db-top-gutter) + var(--pp-db-top-expand) + var(--pp-db-top-gap))!important;grid-template-columns:minmax(0,1fr)!important;transition:padding-right .22s cubic-bezier(.22,.75,.25,1)!important}
+html body.v3-app{--pp-db-top-size:48px;--pp-db-top-expand:100px;--pp-db-top-gap:8px;--pp-db-top-gutter:14px;--pp-db-float-top:max(10px,calc(env(safe-area-inset-top,0px) + 8px))}
+@media(min-width:768px){html body.v3-app{--pp-db-top-size:64px;--pp-db-top-expand:132px;--pp-db-top-gutter:20px}}
+html body.v3-app.pp-db-native-shell #v3Topbar#v3Topbar#v3Topbar{grid-template-columns:minmax(0,1fr)!important}
 html body.v3-app.pp-db-native-shell #v3Topbar#v3Topbar #v3PagePill{grid-column:1!important;grid-row:1!important}
 html body.v3-app.pp-db-native-shell #ppDbNativeBack#ppDbNativeBack{display:none!important}
-html body.v3-app #ppDbTopControl{position:fixed!important;z-index:880!important;top:max(calc(env(safe-area-inset-top,0px) + 6px),var(--pp-db-top-y,100px))!important;right:max(var(--pp-db-top-right,14px),env(safe-area-inset-right,0px))!important;left:auto!important;bottom:auto!important;display:flex!important;align-items:center;justify-content:flex-start;width:var(--pp-db-top-size)!important;height:var(--pp-db-top-size)!important;padding:0!important;margin:0!important;box-sizing:border-box!important;border-radius:999px!important;overflow:hidden;isolation:isolate;background:var(--pp-glass-dark,rgba(40,40,45,.70))!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px #0005,inset 0 1px #fff2!important;backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%);-webkit-backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%);transition:width .25s cubic-bezier(.22,.75,.25,1)!important;color:#f5f5f7!important;pointer-events:auto!important;visibility:visible!important}
+html body.v3-app #ppDbTopControl{position:fixed!important;z-index:880!important;top:var(--pp-db-float-top)!important;right:max(0px,calc(max(var(--pp-db-top-gutter),env(safe-area-inset-right,0px)) - (100vw - 100%)))!important;left:auto!important;bottom:auto!important;display:flex!important;align-items:center;justify-content:flex-start;width:var(--pp-db-top-size)!important;height:var(--pp-db-top-size)!important;padding:0!important;margin:0!important;box-sizing:border-box!important;border-radius:999px!important;overflow:hidden;isolation:isolate;background:var(--pp-glass-dark,rgba(40,40,45,.70))!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 8px 24px #0005,inset 0 1px #fff2!important;backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%);-webkit-backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%);transition:width .25s cubic-bezier(.22,.75,.25,1)!important;color:#f5f5f7!important;pointer-events:auto!important;visibility:visible!important}
 html body.v3-app #ppDbTopControl[data-open]{width:var(--pp-db-top-expand)!important}
 html body.v3-app.theme-light #ppDbTopControl{background:var(--pp-glass-light,rgba(248,248,251,.71))!important;border-color:#28283220!important;color:#41434a!important;box-shadow:0 8px 24px #0002,inset 0 1px #fff9!important}
 html body.v3-app #ppDbTopControl #ppContextDbDesktop#ppContextDbDesktop#ppContextDbDesktop:not([hidden]),html body.v3-app #ppDbTopControl #ppDbTopOptions:not([hidden]){position:relative!important;inset:auto!important;flex:0 0 calc(var(--pp-db-top-size) - 2px)!important;display:grid!important;place-items:center!important;width:calc(var(--pp-db-top-size) - 2px)!important;height:calc(var(--pp-db-top-size) - 2px)!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:999px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;visibility:visible!important;pointer-events:auto!important;touch-action:manipulation!important}
@@ -22127,7 +22123,7 @@ html body.v3-app #ppDbTopControl button:active{background:var(--pp-dock-capsule,
 html body.v3-app #ppDbTopControl[hidden],html body.v3-app #ppDbTopControl button[hidden],html body.v3-app.pp-nav-drawer-open #ppDbTopControl,html body.v3-app.pp-bottom-nav-keyboard:not(.pp-db-native-shell) #ppDbTopControl{display:none!important}
 /* Remove the old dock-only right-side reserve now that the database lives above. */
 @media(min-width:768px){html body.v3-app.pp-db-context-available.pp-bottom-nav-enabled #ppBottomNav{max-width:720px!important}}
-@media(max-width:350px){html body.v3-app.pp-db-context-available:not(.pp-bottom-nav-enabled) #v3PageName{font-size:12px!important;gap:4px!important}html body.v3-app.pp-db-native-shell #v3PageName{font-size:12px!important;gap:4px!important}}
+
 @media(prefers-reduced-motion:reduce){html body.v3-app #ppDbTopControl,html body.v3-app.pp-db-native-shell #v3Topbar{transition:none!important}}
 @media(prefers-reduced-transparency:reduce){html body.v3-app #ppDbTopControl{background:#29292e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html body.v3-app.theme-light #ppDbTopControl{background:#f5f5f7!important}}
 @media(forced-colors:active){html body.v3-app #ppDbTopControl{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
@@ -22155,6 +22151,16 @@ html[data-pp-glass-high] body.v3-app:not(.theme-light) #ppDbTopControl{color:#ff
 html[data-pp-glass-high] body.v3-app.theme-light #ppDbTopControl{color:#34363e!important}
 html[data-pp-glass-ultra] body.v3-app.theme-light #ppDbTopControl{color:#111!important}
 html[data-pp-glass-clear] body.v3-app.theme-light #ppDbTopControl{backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%) contrast(var(--pp-glass-light-contrast,1)) brightness(var(--pp-glass-light-brightness,1))!important;-webkit-backdrop-filter:blur(var(--pp-glass-blur,24px)) saturate(135%) contrast(var(--pp-glass-light-contrast,1)) brightness(var(--pp-glass-light-brightness,1))!important}
+}</style>
+<style id="pp-db-independent-viewport-v4270">@media screen{
+/* Pure viewport overlay: no title-row or content reserve and no measured anchor.
+   Retain the full brand gradient. Only on narrow screens where the floating
+   glass could cover the brand wordmark, make its existing text area fit. */
+html body.v3-app #ppDbTopControl{box-shadow:0 8px 24px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html body.v3-app.theme-light #ppDbTopControl{box-shadow:0 8px 24px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.65)!important}
+html body.v3-app.pp-drawer-in-motion #ppDbTopControl{display:none!important}
+@media(max-width:350px){html body.v3-app.pp-db-context-available:not(.pp-db-native-shell) #v3SiteHeader{padding-right:calc(14px + 42px)!important;font-size:17px!important}}
+@media(max-width:480px){html body.v3-app.pp-db-native-shell #v3SiteHeader{padding-right:calc(14px + 100px)!important;font-size:clamp(16px,4.5vw,19px)!important}}
 }</style>
 </body>
 </html>
