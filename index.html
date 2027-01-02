@@ -17144,7 +17144,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.26.4';
+ const version='4.26.5';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -20647,19 +20647,30 @@ html body .sheet.valspar-header.basket-single-sheet:is(#valsparSheet,.basket-sin
 </style>
 
 <style id="pp-context-split-dock">
-@media screen and (max-width:767px){
+@media screen{
  html body.v3-app.pp-context-split{
   --pp-context-size:64px;
   --pp-context-gap:8px;
   --pp-context-edge:max(14px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   --pp-context-group:min(calc(100% - 2 * var(--pp-context-edge)),calc(var(--pp-context-count,4) * 88px + 10px + var(--pp-context-size) + var(--pp-context-gap)));
  }
+ @media (min-width:768px){
+  /* Retain the existing desktop 108px tab pitch, adding the same side
+     bubble and gap as mobile; leave space for the independent database. */
+  html body.v3-app.pp-context-split{
+   --pp-context-group:min(calc(100% - 188px),calc(var(--pp-context-count,4) * 108px + 10px + var(--pp-context-size) + var(--pp-context-gap)));
+  }
+  html body.v3-app.pp-context-split.pp-basket-view{
+   --pp-context-group:min(calc(100% - 2 * var(--pp-context-edge)),calc(362px + var(--pp-context-size) + var(--pp-context-gap)));
+  }
+ }
  @media (max-width:350px){
   html body.v3-app.pp-context-split:has(>#ppBottomNav[data-compact]){
    --pp-context-edge:max(9px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   }
  }
- html body.v3-app.pp-context-split.pp-bottom-nav-enabled:not(.pp-bottom-nav-keyboard) #v3Topbar{
+ html body.v3-app.pp-context-split.pp-bottom-nav-enabled:not(.pp-bottom-nav-keyboard) #v3Topbar#v3Topbar,
+ html body.v3-app.pp-context-split.pp-bottom-nav-enabled.pp-basket-view #v3Topbar#v3Topbar{
   grid-template-columns:minmax(0,1fr)!important;
  }
  html body.v3-app.pp-context-split #v3Topbar #v3PagePill{
@@ -20891,14 +20902,14 @@ html[data-pp-reduced-motion] .pp-dock-exit-bubble{display:none!important}
   anim.onfinish=()=>{if(bubbleAnimation===anim){bubbleAnimation=null;bubbleTarget=null;snapshot=capture(action)}};
  }
  function sync(){
-  const available=mobile.matches&&!nav.hidden&&body.classList.contains('pp-bottom-nav-enabled')&&!body.classList.contains('pp-bottom-nav-keyboard')&&!body.classList.contains('pp-basket-resume');
+  const available=!nav.hidden&&body.classList.contains('pp-bottom-nav-enabled')&&!body.classList.contains('pp-bottom-nav-keyboard')&&!body.classList.contains('pp-basket-resume');
   const handover=body.classList.contains('handover-page');
   // Location sheets already use the unified basket. Retain that real action;
   // a decorative ellipsis without actual extra actions would be misleading.
   const target=available?(handover?live:!basket.hidden?basket:null):null;
   const key=target===live?'live':target===basket?(body.classList.contains('pp-basket-view')?'back':'basket'):'';
   const oldTarget=moved,oldSnapshot=snapshot;
-  const animateChange=initialized&&previousAvailable&&available&&canAnimate();
+  const animateChange=mobile.matches&&initialized&&previousAvailable&&available&&canAnimate();
   if(!canAnimate()||nav.hidden||body.classList.contains('pp-bottom-nav-keyboard')||body.classList.contains('pp-basket-resume')){stopMotion()}
   else if(!mobile.matches){removeGhost();cancelBubble();if(body.classList.contains('pp-dock-spring-ready'))body.classList.remove('pp-dock-spring-ready')}
   if(target!==moved){
@@ -21587,7 +21598,7 @@ product.hidden=false;by('productDatabaseBody').hidden=false;by('ppLabelDbBody').
 by('ppDatabaseManagement').hidden=false;by('ppRefreshProductManagement').hidden=!by('ppProductAdminMode').checked;by('ppDatabaseManagement').querySelector('.pp-admin-database-tabs').hidden=!by('ppProductAdminMode').checked;
 const desktop=document.createElement('button');desktop.type='button';desktop.id='ppContextDbDesktop';desktop.hidden=true;desktop.innerHTML=dbSvg+'<span>Database</span>';body.append(desktop);
 const accessible=document.createElement('button');accessible.type='button';accessible.id='ppContextDbA11y';accessible.textContent='Open database';accessible.hidden=true;body.append(accessible);
-const menu=by('v3Menu'),item=document.createElement('button');item.type='button';item.id='ppContextDbMenu';item.hidden=true;item.innerHTML=dbSvg+'<span class="pp-drawer-label">Database</span>';menu?.append(item);
+const menu=by('v3Menu'),item=document.createElement('button');item.type='button';item.id='ppContextDbMenu';item.hidden=true;item.innerHTML=dbSvg.replace('<svg ','<svg class="pp-drawer-icon" focusable="false" ')+'<span class="pp-drawer-label">Database</span><span class="pp-drawer-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>';item.style.setProperty('order','1','important');menu?.append(item);
 
 function contextRole(){return context==='handover'?!!hdb()?.ppContextRole?.():!!by('ppProductAdminMode').checked}
 function getInner(d){return d.querySelector('.pp-db-options-inner,.sh-sheet-inner')}
