@@ -17144,7 +17144,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.27.6';
+ const version='4.27.7';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21767,7 +21767,7 @@ function suspendGenerator(d){
  }}
  if(d.getRootNode() instanceof ShadowRoot){
    const root=d.getRootNode();
-   if(!root.getElementById('pp-db-suspend-generator-style')){const st=document.createElement('style');st.id='pp-db-suspend-generator-style';st.textContent='@media screen{:host [data-pp-db-generator-suspended]{display:none!important;visibility:hidden!important}}';root.append(st);}
+   if(!root.getElementById('pp-db-suspend-generator-style')){const st=document.createElement('style');st.id='pp-db-suspend-generator-style';st.textContent='@media screen{:host [data-pp-db-generator-suspended]{display:none!important;visibility:hidden!important}:host :is(#hcSheet,#hdbEditor)[open]:not(.hdb-editor-closing,.sh-sheet-closing){visibility:visible!important;pointer-events:auto!important}:host .module-body #sharedHandoverCard #dbAdminSheet #hdbEditor #hdbEditorClose.sh-sheet-close{position:static!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;clip-path:none!important;overflow:visible!important;padding:0!important;margin:0!important}}';root.append(st);}
    const suspendBranch=node=>{if(node.matches('script,style,link,template,dialog'))return;if(node.querySelector('dialog')){[...node.children].forEach(suspendBranch);return;}node.setAttribute('data-pp-db-generator-suspended','');hiddenHandoverBranches.push(node);};
    for(let node=d;node&&node!==root;node=node.parentNode){if(!node.parentNode?.children)break;for(const sibling of [...node.parentNode.children])if(sibling!==node)suspendBranch(sibling);}
  }
