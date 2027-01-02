@@ -15961,12 +15961,13 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
    if(open){
      window.dispatchEvent(new CustomEvent('pp:navigation-motion-cancel'));
      drawer.inert=false;drawer.setAttribute('data-open','');body.classList.add('pp-nav-drawer-open');document.documentElement.classList.add('pp-nav-drawer-open');
+     const floating=document.getElementById('ppDbTopControl');if(floating?.hasAttribute('data-hamburger'))drawer.append(floating);
      drawerInerted=[...body.children].filter(el=>el!==drawer&&!el.inert&&!['SCRIPT','STYLE','LINK','TEMPLATE'].includes(el.tagName));
      drawerInerted.forEach(el=>el.inert=true);
-     drawerClose.focus({preventScroll:true});
+     (document.getElementById('ppFloatMenu')?.closest('#ppNavigationDrawer')?document.getElementById('ppFloatMenu'):drawerClose).focus({preventScroll:true});
    }else{
-     drawerInerted.forEach(el=>el.inert=false);drawerInerted=[];drawer.inert=true;drawer.removeAttribute('data-open');body.classList.remove('pp-nav-drawer-open');document.documentElement.classList.remove('pp-nav-drawer-open');
-     if(!bottomEnabled)trigger.focus({preventScroll:true});
+     drawerInerted.forEach(el=>el.inert=false);drawerInerted=[];const floating=document.getElementById('ppDbTopControl');if(floating?.parentElement===drawer)body.append(floating);drawer.inert=true;drawer.removeAttribute('data-open');body.classList.remove('pp-nav-drawer-open');document.documentElement.classList.remove('pp-nav-drawer-open');
+     if(!bottomEnabled)(document.getElementById('ppFloatMenu')||trigger).focus({preventScroll:true});
    }
    trigger.setAttribute('aria-expanded',String(open));trigger.setAttribute('aria-label',open?'Close navigation':'Open navigation');
  }
@@ -16111,7 +16112,7 @@ html body.v3-app #productDatabasePanel :is(.database-subpanel,.product-request-s
    if(!drawerOpen)return;
    if(e.key==='Escape'){e.preventDefault();setMenu(false);return;}
    if(e.key==='Tab'){
-     const controls=[drawerClose,...menu.querySelectorAll('button:not([hidden]):not([disabled])')];const first=controls[0],last=controls[controls.length-1];
+     const floatingClose=drawer.querySelector('#ppFloatMenu');const controls=[floatingClose||drawerClose,...menu.querySelectorAll('button:not([hidden]):not([disabled])')];const first=controls[0],last=controls[controls.length-1];
      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
    }
  });
@@ -17143,7 +17144,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.27.4';
+ const version='4.27.5';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21599,7 +21600,14 @@ const topControl=document.createElement('div');topControl.id='ppDbTopControl';to
 const desktop=document.createElement('button');desktop.type='button';desktop.id='ppContextDbDesktop';desktop.hidden=true;desktop.innerHTML=dbSvg;desktop.title='Open database';
 const ellipsis=document.createElement('button');ellipsis.id='ppDbTopOptions';ellipsis.type='button';ellipsis.hidden=true;ellipsis.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';ellipsis.setAttribute('aria-label','Database admin options');ellipsis.setAttribute('aria-haspopup','dialog');ellipsis.title='Database admin options';const resumeBack=document.createElement('button');resumeBack.type='button';resumeBack.id='ppResumeTopBack';resumeBack.hidden=true;resumeBack.innerHTML=backSvg;resumeBack.title='Back to basket';resumeBack.setAttribute('aria-label','Back to basket');
 resumeBack.onclick=()=>{const active=document.activeElement;if(active?.matches?.('input,textarea,[contenteditable=true]'))active.blur();by('ppBasketPageButton').click();requestAnimationFrame(()=>{const target=by('ppBottomNav')?.querySelector('button[data-basket-action="resume"]:not([hidden])')||by('ppBasketPageButton');if(target?.getClientRects().length)target.focus({preventScroll:true});});};
-topControl.append(desktop,ellipsis,resumeBack);body.append(topControl);
+const floatContext=document.createElement('button');floatContext.id='ppFloatContext';floatContext.type='button';floatContext.hidden=true;
+const floatIcon=document.createElement('span');floatIcon.className='pp-float-context-icon';const floatBadge=document.createElement('span');floatBadge.id='ppFloatBasketBadge';floatBadge.hidden=true;floatBadge.setAttribute('aria-hidden','true');floatContext.append(floatIcon,floatBadge);
+const floatMenu=document.createElement('button');floatMenu.id='ppFloatMenu';floatMenu.type='button';floatMenu.hidden=true;floatMenu.setAttribute('aria-controls','ppNavigationDrawer');floatMenu.setAttribute('aria-haspopup','dialog');
+const menuSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 15h10"/></svg>';
+const closeMenuSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+let floatTarget=null;
+floatMenu.onclick=e=>{e.stopPropagation();by('v3MenuButton').click()};floatContext.onclick=e=>{e.stopPropagation();if(!floatContext.disabled)floatTarget?.click()};
+topControl.append(desktop,ellipsis,resumeBack,floatContext,floatMenu);body.append(topControl);
 const accessible=document.createElement('button');accessible.type='button';accessible.id='ppContextDbA11y';accessible.textContent='Open database';accessible.hidden=true;body.append(accessible);
 const menu=by('v3Menu'),item=document.createElement('button');item.type='button';item.id='ppContextDbMenu';item.hidden=true;item.innerHTML=dbSvg.replace('<svg ','<svg class="pp-drawer-icon" focusable="false" ')+'<span class="pp-drawer-label">Database</span><span class="pp-drawer-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>';item.style.setProperty('order','1','important');menu?.append(item);
 
@@ -21815,7 +21823,17 @@ window.ppSubscribeProductAdminMode?.(()=>queueMicrotask(refreshDock));
 by('ppProductAdminMode').addEventListener('change',()=>queueMicrotask(refreshDock));
 
 function sync(){
- const k=eligible(),resume=body.classList.contains('pp-basket-resume');desktop.hidden=!k;resumeBack.hidden=!resume;topControl.hidden=!k&&!resume;topControl.setAttribute('aria-label',resume?'Basket navigation':'Database navigation');accessible.hidden=true;item.hidden=!k;
+ const k=eligible(),resume=body.classList.contains('pp-basket-resume'),noDock=!body.classList.contains('pp-bottom-nav-enabled'),drawerOpen=body.classList.contains('pp-nav-drawer-open');
+ const hamburger=noDock&&!context&&!body.classList.contains('pp-db-native-shell');
+ const originalBasket=by('ppBasketPageButton'),originalLive=by('ppShiftMore'),originalMenu=by('v3MenuButton');
+ floatTarget=hamburger?(body.classList.contains('handover-page')?originalLive:!originalBasket.hidden?originalBasket:null):null;
+ desktop.hidden=!k||hamburger;resumeBack.hidden=!resume||hamburger;floatMenu.hidden=!hamburger;floatContext.hidden=!floatTarget;
+ floatContext.disabled=!!floatTarget&&drawerOpen;floatContext.inert=!!floatTarget&&drawerOpen;
+ topControl.toggleAttribute('data-hamburger',hamburger);topControl.toggleAttribute('data-float-pair',hamburger&&!!floatTarget);topControl.hidden=!k&&!resume&&!hamburger;
+ body.classList.toggle('pp-floating-hamburger',hamburger);body.classList.toggle('pp-floating-hamburger-pair',hamburger&&!!floatTarget);
+ const menuLabel=drawerOpen?'Close navigation':'Open navigation';floatMenu.setAttribute('aria-label',menuLabel);floatMenu.title=menuLabel;floatMenu.setAttribute('aria-expanded',String(drawerOpen));const glyph=drawerOpen?closeMenuSvg:menuSvg;if(floatMenu.dataset.glyph!==String(drawerOpen)){floatMenu.innerHTML=glyph;floatMenu.dataset.glyph=String(drawerOpen)}
+ if(floatTarget){const isBasket=floatTarget===originalBasket;const icon=isBasket?originalBasket.querySelector('.pp-basket-button-icon')?.innerHTML:originalLive.querySelector('svg')?.outerHTML;if(icon&&floatIcon.innerHTML!==icon)floatIcon.innerHTML=icon;const name=floatTarget.getAttribute('aria-label')||(isBasket?'Open basket':'Handover options');floatContext.setAttribute('aria-label',name);floatContext.title=name;const badge=by('ppBasketBadge');floatBadge.hidden=!isBasket||!badge||badge.hidden||body.classList.contains('pp-basket-view');if(badge&&floatBadge.textContent!==badge.textContent)floatBadge.textContent=badge.textContent;const expanded=floatTarget.getAttribute('aria-expanded');if(expanded!==null)floatContext.setAttribute('aria-expanded',expanded);else floatContext.removeAttribute('aria-expanded');if(!isBasket)floatContext.setAttribute('aria-haspopup','dialog');else floatContext.removeAttribute('aria-haspopup');}
+ topControl.setAttribute('aria-label',hamburger?'Page navigation':resume?'Basket navigation':'Database navigation');accessible.hidden=true;item.hidden=!k;
  body.classList.toggle('pp-db-context-available',!!k);
  for(const b of [desktop,accessible,item])b.setAttribute('aria-label',context&&b===desktop?'Return to generator':'Open '+(k?titleFor(k).toLowerCase():'database'));
  desktop.title=desktop.getAttribute('aria-label');
@@ -21842,7 +21860,7 @@ function sceneProgress(d,progress,moving=false){
 function settleOpen(d){
  if(!d?.open)return;
  clearTimeout(sceneTimer);cancelAnimationFrame(sceneFrame);
- const done=()=>{if(d.open&&!closing){d.classList.add('pp-db-viewport-settled');body.classList.add('pp-db-scene-settled');body.classList.remove('pp-db-scene-moving');d.classList.remove('pp-db-scene-moving')}};
+ const done=()=>{if(d.open&&!closing){d.classList.add('pp-db-viewport-settled');body.classList.add('pp-db-scene-settled');body.classList.remove('pp-db-scene-moving');d.classList.remove('pp-db-scene-moving');if(document.activeElement===document.body)desktop.focus({preventScroll:true});}};
  if(reduced()){sceneProgress(d,innerWidth,false);done();return}
  // Let the freshly-built dock and catalogue paint offscreen before the slide.
  // No synchronous layout read or DOM/catalogue work runs on the animation frames.
@@ -21892,7 +21910,7 @@ function open(k=eligible(),push=true,dragProgress=null){
  d.classList.remove('pp-context-leaving','pp-context-dragging');d.style.removeProperty('--pp-context-drag');
  installPageChrome(d);installDock(d,k);
  const initialScroll=getScroll(d);if(initialScroll)initialScroll.scrollTop=0;
- desktop.focus({preventScroll:true});syncDbKeyboard();
+ sync();desktop.focus({preventScroll:true});syncDbKeyboard();
  if(push)pushHistory(k);
  window.dispatchEvent(new CustomEvent('pp:navigation-motion-cancel'));
  if(dragProgress===null)settleOpen(d);
@@ -21909,7 +21927,7 @@ function finishClose(advanceHistory=true){
   d.close();resetDbViewport(d);d.classList.remove('pp-db-scene-page','pp-db-scene-moving');d.style.removeProperty('--pp-db-page-x');d.querySelector('.pp-db-context-dock')?.remove();
   clearScene();closing=false;context='';
   if(advanceHistory&&history.state?.ppContextDatabase&&location.protocol!=='file:'){returningHistory=true;history.back();}
-  if(eligible()){requestAnimationFrame(()=>{if(!openDialog()){window.scrollTo({top:originScroll,left:0,behavior:'instant'});const restore=lastFocus?.isConnected&&lastFocus.matches('button')&&lastFocus.getClientRects().length?lastFocus:desktop;restore.focus({preventScroll:true});}})}
+  if(eligible()){requestAnimationFrame(()=>{if(!openDialog()){window.scrollTo({top:originScroll,left:0,behavior:'instant'});const restore=lastFocus?.isConnected&&lastFocus.matches('button')&&lastFocus.getClientRects().length?lastFocus:(!floatMenu.hidden?floatMenu:desktop);restore.focus({preventScroll:true});}})}
  };
  if(reduced()){sceneProgress(d,0,false);finish();}
  else{sceneFrame=requestAnimationFrame(()=>{sceneFrame=requestAnimationFrame(()=>{sceneProgress(d,0,true);sceneTimer=setTimeout(finish,270)})})}
@@ -21922,6 +21940,7 @@ window.addEventListener('popstate',()=>setTimeout(()=>{const target=history.stat
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||modalBusy()||e.target.matches?.('input,textarea,select,[contenteditable=true]'))return;if(e.altKey&&e.key==='ArrowRight'&&!openDialog()){if(open())e.preventDefault()}else if(e.altKey&&e.key==='ArrowLeft'&&openDialog()){e.preventDefault();finishClose()}});
 new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class']});
 new MutationObserver(sync).observe(by('singleTab').parentNode,{subtree:true,attributes:true,attributeFilter:['class']});
+for(const original of [by('ppBasketPageButton'),by('ppShiftMore'),by('v3MenuButton')])if(original)new MutationObserver(sync).observe(original,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-label','aria-expanded']});
 sync();
 if(history.state?.ppContextDatabase)window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>open(history.state?.ppContextDatabase,false),250),{once:true});
 })();
@@ -22245,10 +22264,30 @@ html body.v3-app.pp-basket-resume.pp-bottom-nav-enabled #v3Topbar#v3Topbar #v3Me
 @media(max-width:350px){html body.v3-app.pp-basket-resume #v3SiteHeader{padding-right:calc(14px + 42px)!important;font-size:17px!important}}
 }</style>
 <style id="pp-basket-request-overlay-v4274">@media screen{
-html body.v3-app #basketPanel .basket-thumbnail>.action.pp-basket-request-badge{position:absolute!important;z-index:5;bottom:12px!important;left:calc(12px + var(--pp-basket-paper-side,0px))!important;right:auto!important;top:auto!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;padding:0!important;margin:0!important;box-sizing:border-box!important;border-radius:13px!important;color:var(--v3-text)!important;-webkit-text-fill-color:currentColor!important;touch-action:manipulation!important}
-html body.v3-app #basketPanel .basket-thumbnail>.action.pp-basket-request-badge svg{width:23px;height:23px;display:block;pointer-events:none;color:inherit!important}
+html body.v3-app #basketPanel .basket-thumbnail>.action.pp-basket-request-badge{position:absolute!important;z-index:5;bottom:12px!important;left:calc(12px + var(--pp-basket-paper-side,0px))!important;right:auto!important;top:auto!important;display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;padding:1px 3px!important;margin:0!important;box-sizing:border-box!important;border-radius:12px!important;color:var(--v3-text)!important;-webkit-text-fill-color:currentColor!important;touch-action:manipulation!important}
+html body.v3-app #basketPanel .basket-thumbnail>.action.pp-basket-request-badge svg{width:17px;height:17px;display:block;pointer-events:none;color:inherit!important;stroke-width:2!important}
+html body.v3-app #basketPanel .basket-thumbnail>.action.pp-basket-request-badge::after{content:"";display:block;position:absolute;inset:-4px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:16px;pointer-events:auto}
 html body.v3-app #basketPanel .basket-thumbnail>.action.pp-basket-request-badge:focus-visible{outline:2px solid var(--v3-accent)!important;outline-offset:1px!important}
 html body.v3-app #basketPanel .basket-thumbnail>.action.pp-basket-request-badge.is-requested:disabled{opacity:.8!important;filter:none!important;cursor:default!important}
 }@media print{.pp-basket-request-badge{display:none!important}}</style>
+<style id="pp-floating-hamburger-v4275">@media screen{
+html body.v3-app:not(.pp-bottom-nav-enabled) #v3Topbar#v3Topbar#v3Topbar{grid-template-columns:minmax(0,1fr)!important}
+html body.v3-app:not(.pp-bottom-nav-enabled) #v3Topbar#v3Topbar #v3PagePill{grid-column:1!important;grid-row:1!important}
+html body.v3-app:not(.pp-bottom-nav-enabled) #v3Topbar#v3Topbar :is(#ppBasketPageButton,#ppShiftMore,#v3MenuWrap){display:none!important}
+html body.v3-app #ppDbTopControl[data-hamburger]:not([hidden]){display:flex!important}
+html body.v3-app #ppDbTopControl[data-hamburger][data-float-pair]{width:var(--pp-db-top-expand)!important}
+html body.v3-app #ppDbTopControl[data-hamburger] :is(#ppFloatMenu,#ppFloatContext):not([hidden]){position:relative!important;inset:auto!important;flex:0 0 calc(var(--pp-db-top-size) - 2px)!important;display:grid!important;place-items:center!important;justify-content:center!important;align-content:center!important;width:calc(var(--pp-db-top-size) - 2px)!important;height:calc(var(--pp-db-top-size) - 2px)!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:999px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;visibility:visible!important;pointer-events:auto!important;touch-action:manipulation!important}
+html body.v3-app #ppDbTopControl[data-hamburger][data-float-pair] #ppFloatMenu{flex:1 1 auto!important}
+html body.v3-app #ppDbTopControl #ppFloatContext:disabled{opacity:.45!important;pointer-events:none!important}
+html body.v3-app #ppDbTopControl .pp-float-context-icon{display:grid;place-items:center;pointer-events:none}
+html body.v3-app #ppDbTopControl #ppFloatBasketBadge:not([hidden]){position:absolute;top:1px;right:1px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:999px;background:var(--v3-accent,#3678fa)!important;color:var(--v3-accent-text,#fff)!important;-webkit-text-fill-color:currentColor!important;font:700 10px/1 system-ui!important;pointer-events:none}
+html body.v3-app #ppDbTopControl #ppFloatBasketBadge[hidden]{display:none!important}
+html body.v3-app #ppNavigationDrawer:has(>#ppDbTopControl[data-hamburger]) .pp-drawer-close{display:none!important}
+html body.v3-app #ppNavigationDrawer:has(>#ppDbTopControl[data-hamburger]) .pp-drawer-heading{padding-right:112px!important}
+html body.v3-app #ppNavigationDrawer>#ppDbTopControl[data-hamburger]{z-index:5!important;position:fixed!important;pointer-events:auto!important}
+@media(min-width:768px){html body.v3-app #ppNavigationDrawer:has(>#ppDbTopControl[data-hamburger]) .pp-drawer-heading{padding-right:144px!important}}
+@media(max-width:350px){html body.v3-app.pp-floating-hamburger:not(.pp-floating-hamburger-pair) #v3SiteHeader{padding-right:calc(14px + 42px)!important;font-size:17px!important}}
+@media(max-width:480px){html body.v3-app.pp-floating-hamburger.pp-floating-hamburger-pair #v3SiteHeader{padding-right:calc(14px + 100px)!important;font-size:clamp(16px,4.5vw,19px)!important}}
+}</style>
 </body>
 </html>
