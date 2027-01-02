@@ -17143,7 +17143,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.27.0';
+ const version='4.27.1';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21805,11 +21805,21 @@ options.addEventListener('close',onClose);
 function open(k=eligible(),push=true,dragProgress=null){
  if(!k||k!==eligible()||openDialog()||modalBusy()||closing)return false;
  context=k;originScroll=window.scrollY;lastFocus=document.activeElement;
+ // In a native app scene, entering the catalogue is navigation, not search.
+ // Blur an active editable (including one inside Handover's shadow root) before
+ // the old generator is suspended so iOS never carries its keyboard across.
+ let focused=lastFocus;while(focused?.shadowRoot?.activeElement)focused=focused.shadowRoot.activeElement;
+ if(focused?.matches?.('input,textarea,select,[contenteditable=true]'))focused.blur();
  const candidate=k==='handover'?hdb():options;
  if(!candidate){context='';return false}
  // Catalogue is a normal app layer, not a top-layer modal. Keep existing handlers.
  window.scrollTo({top:0,left:0,behavior:'instant'});candidate.classList.add('pp-db-native-content');candidate.setAttribute('role','region');candidate.setAttribute('aria-label',titleFor(k));
- candidate.showModal=function(){if(!this.open)this.show();};
+ // Calling even non-modal dialog.show() runs HTML dialog focusing steps;
+ // Safari targets the first visible search input and opens its keyboard. This
+ // is a normal shared page, not a dialog: expose its CSS/legacy open state
+ // without invoking native autofocus. Real editor dialogs still use showModal.
+ candidate.querySelector('.pp-db-options-head [autofocus],.sh-sheet-heading [autofocus]')?.removeAttribute('autofocus');
+ candidate.showModal=function(){if(!this.open)this.setAttribute('open','');};
  sceneProgress(candidate,dragProgress??0,false);
  if(k==='handover'){
   const d=candidate,t=hroot()?.getElementById('dbAdminTrigger');if(!t){context='';clearScene();return false}
@@ -21821,7 +21831,9 @@ function open(k=eligible(),push=true,dragProgress=null){
  }
  const d=openDialog();if(!d){context='';clearScene();candidate.classList.remove('pp-db-scene-page');return false}
  d.classList.remove('pp-context-leaving','pp-context-dragging');d.style.removeProperty('--pp-context-drag');
- installPageChrome(d);installDock(d,k);syncDbKeyboard();
+ installPageChrome(d);installDock(d,k);
+ const initialScroll=getScroll(d);if(initialScroll)initialScroll.scrollTop=0;
+ desktop.focus({preventScroll:true});syncDbKeyboard();
  if(push)pushHistory(k);
  window.dispatchEvent(new CustomEvent('pp:navigation-motion-cancel'));
  if(dragProgress===null)settleOpen(d);
@@ -21838,7 +21850,7 @@ function finishClose(advanceHistory=true){
   d.close();resetDbViewport(d);d.classList.remove('pp-db-scene-page','pp-db-scene-moving');d.style.removeProperty('--pp-db-page-x');d.querySelector('.pp-db-context-dock')?.remove();
   clearScene();closing=false;context='';
   if(advanceHistory&&history.state?.ppContextDatabase&&location.protocol!=='file:'){returningHistory=true;history.back();}
-  if(eligible()){requestAnimationFrame(()=>{if(!openDialog()){window.scrollTo({top:originScroll,left:0,behavior:'instant'});if(lastFocus?.isConnected&&lastFocus.matches('button,input,textarea,select')&&lastFocus.getClientRects().length)lastFocus.focus({preventScroll:true});}})}
+  if(eligible()){requestAnimationFrame(()=>{if(!openDialog()){window.scrollTo({top:originScroll,left:0,behavior:'instant'});const restore=lastFocus?.isConnected&&lastFocus.matches('button')&&lastFocus.getClientRects().length?lastFocus:desktop;restore.focus({preventScroll:true});}})}
  };
  if(reduced()){sceneProgress(d,0,false);finish();}
  else{sceneFrame=requestAnimationFrame(()=>{sceneFrame=requestAnimationFrame(()=>{sceneProgress(d,0,true);sceneTimer=setTimeout(finish,270)})})}
