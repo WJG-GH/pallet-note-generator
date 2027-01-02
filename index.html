@@ -17143,7 +17143,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.26.7';
+ const version='4.26.8';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21684,6 +21684,33 @@ function addContextItem(){
 }
 const nativeNav=by('ppBottomNav'),pageLabel=by('v3PageLabel'),pageIcon=heading.querySelector('svg');
 let originalTitle=null,originalIcon=null;
+let movedEditorDialogs=[],hiddenHandoverBranches=[];
+// The database uses a transparent native shell. Do not rely on an inherited
+// visibility property: A4/SEL/SML children explicitly restore visibility.
+// Remove the generator's entire rendered subtree, without deleting or resetting
+// its working form. Editors that belong to this catalogue stay outside it.
+function suspendGenerator(d){
+ const main=body.querySelector(':scope > main');
+ if(main){for(const editor of [...main.querySelectorAll('dialog')]){
+   if(editor===d||d.contains(editor)||editor.parentElement?.closest('dialog'))continue;
+   const slot=document.createComment('database-editor-slot');editor.before(slot);body.append(editor);movedEditorDialogs.push({editor,slot});
+ }}
+ if(d.getRootNode() instanceof ShadowRoot){
+   const root=d.getRootNode();
+   if(!root.getElementById('pp-db-suspend-generator-style')){const st=document.createElement('style');st.id='pp-db-suspend-generator-style';st.textContent='@media screen{:host [data-pp-db-generator-suspended]{display:none!important;visibility:hidden!important}}';root.append(st);}
+   const suspendBranch=node=>{if(node.matches('script,style,link,template,dialog'))return;if(node.querySelector('dialog')){[...node.children].forEach(suspendBranch);return;}node.setAttribute('data-pp-db-generator-suspended','');hiddenHandoverBranches.push(node);};
+   for(let node=d;node&&node!==root;node=node.parentNode){if(!node.parentNode?.children)break;for(const sibling of [...node.parentNode.children])if(sibling!==node)suspendBranch(sibling);}
+ }
+ body.classList.add('pp-db-generator-suspended');
+}
+function resumeGenerator(){
+ body.classList.remove('pp-db-generator-suspended');
+ for(const el of hiddenHandoverBranches)el.removeAttribute('data-pp-db-generator-suspended');hiddenHandoverBranches=[];
+ for(const {editor,slot} of movedEditorDialogs)if(slot.isConnected){slot.replaceWith(editor);}movedEditorDialogs=[];
+ // A display-none subtree was not measured by the preview ResizeObserver.
+ // Refit only after reopening; the original values and selected form persist.
+ requestAnimationFrame(()=>{if(typeof schedulePreviewLayout==='function')schedulePreviewLayout();});
+}
 const nativePlus=document.createElement('button');nativePlus.id='ppDbNativePlus';nativePlus.className='pp-db-context-plus';nativePlus.type='button';nativePlus.innerHTML=plusSvg;nativePlus.hidden=true;nativePlus.onclick=addContextItem;body.append(nativePlus);
 const nativeBack=document.createElement('button');nativeBack.id='ppDbNativeBack';nativeBack.type='button';nativeBack.innerHTML=backSvg;nativeBack.hidden=true;nativeBack.setAttribute('aria-label','Return to generator');nativeBack.onclick=()=>finishClose();by('v3Topbar').prepend(nativeBack);
 function syncShellGeometry(){const top=by('v3Topbar').getBoundingClientRect().bottom;body.style.setProperty('--pp-db-content-top',Math.max(0,Math.round(top))+'px');}
@@ -21694,9 +21721,10 @@ function installDock(d,k){
  body.style.setProperty('--pp-db-tab-count',list.length);nativePlus.hidden=false;nativeBack.hidden=false;
  originalTitle=pageLabel.textContent;originalIcon=pageIcon.innerHTML;pageLabel.textContent=titleFor(k).toUpperCase();pageIcon.innerHTML=dbSvg.slice(dbSvg.indexOf('>')+1,-6);
  nativeNav.setAttribute('aria-description','Swipe right on the dock to return to the generator');body.classList.add('pp-db-native-shell');
- syncShellGeometry();contextTab=list[0];selectTab(contextTab);
+ suspendGenerator(d);syncShellGeometry();contextTab=list[0];selectTab(contextTab);
 }
 function restoreShell(){
+ resumeGenerator();
  body.classList.remove('pp-db-native-shell','pp-db-native-keyboard');body.style.removeProperty('--pp-db-content-top');body.style.removeProperty('--pp-db-tab-count');
  nativeNav.querySelectorAll('[data-db-tab]').forEach(b=>b.remove());nativePlus.hidden=true;nativeBack.hidden=true;
  if(originalTitle!==null){pageLabel.textContent=originalTitle;pageIcon.innerHTML=originalIcon;originalTitle=null;originalIcon=null;}
@@ -21720,8 +21748,8 @@ function clearScene(){
  body.classList.remove('pp-db-scene','pp-db-scene-moving','pp-db-scene-settled');
  body.style.removeProperty('--pp-db-gen-x');document.documentElement.classList.remove('pp-db-scene-clip');
 }
-// A dock flick commits once. Only the opaque database page is translated on its
-// compositor layer, while the generator remains laid out underneath it.
+// A dock flick commits once. Only the catalogue content moves on its compositor
+// layer; generator is suspended and app header, particle layer and dock stay shared.
 function sceneProgress(d,progress,moving=false){
  const w=window.innerWidth,p=Math.max(0,Math.min(w,progress));
  body.classList.add('pp-db-scene');
@@ -22116,6 +22144,13 @@ html body.v3-app.pp-db-native-shell #ppBottomNav :is([data-db-tab]){touch-action
 html body.v3-app.pp-db-native-shell #ppBottomNav :is([data-db-tab]):focus-visible,#ppDbNativePlus:focus-visible{outline:2px solid var(--v3-accent)!important;outline-offset:-3px!important}
 @media(prefers-reduced-transparency:reduce){html body.v3-app.pp-db-native-shell #ppDbNativePlus{background:#29292e!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html body.v3-app.theme-light.pp-db-native-shell #ppDbNativePlus{background:#f5f5f7!important}}
 @media(forced-colors:active){html body.v3-app.pp-db-native-shell #ppDbNativePlus{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+}</style>
+<style id="pp-db-suspend-generator-v4268">@media screen{
+/* A hidden ancestor can have a visible descendant. Display none prevents the
+   preview and every other generator child from generating paint/layout boxes. */
+html body.v3-app.pp-db-generator-suspended > main,
+html body.v3-app.pp-db-generator-suspended > :is(#basketPrint,#bayPrintSheet,#stockCountPage,#bayLabelsPage,#settingsPage,#taskDatabasePage){display:none!important;visibility:hidden!important}
+html body.v3-app.pp-db-generator-suspended :is(#previewWrap,#pendingSecondPreview,#docketPreviewTitle,#valsparPreviewNav){display:none!important;visibility:hidden!important}
 }</style>
 </body>
 </html>
