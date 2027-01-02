@@ -6852,7 +6852,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <section id="ppDatabaseManagement" aria-label="Manage product database" hidden>
 <button class="action" id="ppRefreshProductManagement" type="button">Refresh database</button>
 <details hidden id="productRequestAdmin" class="pp-pending-product-requests">
-<summary><span>Pending product requests</span><span class="pp-pending-count" id="pendingRequestCount">0</span><svg class="pp-pending-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<summary><span>Pending requests</span><span class="pp-pending-count" id="pendingRequestCount">0</span><svg class="pp-pending-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div id="pendingProductRequests"></div>
 </details>
 <div class="pp-admin-database-tabs" role="group" aria-label="Database management view">
@@ -6899,7 +6899,7 @@ html body .sheet.basket-mixed-sheet .multi-label-id-value {display:flex!importan
 <p class="hint" id="ppCategoryEditorMessage" role="status" aria-live="polite"></p>
 </div>
 </dialog>
-<div id="categoryManagerList"></div><p class="hint" id="categoryManagerStatus" role="status"></p>
+<p class="hint" id="categoryManagerStatus" role="status" aria-live="polite"></p><div id="categoryManagerList"></div>
 </section>
 </section>
 </section>
@@ -10882,6 +10882,7 @@ document.addEventListener('input', function(event) {
     if(!response.ok)throw new Error(data.error||'Request failed ('+response.status+')');
     return data;
   };
+  window.ppSubmitCategoryRequest=name=>api('POST',{action:'request-category',name});
   // Requests are submitted from the saved single docket in the basket.
   window.submitBasketProductRequest=async function(item,category,button,status,requestButton,details){
     if(item.productRequestSubmitted){return;}
@@ -10929,13 +10930,41 @@ document.addEventListener('input', function(event) {
       const credential=adminPassword;
       const data=await api('GET',null,credential);
       if(!adminPassword||adminPassword!==credential)return;
-      const requests=data.requests||[];list.replaceChildren();
-      el('pendingRequestCount').textContent=String(requests.length);
-      if(!requests.length){const p=document.createElement('p');p.className='hint';p.textContent='No pending requests.';list.append(p);}
+      const requests=Array.isArray(data.requests)?data.requests:[];
+      const categoryRequests=Array.isArray(data.category_requests)?data.category_requests:[];
+      list.replaceChildren();
+      el('pendingRequestCount').textContent=String(requests.length+categoryRequests.length);
+      if(!requests.length&&!categoryRequests.length){const p=document.createElement('p');p.className='hint';p.textContent='No pending requests.';list.append(p);}
+      for(const request of categoryRequests){
+        const card=document.createElement('div');card.className='product-request-item';card.dataset.requestType='category';
+        const title=document.createElement('strong');title.textContent=request.name;
+        const detail=document.createElement('div');detail.textContent='Category request';
+        const actions=document.createElement('div');actions.className='actions';
+        for(const [action,label] of [['approve','Approve'],['decline','Decline']]){
+          const btn=document.createElement('button');btn.type='button';btn.className='action'+(action==='approve'?' primary':' pp-sheet-danger');btn.textContent=label;
+          btn.addEventListener('click',async()=>{
+            if(!adminPassword||!confirm(label+' category '+request.name+'?'))return;
+            const credential=adminPassword;
+            for(const control of actions.children)control.disabled=true;
+            try{
+              const result=await api('PATCH',{id:request.id,action,request_type:'category'},credential);
+              if(adminPassword!==credential)return;
+              await refreshPending();
+              if(action==='approve'){
+                const status=el('ppManagementStatus');
+                status.textContent=result.already_exists?'Request approved. This category already exists.':'Category approved.';
+                try{await window.ppRefreshProductCategories?.();await window.reloadProductDatabase?.();}
+                catch{status.textContent='Category approved. Could not refresh the shared catalogue.';}
+              }
+            }catch(err){if(adminPassword===credential){alert('Unable to '+action+': '+err.message);for(const control of actions.children)control.disabled=false;}}
+          });actions.append(btn);
+        }
+        card.append(title,detail,actions);list.append(card);
+      }
       for(const request of requests){
-        const card=document.createElement('div');card.className='product-request-item';
+        const card=document.createElement('div');card.className='product-request-item';card.dataset.requestType='product';
         const title=document.createElement('strong');title.textContent=request.description;
-        const detail=document.createElement('div');detail.textContent='Barcode: '+request.barcode+' · Pallet QTY: '+request.quantity+' · Category: '+(request.category||'Other');
+        const detail=document.createElement('div');detail.textContent='Product request · Barcode: '+request.barcode+' · Pallet QTY: '+request.quantity+' · Category: '+(request.category||'Other');
         const actions=document.createElement('div');actions.className='actions';
         for(const [action,label] of [['approve','Approve'],['decline','Decline']]){
           const btn=document.createElement('button');btn.type='button';btn.className='action'+(action==='approve'?' primary':' pp-sheet-danger');btn.textContent=label;
@@ -11614,27 +11643,34 @@ const PALLET_FIXED_CATEGORY_COLOURS={"aggregates":"#43A1D2","cement":"#2860F4","
  });
  window.ppRefreshProductCategories=refresh;
  const editor=$('ppCategoryEditorDialog'),trigger=$('toggleAddCategory'),field=$('newCategoryName'),message=$('ppCategoryEditorMessage'),button=$('addCategoryButton');
- let editingCategory=null;
+ let editingCategory=null,editorCredential='';
+ const normalName=s=>String(s||'').trim().replace(/\s+/g,' ');
  function openCategoryEditor(name=null,opener=trigger){
-   if(!managementPassword||!$('ppDatabaseOptionsSheet').open||$('categoryAdminPanel').hidden||editor.open||button.disabled)return;
-   editingCategory=name;field.value=name||'';message.textContent='';
-   $('ppCategoryEditorTitle').textContent=name?'Rename category':'Add a category';button.textContent=name?'Save changes':'Add category';
+   if((name&&!managementPassword)||!$('ppDatabaseOptionsSheet').open||$('categoryAdminPanel').hidden||editor.open||button.disabled)return;
+   editorCredential=managementPassword;editingCategory=name;field.value=name||'';message.textContent='';status('');
+   const requestMode=!editorCredential;
+   $('ppCategoryEditorTitle').textContent=requestMode?'Request a category':name?'Rename category':'Add a category';
+   button.textContent=requestMode?'Submit request':name?'Save changes':'Add category';
    editor.ppOpen?.(opener);
  }
- trigger.onclick=()=>openCategoryEditor();
+ trigger.onclick=()=>openCategoryEditor(null,$('ppDatabaseOptionsSheet').querySelector('.pp-db-context-plus')||trigger);
  $('ppCategoryEditorForm').onsubmit=async e=>{
    e.preventDefault();
-   if(!managementPassword||!editor.open||button.disabled||editor.classList.contains('pp-request-closing'))return;
-   const name=field.value.trim();
-   if(!name){message.textContent='Enter a category name.';return;}
+   if(!editor.open||button.disabled||editor.classList.contains('pp-request-closing')||editorCredential!==managementPassword)return;
+   const name=normalName(field.value),requestMode=!editorCredential;
+   if(name.length<2||name.length>60){message.textContent='Enter a category name (2–60 characters).';return;}
+   if(!/^[a-z0-9][a-z0-9 &/()'\-]*$/i.test(name)){message.textContent='Use letters, numbers, spaces, &, /, parentheses, apostrophes or hyphens.';return;}
    const previous=editingCategory;
-   if(previous===name){editor.ppRequestDismiss?.();return;}
-   if((window.sharedProductCategories||[]).some(c=>c!==previous&&c.toLowerCase()===name.toLowerCase())){message.textContent='Category already exists.';return;}
-   button.disabled=true;message.textContent='';
-   try{await call('POST',previous?{action:'rename',name:previous,new_name:name}:{action:'add',name});}
-   catch(e){message.textContent=e.message||'Unable to save category.';button.disabled=false;return;}
-   editor.ppRequestDismiss?.();status(previous?'Category updated.':'Category added.');
-   try{await refresh();if(previous&&window.reloadProductDatabase)await window.reloadProductDatabase();}
+   if(!requestMode&&previous===name){editor.ppRequestDismiss?.();return;}
+   if((window.sharedProductCategories||[]).some(c=>c!==previous&&normalName(c).toLowerCase()===name.toLowerCase())){message.textContent='Category already exists.';return;}
+   button.disabled=true;message.textContent=requestMode?'Submitting request…':'';
+   try{
+     if(requestMode)await window.ppSubmitCategoryRequest(name);
+     else await call('POST',previous?{action:'rename',name:previous,new_name:name}:{action:'add',name});
+   }catch(e){message.textContent=e.message||'Unable to save category.';button.disabled=false;return;}
+   editor.ppRequestDismiss?.();
+   status(requestMode?'Request submitted. An administrator can now review it.':previous?'Category updated.':'Category added.');
+   try{if(!requestMode){await refresh();if(previous&&window.reloadProductDatabase)await window.reloadProductDatabase();}}
    catch{status('Category saved. Could not refresh the shared catalogue.');}
    finally{button.disabled=false;}
  };
@@ -11643,6 +11679,7 @@ const PALLET_FIXED_CATEGORY_COLOURS={"aggregates":"#43A1D2","cement":"#2860F4","
  $('ppDatabaseOptionsSheet').addEventListener('close',()=>{if(editor.open)editor.close();});
  new MutationObserver(()=>{if($('categoryAdminPanel').hidden&&editor.open)editor.close();}).observe($('categoryAdminPanel'),{attributes:true,attributeFilter:['hidden']});
  window.ppSubscribeProductAdminMode(credential=>{
+   if(editor.open&&credential!==editorCredential)editor.close();
    managementPassword=credential;
    if(credential)refresh().catch(e=>status(e.message));
  });
@@ -17107,7 +17144,7 @@ html body.v3-app #settingsPage :is(#navigationTabEditor,#equipmentNavigationTabE
  // Android and other browsers with Vibration API retain their existing behaviour.
  document.addEventListener('click',e=>{if(!e.isTrusted||!enabled||nativeSwitch)return;const target=e.composedPath()[0];if(!target||!target.closest)return;const control=target.closest('button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"]');if(!control||control===toggle||control.disabled||control.getAttribute('aria-disabled')==='true')return;pulse()},true);
  const form=by('ppIssueForm'),open=by('ppReportToggle'),send=by('ppIssueSubmit'),status=by('ppIssueStatus');
- const version='4.26.3';
+ const version='4.26.4';
  function setForm(show){form.hidden=!show;open.setAttribute('aria-expanded',String(show));if(show)status.textContent='';}
  open.addEventListener('click',()=>setForm(form.hidden));by('ppIssueCancel').addEventListener('click',()=>{if(!send.disabled)setForm(false)});
  async function api(method,body,password='',offset=0){const headers={apikey:PALLET_SUPABASE_KEY};if(body)headers['Content-Type']='application/json';if(password)headers['x-admin-password']=password;const r=await fetch(PALLET_SUPABASE_URL+'/functions/v1/app-issues'+(method==='GET'?'?offset='+offset:''),{method,headers,cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');return data;}
@@ -21588,10 +21625,10 @@ function refreshDock(){
  const active=contextRole();
  d.toggleAttribute('data-pp-db-admin',active);
  for(const b of dock.querySelectorAll('[data-db-tab]')) b.setAttribute('aria-current',b.dataset.dbTab===contextTab?'page':'false');
- const plus=dock.querySelector('.pp-db-context-plus'),noRequest=contextTab==='categories'&&!active;
- plus.disabled=noRequest;
+ const plus=dock.querySelector('.pp-db-context-plus');
+ plus.disabled=false;
  const noun={products:'product',categories:'category',labels:'label',vendors:'vendor',tasks:'task'}[contextTab];
- plus.setAttribute('aria-label',noRequest?'Only administrators can add categories':(active?'Add a ':'Request a ')+noun);
+ plus.setAttribute('aria-label',(active?'Add a ':'Request a ')+noun);
  plus.title=plus.getAttribute('aria-label');
  plus.setAttribute('aria-haspopup','dialog');
 }
@@ -21611,7 +21648,7 @@ function addContextItem(){
  const active=contextRole();
  if(context==='handover')hdb()?.ppContextAdd?.();
  else if(context==='labels')by(active?'ppAddLabel':'ppRequestLabel').click();
- else if(contextTab==='categories'){if(active)by('toggleAddCategory').click()}
+ else if(contextTab==='categories')by('toggleAddCategory').click();
  else by(active?'toggleAddProduct':'toggleProductRequest').click();
 }
 function installDock(d,k){
